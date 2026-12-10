@@ -36,6 +36,14 @@ export function Navbar() {
             >
               Explore Outlets
             </button>
+            {user && (
+              <button
+                onClick={() => navigate('/student/orders')}
+                className="hover:text-orange-500 transition"
+              >
+                My Orders
+              </button>
+            )}
             <button
               onClick={() => navigate('/cart')}
               className="hover:text-orange-500 transition relative"

@@ -1,10 +1,13 @@
-export function Button({ children, className = '', variant = 'primary', size = 'md', asChild = false, disabled = false }: {
+import { cn } from '@/lib/utils'
+
+export function Button({ children, className = '', variant = 'primary', size = 'md', asChild = false, disabled = false, onClick }: {
   children: React.ReactNode
   className?: string
   variant?: 'primary' | 'outline' | 'ghost'
   size?: 'sm' | 'md' | 'lg'
   asChild?: boolean
   disabled?: boolean
+  onClick?: () => void
 }) {
   const base = 'font-medium rounded-lg transition-colors disabled:opacity-70 disabled:pointer-events-none'
   const variants = {
@@ -19,7 +22,7 @@ export function Button({ children, className = '', variant = 'primary', size = '
   }
 
   return (
-    <button className={cn(base, variants[variant], sizes[size], className)} disabled={disabled}>
+    <button className={cn(base, variants[variant], sizes[size], className)} disabled={disabled} onClick={onClick}>
       {children}
     </button>
   )

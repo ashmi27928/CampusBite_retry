@@ -7,6 +7,8 @@ import { Outlets } from '@/pages/Outlets'
 import OutletDetail from '@/pages/OutletDetail'
 import { CartPage } from '@/pages/Cart'
 import { Checkout } from '@/pages/Checkout'
+import { StudentOrders } from '@/pages/student/Orders'
+import { OrderDetailPage } from '@/pages/student/OrderDetail'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { CartProvider } from '@/contexts/CartContext'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -29,6 +31,8 @@ export default function App() {
                 <Route path="/outlets/:outletId" element={<OutletDetail />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/checkout" element={<Checkout />} />
+                <Route path="/student/orders" element={<StudentOrders />} />
+                <Route path="/student/orders/:orderId" element={<OrderDetailPage />} />
                 <Route path="*" element={<Landing />} />
               </Routes>
             </div>
