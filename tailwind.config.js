@@ -17,6 +17,8 @@ export default {
           50: '#FFF8F0',
         },
         brown: {
+          50: '#FDF6F0',
+          100: '#F3E5D8',
           600: '#795548',
         },
         green: {
