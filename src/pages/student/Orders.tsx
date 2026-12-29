@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOrders } from '@/hooks/useOrders'
-import { formatPrice, formatTime } from '@/lib/utils'
+import { formatDateTime, formatPrice } from '@/lib/utils'
+import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { Button } from '@/components/ui/Button'
 
 export function StudentOrders() {
@@ -52,31 +52,10 @@ export function StudentOrders() {
                 <div>
                   <h3 className="font-bold text-brown-900">{order.order_number}</h3>
                   <p className="text-sm text-brown-500">
-                    {new Date(order.created_at).toLocaleDateString('en-IN', {
-                      weekday: 'short',
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })} · {formatTime(order.scheduled_pickup_at)}
+                    {order.outlets?.name ?? 'Outlet'} · Pickup {formatDateTime(order.scheduled_pickup_at)}
                   </p>
                 </div>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border ${
-                    order.order_status === 'READY'
-                      ? 'bg-green-500/10 text-green-600 border-green-500/20'
-                      : order.order_status === 'COLLECTED'
-                        ? 'bg-brown-600/10 text-brown-600 border-brown-600/20'
-                        : order.order_status === 'PREPARING'
-                          ? 'bg-orange-500/10 text-orange-600 border-orange-500/20'
-                          : order.order_status === 'ACCEPTED'
-                            ? 'bg-blue-500/10 text-blue-600 border-blue-500/20'
-                            : order.order_status === 'PLACED'
-                              ? 'bg-brown-600/10 text-brown-600 border-brown-600/20'
-                              : 'bg-red-500/10 text-red-600 border-red-500/20'
-                  }`}
-                >
-                  {order.order_status.replace('_', ' ')}
-                </span>
+                <OrderStatusBadge status={order.order_status} />
               </div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-brown-600">Total</span>

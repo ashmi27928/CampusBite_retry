@@ -1,0 +1,113 @@
+// @vitest-environment node
+import { beforeAll, expect, test } from 'vitest'
+import { PGlite } from '@electric-sql/pglite'
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+
+// Runs the real migrations against in-process Postgres, with Supabase's auth schema stubbed.
+const sources = import.meta.glob('./migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const migrations = Object.keys(sources).sort().map((k) => sources[k])
+
+const OUTLET = '00000000-0000-4000-8000-000000000001'
+const OTHER_OUTLET = '00000000-0000-4000-8000-000000000002'
+const DOSA = '00000000-0000-4000-8000-000000000021'
+const BURGER = '00000000-0000-4000-8000-000000000024'
+const [ALICE, BOB, VENDOR, RIVAL, ADMIN] = [1, 2, 3, 4, 5].map((n) => `10000000-0000-4000-8000-00000000000${n}`)
+
+let db: PGlite
+let slot: string
+
+async function as(user: string | null, sql: string, params: unknown[] = []) {
+  return db.transaction(async (tx) => {
+    await tx.query(`select set_config('test.uid', $1, true)`, [user ?? ''])
+    await tx.exec(`set local role ${user ? 'authenticated' : 'anon'}`)
+    return (await tx.query<any>(sql, params)).rows
+  })
+}
+const place = async (user: string | null, items: object[], total: number, at = slot, outlet = OUTLET) =>
+  (await as(user, 'select place_order($1, $2, $3, $4) as id', [outlet, at, JSON.stringify(items), total]))[0].id as string
+const setStatus = (user: string, id: string, status: string) =>
+  as(user, 'select update_order_status($1, $2)', [id, status])
+const reserved = async () =>
+  (await db.query<any>('select reserved_orders as n from pickup_slots where outlet_id = $1 and slot_start = $2', [OUTLET, slot])).rows[0].n
+const dosa = [{ menu_item_id: DOSA, quantity: 1 }]
+
+beforeAll(async () => {
+  db = new PGlite({ extensions: { pgcrypto } })
+  await db.exec(`
+    create role anon; create role authenticated;
+    create schema auth;
+    create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+    create function auth.uid() returns uuid language sql stable as
+      $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth to anon, authenticated;
+    create publication supabase_realtime;
+  `)
+  for (const m of migrations) await db.exec(m)
+  for (const m of migrations) await db.exec(m) // re-running must be safe
+  for (const [i, id] of [ALICE, BOB, VENDOR, RIVAL, ADMIN].entries()) {
+    await db.query('insert into auth.users values ($1, $2, $3)', [id, `u${i}@x.edu`, { full_name: `U${i}`, role: 'admin' }])
+  }
+  await db.query(`update profiles set role = 'vendor', outlet_id = $2 where id = $1`, [VENDOR, OUTLET])
+  await db.query(`update profiles set role = 'vendor', outlet_id = $2 where id = $1`, [RIVAL, OTHER_OUTLET])
+  await db.query(`update profiles set role = 'admin' where id = $1`, [ADMIN])
+  await db.query('update outlets set max_orders_per_slot = 2 where id = $1', [OUTLET])
+  // Tomorrow, so the result does not depend on the time of day the tests run.
+  const rows = await as(null, `select * from available_slots($1, (now() at time zone 'Asia/Kolkata')::date + 1)`, [OUTLET])
+  expect(rows).toHaveLength(48) // 08:00-20:00 in 15 minute slots
+  slot = rows[0].slot_start.toISOString()
+}, 60_000)
+
+test('sign-up creates a student profile and ignores a role in the metadata', async () => {
+  expect(await as(ALICE, 'select id, role, full_name from profiles')).toEqual([{ id: ALICE, role: 'student', full_name: 'U0' }])
+})
+
+test('an outlet open past midnight has slots on both sides of it', async () => {
+  const rows = await as(null, `select to_char(slot_start at time zone 'Asia/Kolkata', 'HH24:MI') as t
+    from available_slots($1, (now() at time zone 'Asia/Kolkata')::date + 1)`, [OTHER_OUTLET])
+  const times = rows.map((r) => r.t)
+  expect([times[0], times[7], times[8], times.at(-1)]).toEqual(['00:00', '01:45', '18:00', '23:45'])
+})
+
+test('bad orders are refused', async () => {
+  await expect(place(null, dosa, 6000)).rejects.toThrow(/permission denied/)
+  await expect(place(ALICE, [], 0)).rejects.toThrow(/empty/)
+  await expect(place(ALICE, dosa, 1)).rejects.toThrow(/prices have changed/)
+  await expect(place(ALICE, [{ menu_item_id: DOSA, quantity: -1 }], -6000)).rejects.toThrow(/Quantity/)
+  await expect(place(ALICE, [{ menu_item_id: BURGER, quantity: 1 }], 8000)).rejects.toThrow(/no longer available/)
+  await expect(place(ALICE, dosa, 6000, '2020-01-01T05:00:00Z')).rejects.toThrow(/slot is no longer/)
+})
+
+test('slot capacity holds, and cancelling frees a place', async () => {
+  const a = await place(ALICE, [{ menu_item_id: DOSA, quantity: 2 }], 12000)
+  const b = await place(BOB, dosa, 6000)
+  await expect(place(BOB, dosa, 6000)).rejects.toThrow(/slot is no longer/)
+  await expect(setStatus(BOB, a, 'CANCELLED')).rejects.toThrow(/not found/)
+  await setStatus(ALICE, a, 'CANCELLED')
+  await expect(setStatus(ALICE, a, 'CANCELLED')).rejects.toThrow(/cannot go/)
+  expect(await reserved()).toBe(1)
+  await setStatus(VENDOR, b, 'REJECTED')
+  expect(await reserved()).toBe(0)
+})
+
+test('only the outlet vendor moves an order along, in order, and collection marks it paid', async () => {
+  const id = await place(ALICE, dosa, 6000)
+  await expect(setStatus(ALICE, id, 'ACCEPTED')).rejects.toThrow(/cannot go/)
+  await expect(setStatus(RIVAL, id, 'ACCEPTED')).rejects.toThrow(/not found/)
+  await expect(setStatus(VENDOR, id, 'READY')).rejects.toThrow(/cannot go/)
+  for (const s of ['ACCEPTED', 'PREPARING', 'READY', 'COLLECTED']) await setStatus(VENDOR, id, s)
+  expect(await as(ALICE, 'select order_status, payment_status from orders where id = $1', [id]))
+    .toEqual([{ order_status: 'COLLECTED', payment_status: 'PAID' }])
+  expect(await as(BOB, 'select 1 from orders where id = $1', [id])).toEqual([])
+  expect(await as(RIVAL, 'select 1 from orders where id = $1', [id])).toEqual([])
+  expect(await as(VENDOR, 'select 1 from order_items where order_id = $1', [id])).toHaveLength(1)
+})
+
+test('writes are limited to the right role', async () => {
+  await expect(as(ALICE, `update orders set total_amount = 0`)).rejects.toThrow(/permission denied/)
+  expect(await as(ALICE, `update profiles set role = 'admin' returning id`)).toEqual([])
+  expect(await as(RIVAL, 'update menu_items set price = 1 where id = $1 returning id', [DOSA])).toEqual([])
+  expect(await as(VENDOR, 'update menu_items set price = 6000 where id = $1 returning id', [DOSA])).toHaveLength(1)
+  await expect(as(VENDOR, `insert into outlets (name) values ('x')`)).rejects.toThrow(/row-level security/)
+  expect(await as(ADMIN, `insert into outlets (name) values ('x') returning name`)).toHaveLength(1)
+  expect(await as(ADMIN, `update profiles set role = 'vendor', outlet_id = $2 where id = $1 returning id`, [BOB, OUTLET])).toHaveLength(1)
+})

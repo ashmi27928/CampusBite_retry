@@ -1,36 +1,26 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCart } from '@/contexts/CartContext'
-import { useAuth } from '@/contexts/AuthContext'
+import { useSlots } from '@/hooks/useSlots'
 import { supabase } from '@/lib/supabase'
-import { formatPrice } from '@/lib/utils'
+import { campusDate, formatDateTime, formatPrice } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 
 export function Checkout() {
   const [searchParams] = useSearchParams()
   const outletId = searchParams.get('outlet')
   const { cart, clearCart, subtotal } = useCart()
-  const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [date, setDate] = useState(campusDate())
+  const [slotStart, setSlotStart] = useState('')
+  const { data: slots = [], isLoading: slotsLoading, error: slotsError, refetch } = useSlots(outletId, date)
 
-  if (!outletId || cart.outlet_id !== outletId) {
-    setError('Cart outlet mismatch. Please add items from the selected outlet again.')
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center pt-16">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
-      </div>
-    )
-  }
-
-  if (error) {
+  if (!outletId || cart.outlet_id !== outletId || cart.items.length === 0) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center pt-16">
-        <h2 className="text-red-600 font-bold text-lg mb-2">{error}</h2>
+        <h2 className="text-red-600 font-bold text-lg mb-4">Your cart has no items from this outlet.</h2>
         <Button asChild>
           <Link to="/outlets">Back to outlets</Link>
         </Button>
@@ -38,61 +28,30 @@ export function Checkout() {
     )
   }
 
-  const handlePlaceOrder = async (paymentMethod: 'ONLINE' | 'PAY_AT_PICKUP') => {
+  // Items cook in parallel; place_order applies the same rule
+  const prepMinutes = Math.max(...cart.items.map((i) => i.preparation_minutes_snapshot ?? 15))
+  const openSlots = slots.filter(
+    (s) => s.remaining > 0 && new Date(s.slot_start).getTime() >= Date.now() + prepMinutes * 60_000
+  )
+
+  const handlePlaceOrder = async () => {
     setLoading(true)
     setError('')
-
-    try {
-      if (!user || !profile) throw new Error('Please log in to place an order')
-
-      // Calculate total prep time from cart items
-      const prepMinutes = cart.items.reduce(
-        (sum, i) => sum + ((i.preparation_minutes_snapshot ?? 15) * i.quantity),
-        0
-      )
-
-      // Create order
-      const orderNumber = `CB-${Date.now().toString(36).toUpperCase()}`
-      const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          order_number: orderNumber,
-          student_id: profile.id,
-          outlet_id: cart.outlet_id,
-          subtotal: subtotal,
-          total_amount: subtotal,
-          payment_method: paymentMethod,
-          payment_status: paymentMethod === 'ONLINE' ? 'PENDING' : 'PENDING',
-          order_status: 'PLACED',
-          scheduled_pickup_at: new Date(Date.now() + prepMinutes * 60 * 1000).toISOString(),
-        })
-        .select()
-        .single()
-
-      if (orderError) throw orderError
-
-      // Create order items
-      await supabase.from('order_items').insert(
-        cart.items.map((item) => ({
-          order_id: order.id,
-          menu_item_id: item.menu_item_id,
-          item_name_snapshot: item.item_name_snapshot,
-          unit_price_snapshot: item.unit_price_snapshot,
-          quantity: item.quantity,
-          preparation_minutes_snapshot: item.preparation_minutes_snapshot,
-          total_price: item.unit_price_snapshot * item.quantity,
-        }))
-      )
-
-      // Clear cart on success
-      clearCart()
-
-      navigate(`/student/orders/${order.id}`)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to place order')
-    } finally {
-      setLoading(false)
+    const { data: orderId, error: orderError } = await supabase.rpc('place_order', {
+      p_outlet_id: outletId,
+      p_slot_start: slotStart,
+      p_items: cart.items.map((i) => ({ menu_item_id: i.menu_item_id, quantity: i.quantity })),
+      p_expected_total: subtotal,
+    })
+    setLoading(false)
+    if (orderError) {
+      setError(orderError.message)
+      setSlotStart('')
+      void refetch()
+      return
     }
+    navigate(`/student/orders/${orderId}`, { replace: true })
+    clearCart()
   }
 
   return (
@@ -133,7 +92,7 @@ export function Checkout() {
               </div>
             </div>
             <p className="text-xs text-brown-400 mt-3">
-              Estimated prep: ~{prepMinutesDisplay} min
+              Estimated prep: ~{prepMinutes} min
             </p>
           </div>
         </div>
@@ -148,19 +107,44 @@ export function Checkout() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-brown-700 mb-1">Pickup date</label>
-                <input type="date" className="input" defaultValue={new Date().toISOString().split('T')[0]} />
+                <label htmlFor="pickup-date" className="block text-sm font-medium text-brown-700 mb-1">Pickup date</label>
+                <input
+                  id="pickup-date"
+                  type="date"
+                  className="input"
+                  min={campusDate()}
+                  max={campusDate(6)}
+                  value={date}
+                  onChange={(e) => {
+                    setDate(e.target.value)
+                    setSlotStart('')
+                  }}
+                />
               </div>
               <div>
-                <label className="block text-sm font-medium text-brown-700 mb-1">Pickup time slot</label>
-                <select className="input">
-                  <option>12:00 PM – 12:15 PM</option>
-                  <option>12:15 PM – 12:30 PM</option>
-                  <option>12:30 PM – 12:45 PM</option>
-                  <option>1:00 PM – 1:15 PM</option>
-                  <option>1:15 PM – 1:30 PM</option>
-                  <option>1:30 PM – 1:45 PM</option>
+                <label htmlFor="pickup-slot" className="block text-sm font-medium text-brown-700 mb-1">Pickup time slot</label>
+                <select
+                  id="pickup-slot"
+                  className="input"
+                  value={slotStart}
+                  onChange={(e) => setSlotStart(e.target.value)}
+                  disabled={openSlots.length === 0}
+                >
+                  <option value="">
+                    {slotsLoading ? 'Loading slots...' : openSlots.length ? 'Choose a time' : 'No slots left on this date'}
+                  </option>
+                  {openSlots.map((s) => (
+                    <option key={s.slot_start} value={s.slot_start}>
+                      {formatDateTime(s.slot_start)} ({s.remaining} left)
+                    </option>
+                  ))}
                 </select>
+                {slotsError && (
+                  <p role="alert" className="mt-1 text-sm text-red-600">
+                    Could not load slots.{' '}
+                    <button className="underline" onClick={() => refetch()}>Try again</button>
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -171,29 +155,26 @@ export function Checkout() {
               <label className="flex items-center gap-3 p-3 border border-brown-600/20 rounded-lg cursor-pointer hover:bg-brown-50">
                 <input type="radio" name="payment" defaultChecked className="accent-orange-500" />
                 <span className="text-brown-700 font-medium">Pay at pickup</span>
-                <span className="ml-auto text-sm text-brown-500">Pay ₹{formatPrice(subtotal).replace('₹', '')} at the counter</span>
+                <span className="ml-auto text-sm text-brown-500">Pay {formatPrice(subtotal)} at the counter</span>
               </label>
-              <label className="flex items-center gap-3 p-3 border border-brown-600/20 rounded-lg cursor-pointer hover:bg-brown-50">
-                <input type="radio" name="payment" className="accent-orange-500" />
+              <label className="flex items-center gap-3 p-3 border border-brown-600/20 rounded-lg opacity-60">
+                <input type="radio" name="payment" disabled />
                 <span className="text-brown-700 font-medium">Pay online (Razorpay)</span>
-                <span className="ml-auto text-sm text-brown-500">Secure payment gateway</span>
+                <span className="ml-auto text-sm text-brown-500">Coming soon</span>
               </label>
             </div>
-            <p className="text-xs text-brown-400 mt-3">
-              Mock mode: online payments are simulated in development.
-            </p>
           </div>
 
           {error && (
-            <div className="rounded-lg bg-red-500/10 p-3 text-red-600 text-sm border border-red-500/20">
+            <div role="alert" className="rounded-lg bg-red-500/10 p-3 text-red-600 text-sm border border-red-500/20">
               {error}
             </div>
           )}
 
           <Button
             className="w-full btn-primary"
-            onClick={() => handlePlaceOrder('PAY_AT_PICKUP')}
-            disabled={loading}
+            onClick={handlePlaceOrder}
+            disabled={loading || !slotStart}
           >
             {loading ? 'Placing order...' : 'Place Order — Pay at Pickup'}
           </Button>
@@ -202,6 +183,3 @@ export function Checkout() {
     </div>
   )
 }
-
-// Helper computed inline
-const prepMinutesDisplay = 0

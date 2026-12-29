@@ -30,7 +30,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [initialised, setInitialised] = useState(false)
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState(false)
-  const manualSignOut = useRef(false)
   const wantedProfileFor = useRef<string | null>(null)
 
   const clearLocalState = useCallback(() => {
@@ -66,12 +65,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
       if (event === 'SIGNED_OUT' || !next) {
-        const expected = manualSignOut.current
-        manualSignOut.current = false
-        if (!expected && event === 'SIGNED_OUT') {
-          // no toast import here to keep it dependency-light
-        }
-        clearLocalState()
+        // Guests also land here on page load; clearing then would cancel their in-flight queries
+        if (event === 'SIGNED_OUT') clearLocalState()
         setInitialised(true)
         return
       }
@@ -107,7 +102,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function signOut() {
-    manualSignOut.current = true
     await supabase.auth.signOut({ scope: 'local' })
     clearLocalState()
   }

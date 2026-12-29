@@ -6,6 +6,7 @@ export interface Profile {
   full_name: string
   student_id: string | null
   role: Role
+  outlet_id: string | null // the outlet a vendor works at
   avatar_url: string | null
   is_active: boolean
   created_at: string
@@ -69,12 +70,20 @@ export interface Order {
   collected_at: string | null
   created_at: string
   updated_at: string
+  order_items: OrderItem[]
+  outlets: { name: string } | null // null once the outlet is deactivated
+}
+
+export interface Slot {
+  slot_start: string
+  slot_end: string
+  remaining: number
 }
 
 export interface OrderItem {
   id: string
   order_id: string
-  menu_item_id: string
+  menu_item_id: string | null
   item_name_snapshot: string
   unit_price_snapshot: number
   quantity: number

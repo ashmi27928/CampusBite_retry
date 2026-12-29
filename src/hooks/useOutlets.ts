@@ -4,6 +4,6 @@ import { getOutlets } from '@/services/outlets'
 export function useOutlets() {
   return useQuery({
     queryKey: ['outlets'],
-    queryFn: getOutlets,
+    queryFn: () => getOutlets(),
   })
 }

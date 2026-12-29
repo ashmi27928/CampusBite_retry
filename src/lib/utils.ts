@@ -21,3 +21,21 @@ export function formatTime(timeString: string | null) {
   const displayHour = h % 12 === 0 ? 12 : h % 12
   return `${displayHour}:${minutes} ${ampm}`
 }
+
+export const CAMPUS_TIME_ZONE = 'Asia/Kolkata'
+
+export function formatDateTime(iso: string | null) {
+  if (!iso) return '--'
+  return new Date(iso).toLocaleString('en-IN', {
+    timeZone: CAMPUS_TIME_ZONE,
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+
+/** Campus-local date as YYYY-MM-DD, `days` from now. */
+export function campusDate(days = 0) {
+  return new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', { timeZone: CAMPUS_TIME_ZONE })
+}

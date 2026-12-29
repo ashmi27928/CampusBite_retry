@@ -75,7 +75,7 @@ export default function Landing() {
                 <Link to="/outlets">Explore Food Outlets</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/how-it-works">How It Works</Link>
+                <a href="#how-it-works">How It Works</a>
               </Button>
             </div>
           </div>
@@ -83,7 +83,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16">
+      <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-16">
         <h2 className="font-display text-2xl font-bold text-charcoal-900 mb-8">Built around when you eat</h2>
         <div className="grid gap-6 md:grid-cols-3">
           {features.map((f) => (

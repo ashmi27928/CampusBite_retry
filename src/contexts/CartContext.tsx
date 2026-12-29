@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import type { MenuItem } from '@/types/database'
 
 interface CartItem {
   menu_item_id: string
@@ -33,7 +32,7 @@ interface CartContextType {
   itemCount: number
   subtotal: number // paise
   isEmpty: boolean
-  switchOutletConfirmation: (newOutletId: string, newOutletName: string) => boolean
+  switchOutletConfirmation: (newOutletName: string) => boolean
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
@@ -67,23 +66,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const subtotal = cart.items.reduce((sum, i) => sum + i.unit_price_snapshot * i.quantity, 0)
   const isEmpty = cart.items.length === 0
 
-  const addItem = useCallback((item) => {
+  const addItem = useCallback<CartContextType['addItem']>((item) => {
     setCart((prev) => {
-      // If cart has items from a different outlet, we require explicit switch
-      if (prev.outlet_id && prev.outlet_id !== item.outlet_id && prev.items.length > 0) {
-        // Don't auto-switch; caller must handle confirmation
-        throw new Error('SWITCH_OUTLET')
-      }
+      // A cart holds one outlet; the caller confirms before switching
+      const prevItems = prev.outlet_id === item.outlet_id ? prev.items : []
 
-      const existing = prev.items.find((i) => i.menu_item_id === item.menu_item_id)
+      const existing = prevItems.find((i) => i.menu_item_id === item.menu_item_id)
       const newItems = existing
-        ? prev.items.map((i) =>
+        ? prevItems.map((i) =>
             i.menu_item_id === item.menu_item_id
               ? { ...i, quantity: i.quantity + (item.quantity ?? 1) }
               : i
           )
         : [
-            ...prev.items,
+            ...prevItems,
             {
               menu_item_id: item.menu_item_id,
               item_name_snapshot: item.item_name_snapshot,
@@ -132,7 +128,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart({ outlet_id: null, outlet_name: null, items: [] })
   }, [])
 
-  const switchOutletConfirmation = useCallback((newOutletId: string, newOutletName: string) => {
+  const switchOutletConfirmation = useCallback((newOutletName: string) => {
     // Returns true if switch is allowed (cart empty or user confirms)
     if (cart.items.length === 0) return true
     return window.confirm(

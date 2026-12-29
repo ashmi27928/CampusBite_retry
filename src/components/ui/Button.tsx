@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement } from 'react'
 import { cn } from '@/lib/utils'
 
 export function Button({ children, className = '', variant = 'primary', size = 'md', asChild = false, disabled = false, onClick }: {
@@ -21,8 +22,14 @@ export function Button({ children, className = '', variant = 'primary', size = '
     lg: 'py-3.5 px-8 text-lg',
   }
 
+  const classes = cn(base, variants[variant], sizes[size], className)
+
+  if (asChild && isValidElement<{ className?: string }>(children)) {
+    return cloneElement(children, { className: cn('inline-block text-center', classes, children.props.className) })
+  }
+
   return (
-    <button className={cn(base, variants[variant], sizes[size], className)} disabled={disabled} onClick={onClick}>
+    <button className={classes} disabled={disabled} onClick={onClick}>
       {children}
     </button>
   )
