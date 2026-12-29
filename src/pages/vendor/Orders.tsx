@@ -40,7 +40,8 @@ function VendorOrderCard({ order }: { order: Order }) {
         ))}
       </ul>
       <p className="mb-3 text-sm text-brown-600">
-        {formatPrice(order.total_amount)} · {order.payment_status === 'PAID' ? 'Paid' : 'Collect payment at pickup'}
+        {formatPrice(order.total_amount)}
+        {order.payment_status === 'PAID' ? ' · Paid' : actions[order.order_status] && ' · Collect payment at pickup'}
       </p>
       <div className="flex gap-2">
         {actions[order.order_status]?.map((a, i) => (
