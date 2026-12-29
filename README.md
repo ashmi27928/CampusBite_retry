@@ -101,7 +101,7 @@ Online payment, notifications and feedback are not built. Orders are paid at pic
 
 ## Questions and problems
 
-[Open an issue](https://github.com/ashmi27928/CampusBite_retry/issues). Issues are public, so leave out personal details. If you find a security problem, say only that you found one and we'll arrange a private way to share it.
+[Open an issue](https://github.com/ashmi27928/NOMU/issues). Issues are public, so leave out personal details. If you find a security problem, say only that you found one and we'll arrange a private way to share it.
 
 ## License
 

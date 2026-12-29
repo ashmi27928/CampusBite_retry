@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress'
 
-const repo = 'https://github.com/ashmi27928/CampusBite_retry'
+const repo = 'https://github.com/ashmi27928/NOMU'
 
 export default defineConfig({
   title: 'Nomu Docs',
