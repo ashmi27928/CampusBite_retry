@@ -15,6 +15,14 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 7. `007_order_safety.sql`
 8. `008_first_slots.sql`
 
+For the real SRM AP outlets, skip `004` and run `supabase/campus_menus.sql` last. It adds Slice of Life, Nescafé, US Pizza and Paradise Biryani with their menus, all paused. When an outlet agrees to join:
+
+1. Ask it to check its prices and preparation times. The menus were copied from another website.
+2. Set its opening hours in **Admin**, and add its vendor.
+3. The vendor taps **Resume orders**.
+
+Remove an outlet that says no by switching off **Accepting orders**.
+
 If you ever rerun one of these files, rerun every later one too. Later files replace rules from earlier ones.
 
 ## Put it online

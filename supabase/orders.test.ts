@@ -5,6 +5,7 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 
 // Runs the real migrations against in-process Postgres, with Supabase's auth schema stubbed.
 const sources = import.meta.glob('./migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const campusMenus = Object.values(import.meta.glob('./campus_menus.sql', { query: '?raw', import: 'default', eager: true }))[0] as string
 const migrations = Object.keys(sources).sort().map((k) => sources[k])
 
 const OUTLET = '00000000-0000-4000-8000-000000000001'
@@ -249,4 +250,20 @@ test('the outlet list gets the first pickup time that is really free', async () 
 
   await set('is_paused = true')
   expect(await first()).toBeUndefined()
+})
+
+test('campus menus load once, and nobody can order until the outlet resumes', async () => {
+  for (let i = 0; i < 2; i++) await db.exec(campusMenus)
+  const rows = await as(null, `select o.name, count(*)::int as items, min(m.price) as cheapest, bool_and(m.diet is not null) as marked
+    from outlets o join menu_items m on m.outlet_id = o.id join menu_categories c on c.id = m.category_id
+    where o.is_paused and o.id::text like '5a000000-%' group by 1 order by 1`)
+  expect(rows).toEqual([
+    { name: 'Nescafé', items: 127, cheapest: 500, marked: true },
+    { name: 'Paradise Biryani', items: 30, cheapest: 9900, marked: true },
+    { name: 'Slice of Life', items: 53, cheapest: 2500, marked: true },
+    { name: 'US Pizza', items: 181, cheapest: 2000, marked: true },
+  ])
+  // Resumed without opening hours: still nothing to book
+  await db.query(`update outlets set is_paused = false where id::text like '5a000000-%'`)
+  expect(await as(null, `select * from first_slots() where outlet_id::text like '5a000000-%'`)).toEqual([])
 })

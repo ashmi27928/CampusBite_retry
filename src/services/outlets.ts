@@ -26,16 +26,17 @@ export async function getOutlet(id: string): Promise<Outlet> {
   return data as Outlet
 }
 
-type MenuItemWithCategory = MenuItem & { menu_categories: { name: string } | null }
+type MenuItemWithCategory = MenuItem & { menu_categories: { name: string; sort_order: number } | null }
 
 export async function getMenuItems(outletId: string): Promise<MenuItemWithCategory[]> {
   const { data, error } = await supabase
     .from('menu_items')
-    .select('*, menu_categories(name)')
+    .select('*, menu_categories(name, sort_order)')
     .eq('outlet_id', outletId)
     .order('name')
   if (error) throw error
-  return data ?? []
+  const position = (item: MenuItemWithCategory) => item.menu_categories?.sort_order ?? 9999 // no category goes last
+  return (data ?? []).sort((a, b) => position(a) - position(b))
 }
 
 export async function updateMenuItem(id: string, changes: Partial<Pick<MenuItem, 'price' | 'is_available' | 'diet'>>) {

@@ -79,8 +79,16 @@ export default function OutletDetail() {
       {menuFailed && <ErrorState message="The menu did not load. Check your connection." onRetry={() => refetch()} />}
       {!menuFailed && menuItems.length === 0 && <EmptyState title="Nothing on the menu right now" hint="Check back later, or try another outlet." />}
 
-      {Object.entries(categories).map(([categoryName, items]) => (
-        <section key={categoryName} className="mt-8">
+      {Object.keys(categories).length > 3 && (
+        <nav aria-label="Menu sections" className="mt-6 flex flex-wrap gap-x-5">
+          {Object.keys(categories).map((name, i) => (
+            <a key={name} href={`#section-${i}`} className="py-2 font-medium text-primary underline underline-offset-4">{name}</a>
+          ))}
+        </nav>
+      )}
+
+      {Object.entries(categories).map(([categoryName, items], i) => (
+        <section key={categoryName} id={`section-${i}`} className="mt-8">
           <h2 className="mb-3 text-2xl">{categoryName}</h2>
           <ul className="rows">
             {items.map((item) => {
