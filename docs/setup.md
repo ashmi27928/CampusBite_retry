@@ -13,27 +13,32 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 5. `005_launch.sql`
 6. `006_order_exceptions.sql`
 
-## Google sign-in
-
-Only `@srmap.edu.in` accounts and vendors invited by an admin can sign in. To change the
-domain, edit `handle_new_user` in `005_launch.sql` and the message in `src/pages/Login.tsx`.
-
-1. In Google Cloud Console, create a project and set up the OAuth consent screen as **External**, then publish it.
-2. Create an OAuth client of type **Web application** with this redirect URI:
-   `https://YOUR-PROJECT.supabase.co/auth/v1/callback`
-3. In Supabase → Authentication → Providers, enable **Google** and paste the client ID and secret.
-4. On the same page, **turn off the Email provider**. Vendors are recognised by email address, and only Google proves who owns it.
-5. In Supabase → Authentication → URL Configuration, set the Site URL to your website and add
-   `https://YOUR-SITE/login` and `http://localhost:5173/login` as redirect URLs.
+If you ever rerun one of these files, rerun every later one too. Later files replace rules from earlier ones.
 
 ## Put it online
 
 1. In Cloudflare → Workers & Pages, create a **Pages** project from this repository.
 2. Build command `npm run build`, output directory `dist`.
-3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `NODE_VERSION` = `22` as environment variables.
+3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `NODE_VERSION` = `22` as environment variables. [Where to find them](#run-it-on-your-computer).
+4. Deploy, and note the website address. The next step needs it.
 
 To publish these docs too, create a second Pages project from the same repository with root directory `docs`,
 build command `npm run build` and output directory `.vitepress/dist`. Then set the address in `docsUrl` in `src/lib/utils.ts`.
+
+## Google sign-in
+
+Only `@srmap.edu.in` accounts and vendors invited by an admin can sign in. To allow a different domain, change it in
+`005_launch.sql` before running that file, or in a new migration afterwards. Also update the message in `src/pages/Login.tsx`.
+
+1. In Supabase → Authentication → Providers → Google, copy the **callback URL**.
+2. In Google Cloud Console, create a project and set up the OAuth consent screen as **External**, then publish it.
+3. Create an OAuth client of type **Web application**. Under **Authorized JavaScript origins**, add your website address
+   and `http://localhost:5173`. Under **Authorized redirect URIs**, add the callback URL.
+4. Back in Supabase, enable **Google** and paste the client ID and secret.
+5. On the same page, **turn off the Email provider**. Vendors are recognised by email address, and only Google proves who owns it.
+6. In Supabase → Authentication → URL Configuration, set the Site URL to your website and add
+   `https://YOUR-SITE/login` and `http://localhost:5173/login` as redirect URLs. If these are missing, people are sent
+   to the wrong page after signing in.
 
 ## Make yourself the first admin
 
@@ -47,12 +52,37 @@ Next, follow the [admin guide](./admin-guide.md) to add outlets and vendors.
 
 ## Living on Supabase's free plan
 
-- **No backups.** Save one every week with the connection string from Supabase → Connect (session pooler):
-  `pg_dump "CONNECTION-STRING" --schema=public > backup.sql`.
-  It contains student details, so never commit it.
+- **No backups.** [Make your own](#back-up-every-week) every week.
 - **Pauses after a week without use.** Restore it from the Supabase dashboard after holidays.
 - **200 live connections.** Only vendor pages use one. Student order pages check every 30 seconds instead.
 - Watch egress (5 GB a month) and database size (500 MB) on the usage page.
+
+## Back up every week
+
+Copy the session pooler connection string from Supabase → Connect, then run both commands:
+
+```bash
+pg_dump "CONNECTION-STRING" --schema=public > backup.sql
+pg_dump "CONNECTION-STRING" --data-only --table=auth.users --table=auth.identities > backup-users.sql
+```
+
+The second file matters: without it, people who sign in to a new project are not linked to their old orders and roles.
+Both files contain personal details, so never commit them.
+
+::: warning Practise a restore before you rely on this
+Restoring into a new project has not been tested. The sign-up check on `auth.users` is in neither file, so
+run `002_functions.sql` and every later migration (except the demo data in `004`) again after restoring.
+:::
+
+## Delete someone's data
+
+Supabase won't delete a user who still has a profile. Run this in the SQL editor first. It also deletes their orders, and can't be undone:
+
+```sql
+delete from public.profiles where email = 'student@srmap.edu.in';
+```
+
+Then delete the user in Supabase → Authentication → Users.
 
 ## Run it on your computer
 
