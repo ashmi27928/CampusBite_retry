@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 
 export function StudentOrders() {
   const { profile } = useAuth()
-  const { data: orders = [], isLoading, error, refetch } = useOrders(profile?.id)
+  const { data: orders = [], isLoading, isLoadingError, error, refetch } = useOrders(profile?.id)
 
   if (isLoading) {
     return (
@@ -17,7 +17,7 @@ export function StudentOrders() {
     )
   }
 
-  if (error) {
+  if (isLoadingError) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center pt-16">
         <h2 className="text-red-600 font-bold text-lg mb-2">{error instanceof Error ? error.message : 'Failed to load orders'}</h2>

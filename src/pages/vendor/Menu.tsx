@@ -13,7 +13,7 @@ export function VendorMenu() {
   const qc = useQueryClient()
   const [message, setMessage] = useState('')
 
-  const { data: items = [], isLoading, error, refetch } = useQuery({
+  const { data: items = [], isLoading, isLoadingError, error, refetch } = useQuery({
     queryKey: ['menu-items', outletId, 'all'],
     queryFn: () => getMenuItems(outletId!, true),
     enabled: !!outletId,
@@ -27,7 +27,7 @@ export function VendorMenu() {
 
   if (!outletId) return <EmptyState title="No outlet assigned" hint="Ask the campus admin to assign you to an outlet." />
   if (isLoading) return <div className="max-w-4xl mx-auto px-4 py-8"><Skeleton className="h-64" /></div>
-  if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />
+  if (isLoadingError) return <ErrorState message={error.message} onRetry={() => refetch()} />
 
   function handleAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

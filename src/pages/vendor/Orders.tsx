@@ -65,9 +65,12 @@ function VendorOrderCard({ order }: { order: Order }) {
   )
 }
 
+// Outside the component, so sound stays on when the vendor visits the menu and comes back
+let sharedAudio: AudioContext | null = null
+
 /** Beeps when an order that was not there before arrives. Browsers only allow sound after a click, hence the button. */
 function useNewOrderSound(orders: Order[] | undefined) {
-  const [audio, setAudio] = useState<AudioContext | null>(null)
+  const [audio, setAudio] = useState(sharedAudio)
   const seen = useRef<Set<string> | null>(null)
 
   useEffect(() => {
@@ -80,9 +83,9 @@ function useNewOrderSound(orders: Order[] | undefined) {
   return {
     soundOn: !!audio,
     turnOnSound: () => {
-      const context = new AudioContext()
-      beep(context)
-      setAudio(context)
+      sharedAudio = new AudioContext()
+      beep(sharedAudio)
+      setAudio(sharedAudio)
     },
   }
 }
@@ -117,12 +120,12 @@ function PauseButton({ outletId }: { outletId: string }) {
 
 export function VendorOrders() {
   const outletId = useAuth().profile?.outlet_id
-  const { data, isLoading, error, refetch } = useOutletOrders(outletId)
+  const { data, isLoading, isLoadingError, error, refetch } = useOutletOrders(outletId)
   const { soundOn, turnOnSound } = useNewOrderSound(data?.active)
 
   if (!outletId) return <EmptyState title="No outlet assigned" hint="Ask the campus admin to assign you to an outlet." />
   if (isLoading) return <div className="max-w-5xl mx-auto px-4 py-8"><Skeleton className="h-64" /></div>
-  if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />
+  if (isLoadingError) return <ErrorState message={error.message} onRetry={() => refetch()} />
 
   const { active = [], finished = [] } = data ?? {}
 
@@ -152,13 +155,13 @@ export function VendorOrders() {
 /** Opened by scanning the student's pickup QR code. */
 export function VendorOrderPage() {
   const { orderId } = useParams()
-  const { data: order, isLoading, error, refetch } = useOrder(orderId!)
+  const { data: order, isLoading, isLoadingError, refetch } = useOrder(orderId!)
 
   return (
     <div className="max-w-xl mx-auto px-4 py-8">
       <Link to="/vendor" className="block mb-6 text-sm text-brown-500 hover:text-orange-500">← All orders</Link>
       {isLoading && <Skeleton className="h-48" />}
-      {error && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
+      {isLoadingError && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
       {order && <VendorOrderCard order={order} />}
     </div>
   )
