@@ -1,28 +1,9 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { Clock, QrCode, Utensils } from 'lucide-react'
-import { OutletGrid } from '@/components/OutletGrid'
-import { SearchField } from '@/components/SearchField'
-import { useFirstSlots, useOutlets } from '@/hooks/useOutlets'
-import { dayInText, docsUrl, pickupParts } from '@/lib/utils'
-
-const dishes = [
-  { name: 'Biryani', photo: 'biryani' },
-  { name: 'Samosa', photo: 'samosa' },
-  { name: 'Coffee', photo: 'coffee' },
-  { name: 'Pizza', photo: 'pizza' },
-  { name: 'Momos', photo: 'momos' },
-  { name: 'Burger', photo: 'burger' },
-  { name: 'Pav Bhaji', photo: 'pavbhaji' },
-  { name: 'Sandwich', photo: 'sandwich' },
-  { name: 'Fries', photo: 'fries' },
-  { name: 'Shakes', photo: 'shake' },
-]
-
-const howItWorks = [
-  { icon: Utensils, title: 'Pick your food', text: 'Choose an outlet and add what you want.' },
-  { icon: Clock, title: 'Choose a pickup time', text: 'You see only the times the outlet can still take.' },
-  { icon: QrCode, title: 'Show your QR code', text: 'It appears when your food is ready. Pay at the counter.' },
-]
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import '@fontsource-variable/baloo-2/wght.css'
+import { wordsOpacity } from '@/landing/timeline'
+import { useOutlets } from '@/hooks/useOutlets'
+import { cn, docsUrl } from '@/lib/utils'
 
 const questions = [
   { q: 'Who can order?', a: 'Anyone with an @srmap.edu.in Google account.' },
@@ -33,127 +14,137 @@ const questions = [
   { q: 'What if the outlet can’t make it?', a: 'Your order page tells you, and you don’t need to pay.' },
 ]
 
-/** The soonest pickup on campus, or a plain note when nobody is taking orders. */
-function NextPickup() {
-  const outlets = useOutlets()
-  const slots = useFirstSlots()
-  if (outlets.isLoading || slots.isLoading) return <>Checking pickup times…</>
-  const [next] = (outlets.data ?? [])
-    .flatMap((outlet) => (slots.data?.[outlet.id] ? [{ outlet, at: slots.data[outlet.id] }] : []))
-    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-  if (next) {
-    const { time, period, day } = pickupParts(next.at)
-    return (
-      <>
-        Next pickup: <span className="font-semibold tabular-nums text-ink">{time} {period} {dayInText(day)}</span> at{' '}
-        <Link to={`/outlets/${next.outlet.id}`} className="font-semibold text-primary-dark underline underline-offset-4">{next.outlet.name}</Link>
-      </>
-    )
-  }
-  // A failed request is not the same as every outlet being closed
-  if (outlets.isError || slots.isError) return <>Pickup times didn’t load. You can still look around.</>
-  return <>No outlet is taking orders right now. You can still read every menu.</>
+/** One step of the story. Its words stay put while the scene holds, then scroll away. Without 3D (`flat`) the steps are a plain list. */
+function Step({ flat, light, last, className, children }: { flat: boolean; light?: boolean; last?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <div className={cn(!flat && (last ? 'h-[133svh]' : 'h-[150svh]'))}>
+      <div data-words className={cn('mx-auto flex max-w-7xl flex-col px-5 md:px-10', flat ? 'py-12' : 'sticky top-0 h-svh pb-8 pt-24 max-md:[@media(max-height:700px)]:pt-16 md:justify-center md:pt-16', light ? 'on-dark text-white' : 'text-ink', className)}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+const title = 'landing-title max-w-[11ch] text-[2.75rem] sm:text-6xl lg:text-8xl max-md:[@media(max-height:700px)]:text-4xl'
+const text = 'mt-3 max-w-[34ch] text-pretty text-lg font-medium leading-snug md:mt-5 md:text-xl max-md:[@media(max-height:700px)]:text-base'
+
+function clock(minutes: number) {
+  const hour = Math.floor(minutes / 60)
+  return `${hour > 12 ? hour - 12 : hour}:${String(minutes % 60).padStart(2, '0')} ${hour < 12 ? 'am' : 'pm'}`
 }
 
 export default function Landing() {
-  const navigate = useNavigate()
+  const outlets = useOutlets()
+  const story = useRef<HTMLElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const time = useRef<HTMLSpanElement>(null)
+  const [scene, setScene] = useState<'loading' | 'on' | 'failed'>('loading')
+
+  const flat = scene === 'failed'
+
+  useEffect(() => {
+    let stop: (() => void) | undefined
+    let left = false
+    // The 3D code is large, so the words and buttons come first
+    import('@/landing/scene')
+      .then(({ startScene }) => {
+        if (left || !canvas.current || !story.current) return
+        const box = story.current
+        const words = [...box.querySelectorAll<HTMLElement>('[data-words]')]
+        stop = startScene(canvas.current, () => -box.getBoundingClientRect().top / (innerHeight * 1.5), {
+          still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          onFrame: (scrolled, minutes) => {
+            words.forEach((el, i) => {
+              const opacity = wordsOpacity(scrolled, i, words.length)
+              el.style.opacity = String(opacity)
+              el.style.pointerEvents = opacity > 0.5 ? '' : 'none'
+            })
+            if (time.current) time.current.textContent = clock(minutes)
+          },
+        })
+        setScene('on')
+      })
+      .catch(() => setScene('failed')) // No WebGL, or the file did not load
+    return () => {
+      left = true
+      stop?.()
+    }
+  }, [])
+
   return (
     <>
-      <div className="mx-auto max-w-6xl md:px-4 md:pt-6">
-        <section className="relative overflow-hidden bg-primary-pale px-4 py-7 md:rounded-3xl md:px-12 md:py-16">
-          <img src="/food/pizza-plate.webp" alt="" width={520} height={520} className="absolute -right-16 -top-10 w-44 drop-shadow-xl md:-right-6 md:-top-14 md:w-[22rem]" />
-          <img src="/food/momos-plate.webp" alt="" width={520} height={520} className="absolute -bottom-20 right-64 hidden w-60 drop-shadow-xl lg:block" />
-          <div className="relative md:max-w-md">
-            <h1 className="max-w-[13rem] text-[1.75rem] md:max-w-none md:text-[2.75rem]">Order ahead, skip the queue</h1>
-            <p className="mt-2 max-w-[14rem] text-ink-soft md:max-w-none md:text-lg">Campus food, ready at the time you pick.</p>
-            <form
-              role="search"
-              className="mt-5 flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                navigate(`/outlets?q=${encodeURIComponent(String(new FormData(e.currentTarget).get('q')).trim())}`)
-              }}
-            >
-              <SearchField name="q" label="Search for a dish" className="min-w-0 flex-1 rounded-xl shadow-card" />
-              <button className="btn-primary shrink-0">Search</button>
-            </form>
-            <p role="status" className="mt-4 text-ink-soft"><NextPickup /></p>
+      <section ref={story} aria-label="How Nomu works" className="relative bg-[#ffb51f]">
+        {!flat && <div aria-hidden className="absolute inset-0">
+          <div className="sticky top-0 h-svh overflow-hidden">
+            <canvas ref={canvas} className={cn('h-full w-full transition-opacity duration-500', scene === 'on' ? 'opacity-100' : 'opacity-0')} />
           </div>
-        </section>
-      </div>
-
-      <section className="mx-auto max-w-6xl pt-8 md:px-4 md:pt-12">
-        <h2 className="mb-4 px-4 text-xl md:px-0 md:text-2xl">What do you feel like eating?</h2>
-        {/* The row runs off the edge on phones, so it reads as scrollable */}
-        <ul className="flex gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:justify-between md:gap-2 md:px-0">
-          {dishes.map(({ name, photo }) => (
-            <li key={name} className="shrink-0">
-              <Link to={`/outlets?q=${encodeURIComponent(name)}`} className="group flex w-[4.75rem] flex-col items-center gap-2 text-center text-sm font-medium md:w-24 md:text-base">
-                <img
-                  src={`/food/${photo}.webp`}
-                  alt=""
-                  width={208}
-                  height={208}
-                  className="aspect-square w-full rounded-full object-cover shadow-card transition-transform group-active:scale-95 motion-safe:group-hover:scale-105"
-                />
-                {name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-8 md:py-12">
-        <h2 className="mb-4 text-xl md:text-2xl">Outlets on campus</h2>
-        <OutletGrid />
-      </section>
-
-      <section className="bg-wash py-10 md:py-14">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-5 text-xl md:text-2xl">How it works</h2>
-          <ol className="grid gap-3 md:grid-cols-3 md:gap-5">
-            {howItWorks.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="card flex items-start gap-4 md:p-6">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-pale text-primary"><Icon size={22} aria-hidden /></span>
-                <div>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="text-ink-soft">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        </div>}
+        <div className={cn('relative', flat && 'pt-16')}>
+          <Step flat={flat}>
+            <h1 className={title}>Your bag shouldn’t have to queue</h1>
+            <p className={text}>Order food from SRM AP’s campus outlets ahead of time. Walk over when it’s ready.</p>
+            <div className="mt-5 flex flex-wrap gap-3 md:mt-7">
+              <Link to="/login" className="btn-landing bg-ink text-white">Sign up</Link>
+              <Link to="/login" className="btn-landing bg-white text-ink">Log in</Link>
+            </div>
+            {flat && <img src="/landing.webp" alt="" width={1200} height={620} className="mt-8 w-full" />}
+          </Step>
+          <Step flat={flat}>
+            <h2 className={title}>So leave the line</h2>
+            <p className={text}>Open Nomu in class, in your hostel, or on the walk over.</p>
+          </Step>
+          <Step flat={flat} light={scene === 'on'}>
+            <h2 className={title}>Pick your food</h2>
+            <p className={text}>
+              {outlets.data?.length
+                ? `Full menus and prices from ${outlets.data.map((o) => o.name).join(', ')}.`
+                : 'See each outlet’s full menu and prices.'}
+            </p>
+          </Step>
+          <Step flat={flat} light={scene === 'on'}>
+            <h2 className={title}>Pick your time</h2>
+            <p className={text}>You only see pickup times the outlet can still take.</p>
+            <p aria-hidden className="landing-title mt-3 text-4xl tabular-nums text-[#ffb51f] md:mt-6 md:text-7xl"><span ref={time}>12:45 pm</span></p>
+          </Step>
+          <Step flat={flat}>
+            <h2 className={title}>Show your code</h2>
+            <p className={text}>Your QR code appears when the food is ready. Show it, pay at the counter, and eat.</p>
+          </Step>
+          <Step flat={flat} last className="items-center text-center md:!justify-start md:pt-24">
+            <h2 className="landing-title max-w-[16ch] text-[2.5rem] sm:text-6xl lg:text-7xl max-md:[@media(max-height:700px)]:text-3xl">See you at the counter</h2>
+            <Link to="/login" className="btn-landing mt-5 bg-primary text-white">Sign up with Google</Link>
+          </Step>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-        <h2 className="mb-2 text-xl md:mb-4 md:text-2xl">Common questions</h2>
-        <dl className="grid md:grid-cols-2 md:gap-x-12">
+      <section className="mx-auto grid max-w-7xl gap-x-16 gap-y-8 px-5 py-16 md:grid-cols-[2fr_3fr] md:px-10 md:py-28">
+        <h2 className="landing-title text-4xl md:text-6xl">Before you sign up</h2>
+        <dl>
           {questions.map(({ q, a }) => (
-            <div key={q} className="border-b border-line py-4">
-              <dt className="font-semibold">{q}</dt>
-              <dd className="mt-0.5 text-ink-soft">{a}</dd>
+            <div key={q} className="border-b border-line py-5 first:pt-0 last:border-0">
+              <dt className="text-lg font-bold">{q}</dt>
+              <dd className="mt-1 text-ink-soft md:text-lg">{a}</dd>
             </div>
           ))}
         </dl>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary-pale p-5 md:p-8">
-          <div className="max-w-xl">
-            <h2 className="text-xl">Do you run an outlet at SRM AP?</h2>
-            <p className="mt-1 text-ink-soft">The campus admin adds your outlet and invites you. You accept each order, and can pause new ones when the counter gets busy.</p>
+      </section>
+
+      <section className="on-dark bg-[#0d4a3c] text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-5 py-14 md:px-10 md:py-20">
+          <div className="max-w-2xl">
+            <h2 className="landing-title text-4xl md:text-6xl">Run an outlet at SRM AP?</h2>
+            <p className="mt-3 text-lg">The campus admin adds your outlet and invites you. You accept each order, and can pause new ones when the counter gets busy.</p>
           </div>
-          <a href={docsUrl('vendor-guide')} className="btn-outline">Read the vendor guide</a>
+          <a href={docsUrl('vendor-guide')} className="btn-landing bg-white text-ink">Read the vendor guide</a>
         </div>
       </section>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 py-5 text-ink-soft">
-          <p className="text-sm">
-            Food photos are examples. <a href={docsUrl('photo-credits')} className="inline-block py-3 underline underline-offset-4">Photo credits</a>
-          </p>
-          <div className="flex gap-6">
-            <a href={docsUrl('student-guide')} className="py-3 hover:underline">Help</a>
-            <a href={docsUrl('privacy')} className="py-3 hover:underline">Privacy</a>
-            <a href={docsUrl('contact')} className="py-3 hover:underline">Contact</a>
-          </div>
+      <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 px-5 py-6 text-ink-soft md:px-10">
+        <p>Nomu is for students of SRM University, AP.</p>
+        <div className="flex gap-6">
+          <a href={docsUrl('student-guide')} className="py-3 hover:underline">Help</a>
+          <a href={docsUrl('privacy')} className="py-3 hover:underline">Privacy</a>
+          <a href={docsUrl('contact')} className="py-3 hover:underline">Contact</a>
         </div>
       </footer>
     </>

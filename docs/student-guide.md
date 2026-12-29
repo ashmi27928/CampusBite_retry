@@ -2,9 +2,9 @@
 
 ## Place an order
 
-1. Open **Outlets**. Each one shows its first free pickup time. You can also search for a dish across all outlets. Pick one, and add items from its menu. Long menus have a search box and a **Veg only** button, and dishes with sizes let you choose one. A cart holds items from one outlet at a time.
-2. Open **Cart**, then **Choose pickup time**.
-3. Sign in with your `@srmap.edu.in` Google account.
+1. Open Nomu and tap **Sign up** or **Log in**. Both use your `@srmap.edu.in` Google account, and the first time creates your Nomu account.
+2. Open **Outlets**. Each one shows its first free pickup time. You can also search for a dish across all outlets. Pick one, and add items from its menu. Long menus have a search box and a **Veg only** button, and dishes with sizes let you choose one. A cart holds items from one outlet at a time.
+3. Open **Cart**, then **Choose pickup time**.
 4. Choose a day, up to 6 days ahead, and a time. Times too soon for the kitchen are not shown.
 5. Tap **Place order**. You pay at the counter when you collect, in cash or with the outlet's UPI QR. Online payment is coming soon.
 

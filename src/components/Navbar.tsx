@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChefHat, ClipboardList, ShoppingBag, SlidersHorizontal, Store } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
@@ -7,19 +7,20 @@ import { cn } from '@/lib/utils'
 export function Navbar() {
   const { user, role, signOut } = useAuth()
   const { itemCount } = useCart()
+  const landing = useLocation().pathname === '/' && !user
 
   const links = [
     { to: '/outlets', label: 'Outlets', icon: Store },
-    user && { to: '/student/orders', label: 'My orders', icon: ClipboardList },
+    { to: '/student/orders', label: 'My orders', icon: ClipboardList },
     role === 'vendor' && { to: '/vendor', label: 'Vendor', icon: ChefHat },
     role === 'admin' && { to: '/admin', label: 'Admin', icon: SlidersHorizontal },
     { to: '/cart', label: 'Cart', icon: ShoppingBag },
   ].filter((l) => !!l)
 
   return (
-      <header className="relative z-40 border-b border-line bg-white md:sticky md:top-0">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 md:h-16">
-          <Link to="/" translate="no" className="flex min-h-11 items-center gap-2 text-2xl font-extrabold tracking-tight text-primary-bright">
+      <header className={cn('z-40', landing ? 'absolute inset-x-0 top-0' : 'relative border-b border-line bg-white md:sticky md:top-0')}>
+        <div className={cn('mx-auto flex h-14 items-center justify-between gap-4 md:h-16', landing ? 'max-w-7xl px-5 md:h-20 md:px-10' : 'max-w-6xl px-4')}>
+          <Link to="/" translate="no" className={cn('flex min-h-11 items-center gap-2 text-2xl font-extrabold tracking-tight', landing ? 'text-ink' : 'text-primary-bright')}>
             <img src="/favicon.svg" alt="" width={30} height={30} />
             nomu
           </Link>
@@ -29,10 +30,13 @@ export function Navbar() {
               <button onClick={signOut} className="btn-ghost shrink-0 px-3 text-sm">Sign out</button>
             </div>
           ) : (
-            <Link to="/login" className="btn-outline min-h-11 text-sm md:order-last">Sign in</Link>
+            <div className="flex items-center gap-1">
+              <Link to="/login" className="flex min-h-11 items-center rounded-full px-4 font-semibold hover:underline">Log in</Link>
+              <Link to="/login" className="flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-white">Sign up</Link>
+            </div>
           )}
           {/* One list: a tab bar at the bottom on phones, inline links on wider screens */}
-          <nav
+          {user && <nav
             aria-label="Main"
             className="fixed inset-x-0 bottom-0 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:gap-1 md:border-0 md:pb-0"
           >
@@ -54,7 +58,7 @@ export function Navbar() {
                 )}
               </NavLink>
             ))}
-          </nav>
+          </nav>}
         </div>
       </header>
   )

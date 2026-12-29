@@ -80,6 +80,14 @@
   .switch {
     @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-ready checked:before:translate-x-5 disabled:opacity-60;
   }
+  /* The landing page only */
+  .landing-title {
+    @apply font-extrabold leading-[0.92] tracking-tight;
+    font-family: 'Baloo 2 Variable', 'Figtree Variable', sans-serif;
+  }
+  .btn-landing {
+    @apply inline-flex min-h-14 items-center justify-center rounded-full px-8 text-lg font-bold transition-transform duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.97];
+  }
   .rows {
     @apply divide-y divide-line;
   }
