@@ -9,7 +9,7 @@ import { ErrorState } from '@/components/ui/ErrorState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useFirstSlots, useOutlets } from '@/hooks/useOutlets'
 import { groupOptions, matchesSearch } from '@/lib/menu'
-import { dayInText, docsUrl, formatPrice, openingStatus, pickupParts } from '@/lib/utils'
+import { dayInText, formatPrice, openingStatus, pickupParts } from '@/lib/utils'
 import { getAllMenuItems } from '@/services/outlets'
 
 const SHOWN = 5
@@ -129,9 +129,6 @@ export default function Outlets() {
             </ul>
             <h2 className="mb-4 text-xl">Outlets on campus</h2>
             <OutletGrid />
-            <p className="mt-10 text-sm text-ink-soft">
-              Food photos are examples. <a href={docsUrl('photo-credits')} className="inline-block py-3 underline underline-offset-4">Photo credits</a>
-            </p>
           </>
         )}
       </div>

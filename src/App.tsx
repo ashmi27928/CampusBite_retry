@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { BrowserRouter, Navigate, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import { Navbar } from '@/components/Navbar'
+import { Footer } from '@/components/Footer'
 import { Login } from '@/pages/Login'
 import Outlets from '@/pages/Outlets'
 import OutletDetail from '@/pages/OutletDetail'
@@ -86,6 +87,7 @@ export default function App() {
                 <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu." />} />
               </Routes>
               </main>
+              <Footer />
             </div>
           </BrowserRouter>
         </CartProvider>

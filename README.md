@@ -6,7 +6,7 @@ Food pre-ordering for the SRM AP campus. Students order ahead and choose a picku
 
 ## What it does
 
-**Visitors** see a 3D landing page that explains Nomu. Outlets and menus open after they log in.
+**Visitors** see a landing page that explains Nomu. Outlets and menus open after they log in.
 
 **Students** sign in with their college Google account, order from an outlet's menu, choose a pickup slot, and follow the order until it's ready. They pay at the counter, in cash or with the outlet's UPI QR. Online payment is planned.
 

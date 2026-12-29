@@ -67,9 +67,11 @@ export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'open
   return opens < closes ? time >= opens && time < closes : time >= opens || time < closes
 }
 
+export const REPO_URL = 'https://github.com/ashmi27928/NOMU'
+
 /** Link to a docs page. Once the docs site is online, return `https://YOUR-DOCS-SITE/${page}` instead. */
 export function docsUrl(page: string) {
-  return `https://github.com/ashmi27928/NOMU/blob/main/docs/${page}.md`
+  return `${REPO_URL}/blob/main/docs/${page}.md`
 }
 
 /** What a student needs to know about an outlet right now. */

@@ -1,6 +1,6 @@
 # Photo credits
 
-The food photos in Nomu are examples. They don't show the outlets' own food.
+The food photos and videos in Nomu are examples. They don't show the outlets' own food.
 
 Each photo was cropped, resized and slightly brightened. The changed CC BY-SA photos are shared under the same licence as the originals.
 
@@ -16,3 +16,9 @@ Each photo was cropped, resized and slightly brightened. The changed CC BY-SA ph
 | [Coffee](https://stocksnap.io/photo/coffee-cappuccino-TO4DBIESND) | Bryan Pocius | CC0 |
 | [Burger](https://stocksnap.io/photo/food-burger-WYL5KWIPUD) | Eaters Collective | CC0 |
 | [Fries](https://www.rawpixel.com/image/5918697/french-fries-image-free-public-domain-cc0-photo) | rawpixel | CC0 |
+
+The samosa and coffee on the first page are cut out of the photos above.
+
+## Video
+
+The first page's background is cut from three clips, used under the [Coverr licence](https://coverr.co/license): [tasty pizza](https://coverr.co/videos/tasty-pizza-okdtrriknk), [onion on a hamburger](https://coverr.co/videos/onion-on-a-hamburger-eshvohvbb0) and [pouring coffee into a mug](https://coverr.co/videos/pouring-coffee-into-a-mug-fuenlxepfn).

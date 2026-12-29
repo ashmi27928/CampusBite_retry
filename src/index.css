@@ -80,13 +80,14 @@
   .switch {
     @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-ready checked:before:translate-x-5 disabled:opacity-60;
   }
-  /* The landing page only */
-  .landing-title {
-    @apply font-extrabold leading-[0.92] tracking-tight;
-    font-family: 'Baloo 2 Variable', 'Figtree Variable', sans-serif;
+  /* Keeps the words readable over every shot in the landing video */
+  .hero-shade {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.6) 48%, rgb(0 0 0 / 0.1) 72%, rgb(0 0 0 / 0.5));
   }
-  .btn-landing {
-    @apply inline-flex min-h-14 items-center justify-center rounded-full px-8 text-lg font-bold transition-transform duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.97];
+  @media (min-width: 768px) {
+    .hero-shade {
+      background: linear-gradient(to right, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.15)), linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 20%);
+    }
   }
   .rows {
     @apply divide-y divide-line;
@@ -117,5 +118,27 @@
     .action-bar {
       transform: translateY(1rem);
     }
+  }
+}
+
+/* Food on the landing page moves a little as it scrolls past. Browsers without scroll timelines keep it still. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    .drift-more {
+      --drift: 3.5rem;
+      --turn: -8deg;
+    }
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(var(--drift, 1.75rem)) rotate(var(--turn, 6deg));
+  }
+  to {
+    transform: translateY(calc(var(--drift, 1.75rem) * -1)) rotate(calc(var(--turn, 6deg) * -1));
   }
 }
