@@ -11,7 +11,7 @@ const OUTLET = '00000000-0000-4000-8000-000000000001'
 const OTHER_OUTLET = '00000000-0000-4000-8000-000000000002'
 const DOSA = '00000000-0000-4000-8000-000000000021'
 const BURGER = '00000000-0000-4000-8000-000000000024'
-const [ALICE, BOB, VENDOR, RIVAL, ADMIN] = [1, 2, 3, 4, 5].map((n) => `10000000-0000-4000-8000-00000000000${n}`)
+const [ALICE, BOB, VENDOR, RIVAL, ADMIN, CAROL, INVITED] = [1, 2, 3, 4, 5, 6, 7].map((n) => `10000000-0000-4000-8000-00000000000${n}`)
 
 let db: PGlite
 let slot: string
@@ -44,8 +44,8 @@ beforeAll(async () => {
   `)
   for (const m of migrations) await db.exec(m)
   for (const m of migrations) await db.exec(m) // re-running must be safe
-  for (const [i, id] of [ALICE, BOB, VENDOR, RIVAL, ADMIN].entries()) {
-    await db.query('insert into auth.users values ($1, $2, $3)', [id, `u${i}@x.edu`, { full_name: `U${i}`, role: 'admin' }])
+  for (const [i, id] of [ALICE, BOB, VENDOR, RIVAL, ADMIN, CAROL].entries()) {
+    await db.query('insert into auth.users values ($1, $2, $3)', [id, `u${i}@srmap.edu.in`, { full_name: `U${i}`, role: 'admin' }])
   }
   await db.query(`update profiles set role = 'vendor', outlet_id = $2 where id = $1`, [VENDOR, OUTLET])
   await db.query(`update profiles set role = 'vendor', outlet_id = $2 where id = $1`, [RIVAL, OTHER_OUTLET])
@@ -110,4 +110,28 @@ test('writes are limited to the right role', async () => {
   await expect(as(VENDOR, `insert into outlets (name) values ('x')`)).rejects.toThrow(/row-level security/)
   expect(await as(ADMIN, `insert into outlets (name) values ('x') returning name`)).toHaveLength(1)
   expect(await as(ADMIN, `update profiles set role = 'vendor', outlet_id = $2 where id = $1 returning id`, [BOB, OUTLET])).toHaveLength(1)
+})
+
+test('outside emails need a vendor invite, which only admins can create', async () => {
+  const signUp = (email: string) => db.query('insert into auth.users values ($1, $2, $3)', [INVITED, email, {}])
+  const invite = `insert into vendor_invites (email, outlet_id) values ('cook@gmail.com', $1)`
+  await expect(signUp('cook@gmail.com')).rejects.toThrow(/college account/)
+  await expect(signUp('x@evil-srmap.edu.in.com')).rejects.toThrow(/college account/)
+  await expect(as(ALICE, invite, [OUTLET])).rejects.toThrow(/row-level security/)
+  await as(ADMIN, invite, [OUTLET])
+  await signUp('Cook@gmail.com')
+  expect(await as(INVITED, 'select role, outlet_id from profiles')).toEqual([{ role: 'vendor', outlet_id: OUTLET }])
+  expect(await as(ADMIN, 'select 1 from vendor_invites')).toEqual([])
+})
+
+test('a student can have two upcoming orders; past ones do not count and unaccepted ones expire', async () => {
+  await db.query('update outlets set max_orders_per_slot = 20 where id = $1', [OUTLET])
+  const first = await place(CAROL, dosa, 6000)
+  await place(CAROL, dosa, 6000)
+  await expect(place(CAROL, dosa, 6000)).rejects.toThrow(/2 upcoming orders/)
+  await db.query(`update orders set scheduled_pickup_at = now() - interval '1 minute' where id = $1`, [first])
+  await place(CAROL, dosa, 6000)
+  await db.exec('select expire_orders()')
+  expect(await as(CAROL, 'select order_status as s, count(*)::int as n from orders group by 1 order by 1'))
+    .toEqual([{ s: 'EXPIRED', n: 1 }, { s: 'PLACED', n: 2 }])
 })

@@ -51,20 +51,9 @@ export function Navbar() {
                 </button>
               </div>
             ) : (
-              <div className="flex gap-3">
-                <button
-                  onClick={() => navigate('/login')}
-                  className="text-sm text-brown-600 hover:text-orange-500"
-                >
-                  Log in
-                </button>
-                <button
-                  onClick={() => navigate('/register')}
-                  className="btn-primary text-sm"
-                >
-                  Register
-                </button>
-              </div>
+              <button onClick={() => navigate('/login')} className="btn-primary text-sm">
+                Sign in
+              </button>
             )}
           </div>
         </div>

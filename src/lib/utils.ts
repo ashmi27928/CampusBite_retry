@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import type { Outlet } from '@/types/database'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -38,4 +39,12 @@ export function formatDateTime(iso: string | null) {
 /** Campus-local date as YYYY-MM-DD, `days` from now. */
 export function campusDate(days = 0) {
   return new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', { timeZone: CAMPUS_TIME_ZONE })
+}
+
+/** Whether an outlet is inside its opening hours right now, campus time. Closing before opening means past midnight. */
+export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'opening_time' | 'closing_time'>, now = new Date()) {
+  const { is_active, opening_time: opens, closing_time: closes } = outlet
+  if (!is_active || !opens || !closes) return false
+  const time = now.toLocaleTimeString('en-GB', { timeZone: CAMPUS_TIME_ZONE })
+  return opens < closes ? time >= opens && time < closes : time >= opens || time < closes
 }

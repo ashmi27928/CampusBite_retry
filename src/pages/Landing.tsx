@@ -23,7 +23,7 @@ const features = [
 
 const benefits = [
   { icon: Timer, title: 'Less waiting', text: 'Your order is planned before you arrive.' },
-  { icon: Wallet, title: 'Pay your way', text: 'Pay online or at pickup.' },
+  { icon: Wallet, title: 'Pay at pickup', text: 'Pay the outlet when you collect.' },
   { icon: Zap, title: 'Live status', text: 'Watch accepted, preparing and ready updates.' },
 ]
 
@@ -127,11 +127,6 @@ export default function Landing() {
       <footer className="border-t border-brown-600/10 py-8">
         <div className="mx-auto max-w-7xl px-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <span className="text-brown-500 text-sm">CampusBite. Built for campus life.</span>
-          <div className="flex gap-4 text-sm text-brown-500">
-            <span>Privacy</span>
-            <span>Terms</span>
-            <span>Contact</span>
-          </div>
         </div>
       </footer>
     </>

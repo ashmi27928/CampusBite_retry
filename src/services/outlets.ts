@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import type { MenuItem, Outlet } from '@/types/database'
+import type { MenuItem, Outlet, Profile, VendorInvite } from '@/types/database'
 
 export async function getOutlets(includeInactive = false): Promise<Outlet[]> {
   let query = supabase.from('outlets').select('*').order('name')
@@ -75,18 +75,45 @@ export async function addOutlet(
   if (error) throw error
 }
 
-export async function setOutletActive(id: string, isActive: boolean) {
-  const { error } = await supabase.from('outlets').update({ is_active: isActive }).eq('id', id)
+export async function updateOutlet(
+  id: string,
+  changes: Partial<Pick<Outlet, 'is_active' | 'opening_time' | 'closing_time' | 'max_orders_per_slot'>>
+) {
+  const { error } = await supabase.from('outlets').update(changes).eq('id', id)
   if (error) throw error
 }
 
+export async function getVendors() {
+  const [vendors, invites] = await Promise.all([
+    supabase.from('profiles').select('id, email, outlet_id').eq('role', 'vendor').order('email'),
+    supabase.from('vendor_invites').select('email, outlet_id').order('email'),
+  ])
+  if (vendors.error) throw vendors.error
+  if (invites.error) throw invites.error
+  return {
+    vendors: vendors.data as Pick<Profile, 'id' | 'email' | 'outlet_id'>[],
+    invites: invites.data as VendorInvite[],
+  }
+}
+
+/** Makes a registered user a vendor, or invites the email so they become one when they first sign in. */
 export async function assignVendor(email: string, outletId: string) {
-  const { data, error } = await supabase
-    .from('profiles')
-    .update({ role: 'vendor', outlet_id: outletId })
-    .eq('email', email)
-    .neq('role', 'admin') // an admin must not lock themselves out
-    .select('id')
+  const { data, error } = await supabase.from('profiles').select('id, role').eq('email', email).maybeSingle()
   if (error) throw error
-  if (data.length === 0) throw new Error('No student or vendor has registered with that email')
+  if (data?.role === 'admin') throw new Error('An admin cannot also be a vendor')
+
+  const { error: saveError } = data
+    ? await supabase.from('profiles').update({ role: 'vendor', outlet_id: outletId }).eq('id', data.id)
+    : await supabase.from('vendor_invites').upsert({ email, outlet_id: outletId })
+  if (saveError) throw saveError
+}
+
+export async function removeVendor(id: string) {
+  const { error } = await supabase.from('profiles').update({ role: 'student', outlet_id: null }).eq('id', id)
+  if (error) throw error
+}
+
+export async function cancelInvite(email: string) {
+  const { error } = await supabase.from('vendor_invites').delete().eq('email', email)
+  if (error) throw error
 }

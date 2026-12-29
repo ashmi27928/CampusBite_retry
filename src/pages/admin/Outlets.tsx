@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { addOutlet, assignVendor, getOutlets, setOutletActive } from '@/services/outlets'
+import { addOutlet, assignVendor, cancelInvite, getOutlets, getVendors, removeVendor, updateOutlet } from '@/services/outlets'
 import { formatTime } from '@/lib/utils'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -13,6 +13,7 @@ export function AdminOutlets() {
     queryKey: ['outlets', 'all'],
     queryFn: () => getOutlets(true),
   })
+  const { data: staff, error: staffError } = useQuery({ queryKey: ['outlets', 'vendors'], queryFn: getVendors })
   const save = useMutation({
     mutationFn: (run: () => Promise<void>) => run(),
     onMutate: () => setMessage(''),
@@ -47,6 +48,16 @@ export function AdminOutlets() {
     const form = e.currentTarget
     const email = String(new FormData(form).get('email')).trim().toLowerCase()
     save.mutate(() => assignVendor(email, outletId), { onSuccess: () => form.reset() })
+  }
+
+  function handleHours(e: React.FormEvent<HTMLFormElement>, outletId: string) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    save.mutate(() => updateOutlet(outletId, {
+      opening_time: String(f.get('opening')),
+      closing_time: String(f.get('closing')),
+      max_orders_per_slot: Number(f.get('capacity')),
+    }))
   }
 
   return (
@@ -92,19 +103,62 @@ export function AdminOutlets() {
                   disabled={save.isPending}
                   onChange={(e) => {
                     const active = e.target.checked
-                    save.mutate(() => setOutletActive(o.id, active))
+                    save.mutate(() => updateOutlet(o.id, { is_active: active }))
                   }}
                 />
                 Accepting orders
               </label>
             </div>
+            <form onSubmit={(e) => handleHours(e, o.id)} className="flex flex-wrap items-end gap-3 text-sm text-brown-700">
+              <label>Opens
+                <input name="opening" type="time" required defaultValue={o.opening_time?.slice(0, 5)} className="input mt-1" />
+              </label>
+              <label>Closes
+                <input name="closing" type="time" required defaultValue={o.closing_time?.slice(0, 5)} className="input mt-1" />
+              </label>
+              <label>Orders per slot
+                <input name="capacity" type="number" min="1" required defaultValue={o.max_orders_per_slot ?? 20} className="input mt-1" />
+              </label>
+              <button className="btn-outline text-sm" disabled={save.isPending}>Save hours</button>
+            </form>
+            <ul className="space-y-1 text-sm text-brown-700">
+              {staff?.vendors.filter((v) => v.outlet_id === o.id).map((v) => (
+                <li key={v.id}>
+                  {v.email}{' '}
+                  <button
+                    className="ml-2 text-red-600 underline"
+                    aria-label={`Remove ${v.email}`}
+                    disabled={save.isPending}
+                    onClick={() => {
+                      if (window.confirm(`Remove ${v.email} from ${o.name}?`)) save.mutate(() => removeVendor(v.id))
+                    }}
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+              {staff?.invites.filter((i) => i.outlet_id === o.id).map((i) => (
+                <li key={i.email}>
+                  {i.email} (invited, not signed in yet){' '}
+                  <button
+                    className="ml-2 text-red-600 underline"
+                    aria-label={`Cancel invite for ${i.email}`}
+                    disabled={save.isPending}
+                    onClick={() => save.mutate(() => cancelInvite(i.email))}
+                  >
+                    Cancel
+                  </button>
+                </li>
+              ))}
+              {staffError && <li role="alert" className="text-red-600">Could not load vendors.</li>}
+            </ul>
             <form onSubmit={(e) => handleAssign(e, o.id)} className="flex gap-2">
               <input
                 name="email"
                 type="email"
                 required
                 aria-label={`Vendor email for ${o.name}`}
-                placeholder="Email of a registered user"
+                placeholder="Vendor's Google email"
                 className="input text-sm"
               />
               <button className="btn-outline whitespace-nowrap text-sm" disabled={save.isPending}>Make vendor</button>

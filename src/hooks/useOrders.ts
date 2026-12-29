@@ -5,49 +5,28 @@ import type { Order } from '@/types/database'
 
 const ORDER_COLUMNS = '*, order_items(*), outlets!orders_outlet_id_fkey(name)'
 
-/** Refetches order queries whenever an order visible to this user changes. */
-function useOrdersRealtime() {
-  const qc = useQueryClient()
+export const ACTIVE_STATUSES: Order['order_status'][] = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY']
 
-  useEffect(() => {
-    const channel = supabase
-      // Unique name: reusing one that is still closing throws
-      .channel(`orders-${Math.random()}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
-        void qc.invalidateQueries({ queryKey: ['orders'] })
-      })
-      .subscribe()
-
-    return () => {
-      void supabase.removeChannel(channel)
-    }
-  }, [qc])
-}
-
-export function useOrders() {
-  useOrdersRealtime()
-
-  const query = useQuery({
-    queryKey: ['orders'],
+/** The signed-in student's latest orders. */
+export function useOrders(studentId: string | undefined) {
+  return useQuery({
+    queryKey: ['orders', 'student', studentId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('orders')
         .select(ORDER_COLUMNS)
+        .eq('student_id', studentId!)
         .order('created_at', { ascending: false })
+        .limit(50)
       if (error) throw error
       return data as Order[]
     },
+    enabled: !!studentId,
   })
-
-  return {
-    ...query,
-    orders: query.data ?? [],
-  }
 }
 
+/** One order, checked every 30 seconds until it is finished. Polling keeps students off the free plan's 200 live connections. */
 export function useOrder(id: string) {
-  useOrdersRealtime()
-
   return useQuery({
     queryKey: ['orders', id],
     queryFn: async () => {
@@ -60,6 +39,50 @@ export function useOrder(id: string) {
       return data as Order
     },
     enabled: !!id,
+    refetchInterval: ({ state }) =>
+      state.data && !ACTIVE_STATUSES.includes(state.data.order_status) ? false : 30_000,
+  })
+}
+
+/** All active orders and the last 20 finished ones for an outlet, updated live. */
+export function useOutletOrders(outletId: string | null | undefined) {
+  const qc = useQueryClient()
+
+  useEffect(() => {
+    if (!outletId) return
+    const channel = supabase
+      // Unique name: reusing one that is still closing throws
+      .channel(`orders-${Math.random()}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders', filter: `outlet_id=eq.${outletId}` },
+        () => void qc.invalidateQueries({ queryKey: ['orders', 'outlet', outletId] })
+      )
+      .subscribe()
+
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [qc, outletId])
+
+  return useQuery({
+    queryKey: ['orders', 'outlet', outletId],
+    queryFn: async () => {
+      const outletOrders = () => supabase.from('orders').select(ORDER_COLUMNS).eq('outlet_id', outletId!)
+      const [active, finished] = await Promise.all([
+        outletOrders().in('order_status', ACTIVE_STATUSES).order('scheduled_pickup_at'),
+        outletOrders()
+          .not('order_status', 'in', `(${ACTIVE_STATUSES.join(',')})`)
+          .order('created_at', { ascending: false })
+          .limit(20),
+      ])
+      if (active.error) throw active.error
+      if (finished.error) throw finished.error
+      return { active: active.data as Order[], finished: finished.data as Order[] }
+    },
+    enabled: !!outletId,
+    refetchInterval: 120_000, // in case the live connection drops
+    refetchIntervalInBackground: true,
   })
 }
 

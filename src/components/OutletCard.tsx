@@ -1,14 +1,13 @@
 import { Link } from 'react-router-dom'
 import { Outlet } from '@/types/database'
-import { cn } from '@/lib/utils'
-import { formatTime } from '@/lib/utils'
+import { cn, formatTime, isOpenNow } from '@/lib/utils'
 
 interface OutletCardProps {
   outlet: Outlet
 }
 
 export function OutletCard({ outlet }: OutletCardProps) {
-  const open = outlet.is_active
+  const open = isOpenNow(outlet)
 
   return (
     <article className={cn('card', 'group')} >
@@ -33,7 +32,7 @@ export function OutletCard({ outlet }: OutletCardProps) {
               : 'bg-red-500/10 text-red-600 border border-red-500/20'
           )}
         >
-          {open ? 'Accepting orders' : 'Closed'}
+          {open ? 'Open now' : 'Closed now'}
         </span>
       </div>
       {outlet.location && (

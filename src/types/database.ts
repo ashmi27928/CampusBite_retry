@@ -30,6 +30,11 @@ export interface Outlet {
   updated_at: string
 }
 
+export interface VendorInvite {
+  email: string
+  outlet_id: string
+}
+
 export interface MenuCategory {
   id: string
   outlet_id: string

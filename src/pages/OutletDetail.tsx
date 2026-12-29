@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getOutlet } from '@/services/outlets'
 import { getMenuItems } from '@/services/outlets'
 import { useCart } from '@/contexts/CartContext'
-import { formatPrice, formatTime } from '@/lib/utils'
+import { formatPrice, formatTime, isOpenNow } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 
 export default function OutletDetail() {
@@ -87,11 +87,11 @@ export default function OutletDetail() {
             {formatTime(outlet.opening_time)} – {formatTime(outlet.closing_time)}
           </p>
           <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border ${
-            outlet.is_active
+            isOpenNow(outlet)
               ? 'bg-green-500/10 text-green-600 border-green-500/20'
               : 'bg-red-500/10 text-red-600 border-red-500/20'
           }`}>
-            {outlet.is_active ? 'Accepting orders' : 'Closed'}
+            {isOpenNow(outlet) ? 'Open now' : 'Closed now. You can still order for later.'}
           </span>
         </div>
 

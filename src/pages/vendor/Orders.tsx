@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { useOrder, useOrders, useUpdateOrderStatus } from '@/hooks/useOrders'
+import { useOrder, useOutletOrders, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { formatDateTime, formatPrice } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { Button } from '@/components/ui/Button'
@@ -61,25 +62,55 @@ function VendorOrderCard({ order }: { order: Order }) {
   )
 }
 
-export function VendorOrders() {
-  const { profile } = useAuth()
-  const { orders, isLoading, error, refetch } = useOrders()
+/** Beeps when an order that was not there before arrives. Browsers only allow sound after a click, hence the button. */
+function useNewOrderSound(orders: Order[] | undefined) {
+  const [audio, setAudio] = useState<AudioContext | null>(null)
+  const seen = useRef<Set<string> | null>(null)
 
+  useEffect(() => {
+    if (!orders) return
+    const hasNew = seen.current && orders.some((o) => !seen.current!.has(o.id))
+    seen.current = new Set([...(seen.current ?? []), ...orders.map((o) => o.id)])
+    if (hasNew && audio) beep(audio)
+  }, [orders, audio])
+
+  return {
+    soundOn: !!audio,
+    turnOnSound: () => {
+      const context = new AudioContext()
+      beep(context)
+      setAudio(context)
+    },
+  }
+}
+
+function beep(audio: AudioContext) {
+  const tone = audio.createOscillator()
+  tone.frequency.value = 880
+  tone.connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime + 0.4)
+}
+
+export function VendorOrders() {
+  const outletId = useAuth().profile?.outlet_id
+  const { data, isLoading, error, refetch } = useOutletOrders(outletId)
+  const { soundOn, turnOnSound } = useNewOrderSound(data?.active)
+
+  if (!outletId) return <EmptyState title="No outlet assigned" hint="Ask the campus admin to assign you to an outlet." />
   if (isLoading) return <div className="max-w-5xl mx-auto px-4 py-8"><Skeleton className="h-64" /></div>
   if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />
 
-  // RLS also returns orders the vendor placed as a customer elsewhere
-  const mine = orders.filter((o) => o.outlet_id === profile?.outlet_id)
-  const active = mine
-    .filter((o) => actions[o.order_status])
-    .sort((a, b) => (a.scheduled_pickup_at ?? '').localeCompare(b.scheduled_pickup_at ?? ''))
-  const finished = mine.filter((o) => !actions[o.order_status]).slice(0, 20)
+  const { active = [], finished = [] } = data ?? {}
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-display text-2xl font-bold text-charcoal-900">Outlet orders</h1>
-        <Button asChild size="sm" variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
+        <div className="flex gap-2">
+          <Button size="sm" onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
+          <Button asChild size="sm" variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
+        </div>
       </div>
       {active.length === 0
         ? <EmptyState title="No active orders" hint="New orders appear here on their own." />

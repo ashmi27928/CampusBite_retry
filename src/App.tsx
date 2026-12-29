@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Navbar } from '@/components/Navbar'
 import Landing from '@/pages/Landing'
 import { Login } from '@/pages/Login'
-import { Register } from '@/pages/Register'
 import Outlets from '@/pages/Outlets'
 import OutletDetail from '@/pages/OutletDetail'
 import { CartPage } from '@/pages/Cart'
@@ -30,7 +29,6 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
                 <Route path="/outlets" element={<Outlets />} />
                 <Route path="/outlets/:outletId" element={<OutletDetail />} />
                 <Route path="/cart" element={<CartPage />} />

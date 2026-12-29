@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 
 export function StudentOrders() {
   const { profile } = useAuth()
-  const { orders = [], isLoading, error, refetch } = useOrders()
+  const { data: orders = [], isLoading, error, refetch } = useOrders(profile?.id)
 
   if (isLoading) {
     return (
@@ -26,8 +26,6 @@ export function StudentOrders() {
     )
   }
 
-  const studentOrders = orders.filter((o) => o.student_id === profile?.id)
-
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
@@ -35,7 +33,7 @@ export function StudentOrders() {
         <Button onClick={() => refetch()}>Refresh</Button>
       </div>
 
-      {studentOrders.length === 0 ? (
+      {orders.length === 0 ? (
         <div className="text-center py-20">
           <div className="text-brown-600/50 text-6xl mb-4">📦</div>
           <h3 className="font-display font-bold text-lg text-charcoal-900 mb-2">No orders yet</h3>
@@ -46,7 +44,7 @@ export function StudentOrders() {
         </div>
       ) : (
         <div className="space-y-4">
-          {studentOrders.map((order) => (
+          {orders.map((order) => (
             <div key={order.id} className="card p-4">
               <div className="flex items-center justify-between mb-3">
                 <div>
