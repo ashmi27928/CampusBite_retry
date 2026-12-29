@@ -21,7 +21,7 @@ export function Navbar() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 md:h-16">
           <Link to="/" translate="no" className="flex min-h-11 items-center gap-2 font-display text-2xl font-bold">
             <img src="/favicon.svg" alt="" width={28} height={28} />
-            CampusBite
+            Nomu
           </Link>
           {user ? (
             <div className="flex min-w-0 items-center gap-1 md:order-last">

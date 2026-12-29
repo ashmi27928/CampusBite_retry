@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: CampusBite
+  name: Nomu
   text: Order ahead, skip the queue.
   tagline: Guides for students, outlets and the people running it.
   actions:

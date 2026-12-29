@@ -1,10 +1,10 @@
 import { defineConfig } from 'vitepress'
 
-const repo = 'https://github.com/ashmi27928/CampusBite_retry'
+const repo = 'https://github.com/ashmi27928/NOMU'
 
 export default defineConfig({
-  title: 'CampusBite Docs',
-  description: 'Guides for ordering, running an outlet and managing CampusBite',
+  title: 'Nomu Docs',
+  description: 'Guides for ordering, running an outlet and managing Nomu',
   lang: 'en-IN',
   cleanUrls: true,
   themeConfig: {
@@ -16,7 +16,7 @@ export default defineConfig({
     ],
     sidebar: [
       {
-        text: 'Using CampusBite',
+        text: 'Using Nomu',
         items: [
           { text: 'Student guide', link: '/student-guide' },
           { text: 'Vendor guide', link: '/vendor-guide' },
@@ -24,7 +24,7 @@ export default defineConfig({
         ],
       },
       {
-        text: 'Running CampusBite',
+        text: 'Running Nomu',
         items: [
           { text: 'Set up and deploy', link: '/setup' },
           { text: 'How it works', link: '/how-it-works' },

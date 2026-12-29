@@ -137,7 +137,7 @@ export default function Landing() {
           </p>
           <a href={docsUrl('vendor-guide')} className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Read the vendor guide</a>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 border-t border-primary/30 pt-4">
-            <span>CampusBite, for SRM AP</span>
+            <span>Nomu, for SRM AP</span>
             <div className="flex gap-6">
               <a href={docsUrl('student-guide')} className="py-3 hover:underline">Help</a>
               <a href={docsUrl('privacy')} className="py-3 hover:underline">Privacy</a>

@@ -64,7 +64,7 @@ export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'open
 
 /** Link to a docs page. Once the docs site is online, return `https://YOUR-DOCS-SITE/${page}` instead. */
 export function docsUrl(page: string) {
-  return `https://github.com/ashmi27928/CampusBite_retry/blob/main/docs/${page}.md`
+  return `https://github.com/ashmi27928/NOMU/blob/main/docs/${page}.md`
 }
 
 /** What a student needs to know about an outlet right now. */

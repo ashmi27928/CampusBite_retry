@@ -122,7 +122,7 @@ begin
     order_number, student_id, outlet_id, pickup_slot_id, subtotal, total_amount,
     scheduled_pickup_at, preparation_start_at, request_id
   ) values (
-    'CB-' || upper(left(replace(gen_random_uuid()::text, '-', ''), 8)),
+    'NM-' || upper(left(replace(gen_random_uuid()::text, '-', ''), 8)),
     auth.uid(), p_outlet_id, v_slot_id, v_total, v_total,
     p_slot_start, p_slot_start - v_prep * interval '1 minute', p_request_id
   ) returning id into v_order_id;

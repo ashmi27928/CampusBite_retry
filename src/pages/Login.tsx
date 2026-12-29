@@ -6,7 +6,7 @@ import { errorText } from '@/lib/utils'
 
 // Google sends sign-in errors back in the URL; read them before supabase-js cleans it up
 const returnedWithError = /[?#&]error=/.test(window.location.search + window.location.hash)
-const NEXT_KEY = 'campusbite_next'
+const NEXT_KEY = 'nomu_next'
 
 export function Login() {
   const { user, loading, signIn } = useAuth()
