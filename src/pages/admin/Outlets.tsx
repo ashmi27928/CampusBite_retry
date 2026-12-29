@@ -9,7 +9,7 @@ export function AdminOutlets() {
   const qc = useQueryClient()
   const [message, setMessage] = useState('')
 
-  const { data: outlets = [], isLoading, error, refetch } = useQuery({
+  const { data: outlets = [], isLoading, isLoadingError, error, refetch } = useQuery({
     queryKey: ['outlets', 'all'],
     queryFn: () => getOutlets(true),
   })
@@ -25,7 +25,7 @@ export function AdminOutlets() {
   })
 
   if (isLoading) return <div className="max-w-4xl mx-auto px-4 py-8"><Skeleton className="h-64" /></div>
-  if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />
+  if (isLoadingError) return <ErrorState message={error.message} onRetry={() => refetch()} />
 
   function handleAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

@@ -19,8 +19,8 @@ export function Login() {
   const handleSignIn = async () => {
     setError('')
     setRedirecting(true)
-    // Router state does not survive the trip to Google
-    sessionStorage.setItem(NEXT_KEY, from ?? '/outlets')
+    // Router state does not survive the trip to Google. After a failed attempt, keep the page saved the first time.
+    if (from || !returnedWithError) sessionStorage.setItem(NEXT_KEY, from ?? '/outlets')
     const { error: err } = await signIn()
     if (err) {
       setError(err.message)

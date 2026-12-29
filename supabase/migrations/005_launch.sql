@@ -63,12 +63,13 @@ revoke execute on function public.limit_upcoming_orders() from public, anon, aut
 revoke execute on function public.expire_orders() from public, anon, authenticated;
 do $$ begin
   if exists (select 1 from pg_available_extensions where name = 'pg_cron') then
-    create extension if not exists pg_cron;
+    create extension if not exists pg_cron with schema pg_catalog;
     perform cron.schedule('expire-orders', '*/5 * * * *', 'select public.expire_orders()');
   end if;
 end $$;
 
-create index if not exists idx_order_items_order_id on public.order_items(order_id);
+-- Unique, so a crafted request cannot repeat one item thousands of times in an order
+create unique index if not exists idx_order_items_order_item on public.order_items(order_id, menu_item_id);
 create index if not exists idx_orders_outlet_created on public.orders(outlet_id, created_at desc);
 
 -- Same rules as before; "(select ...)" makes Postgres evaluate the user once per query, not per row.
