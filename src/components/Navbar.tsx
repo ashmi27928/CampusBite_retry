@@ -1,75 +1,61 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
+import { ChefHat, ClipboardList, ShoppingBag, SlidersHorizontal, Store } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
+import { cn } from '@/lib/utils'
 
 export function Navbar() {
   const { user, role, signOut } = useAuth()
   const { itemCount } = useCart()
-  const navigate = useNavigate()
 
-  const links = (
-    <>
-      <Link to="/" className="hover:text-orange-500 transition">Home</Link>
-      <Link to="/outlets" className="hover:text-orange-500 transition">Outlets</Link>
-      {user && <Link to="/student/orders" className="hover:text-orange-500 transition">My Orders</Link>}
-      {role === 'vendor' && <Link to="/vendor" className="hover:text-orange-500 transition">Vendor</Link>}
-      {role === 'admin' && <Link to="/admin" className="hover:text-orange-500 transition">Admin</Link>}
-      <Link to="/cart" className="hover:text-orange-500 transition">
-        Cart
-        {itemCount > 0 && (
-          <span className="ml-1 bg-orange-500 text-white text-xs px-1.5 py-0.5 rounded-full">{itemCount}</span>
-        )}
-      </Link>
-    </>
-  )
+  const links = [
+    { to: '/outlets', label: 'Outlets', icon: Store },
+    user && { to: '/student/orders', label: 'My orders', icon: ClipboardList },
+    role === 'vendor' && { to: '/vendor', label: 'Vendor', icon: ChefHat },
+    role === 'admin' && { to: '/admin', label: 'Admin', icon: SlidersHorizontal },
+    { to: '/cart', label: 'Cart', icon: ShoppingBag },
+  ].filter((l) => !!l)
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-brown-600/20">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-2"
-          >
-            <div className="w-9 h-9 bg-orange-500 rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold text-xl">C</span>
+      <header className="sticky top-0 z-40 border-b border-line bg-white">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 md:h-16">
+          <Link to="/" translate="no" className="flex min-h-11 items-center gap-2 font-display text-2xl font-bold">
+            <img src="/favicon.svg" alt="" width={28} height={28} />
+            CampusBite
+          </Link>
+          {user ? (
+            <div className="flex min-w-0 items-center gap-1 md:order-last">
+              <span className="hidden truncate text-sm text-ink-soft lg:block">{user.email}</span>
+              <button onClick={signOut} className="btn-ghost shrink-0 px-3 text-sm">Sign out</button>
             </div>
-            <span className="font-display font-bold text-xl text-charcoal-900 tracking-tight">CampusBite</span>
-          </button>
-
-          <div className="hidden md:flex gap-6 text-sm font-medium text-charcoal-900">{links}</div>
-
-          <div className="flex items-center gap-3">
-            {user ? (
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-brown-600 hidden sm:block">{user.email}</span>
-                <button
-                  onClick={signOut}
-                  className="text-sm text-red-500 hover:text-red-600 font-medium"
-                >
-                  Sign out
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-3">
-                <button
-                  onClick={() => navigate('/login')}
-                  className="text-sm text-brown-600 hover:text-orange-500"
-                >
-                  Log in
-                </button>
-                <button
-                  onClick={() => navigate('/register')}
-                  className="btn-primary text-sm"
-                >
-                  Register
-                </button>
-              </div>
-            )}
-          </div>
+          ) : (
+            <Link to="/login" className="btn-outline text-sm md:order-last">Sign in</Link>
+          )}
+          {/* One list: a tab bar at the bottom on phones, inline links on wider screens */}
+          <nav
+            aria-label="Main"
+            className="fixed inset-x-0 bottom-0 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:gap-1 md:border-0 md:pb-0"
+          >
+            {links.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) => cn(
+                  'relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors active:bg-ink/10 md:h-11 md:flex-none md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base',
+                  isActive ? 'font-semibold text-primary md:bg-mango [&>svg]:bg-mango' : 'text-ink-soft hover:text-ink'
+                )}
+              >
+                <Icon size={20} strokeWidth={1.75} className="box-content rounded-full px-4 py-1 transition-colors md:p-0" aria-hidden />
+                {label}
+                {to === '/cart' && itemCount > 0 && (
+                  <span className="absolute left-1/2 top-1 ml-2 min-w-5 rounded-full bg-primary px-1 text-center text-xs font-semibold leading-5 text-white md:static md:ml-0">
+                    {itemCount}<span className="sr-only"> items</span>
+                  </span>
+                )}
+              </NavLink>
+            ))}
+          </nav>
         </div>
-        <div className="flex md:hidden justify-between gap-3 pb-3 text-sm font-medium text-charcoal-900">{links}</div>
-      </div>
-    </nav>
+      </header>
   )
 }

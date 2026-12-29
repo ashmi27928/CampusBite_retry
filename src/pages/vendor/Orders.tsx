@@ -1,21 +1,38 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
-import { useOrder, useOrders, useUpdateOrderStatus } from '@/hooks/useOrders'
-import { formatDateTime, formatPrice } from '@/lib/utils'
+import { useOrder, useOutletOrders, useUpdateOrderStatus } from '@/hooks/useOrders'
+import { getOutlet, setOutletPaused } from '@/services/outlets'
+import { cn, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
+import { PickupTime, OrderCard } from '@/components/OrderCard'
+import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { PageSkeleton } from '@/components/ui/Skeleton'
+import { StaleNotice } from '@/components/ui/StaleNotice'
 import type { Order } from '@/types/database'
 
 type Status = Order['order_status']
 
 // Mirrors the transitions allowed by update_order_status in the database
+const confirmText: Partial<Record<Status, (orderNumber: string) => string>> = {
+  REJECTED: (n) => `Reject order ${n}? The student will see that you can’t make it.`,
+  UNCOLLECTED: (n) => `Mark order ${n} as not collected?`,
+}
+
+const columns: { title: string; statuses: Status[] }[] = [
+  { title: 'New', statuses: ['PLACED'] },
+  { title: 'In the kitchen', statuses: ['ACCEPTED', 'PREPARING'] },
+  { title: 'Ready to collect', statuses: ['READY'] },
+]
+
 const actions: Partial<Record<Status, { status: Status; label: string }[]>> = {
   PLACED: [{ status: 'ACCEPTED', label: 'Accept' }, { status: 'REJECTED', label: 'Reject' }],
-  ACCEPTED: [{ status: 'PREPARING', label: 'Start preparing' }],
-  PREPARING: [{ status: 'READY', label: 'Mark ready' }],
+  ACCEPTED: [{ status: 'PREPARING', label: 'Start preparing' }, { status: 'REJECTED', label: "Can't make it" }],
+  PREPARING: [{ status: 'READY', label: 'Mark ready' }, { status: 'REJECTED', label: "Can't make it" }],
   READY: [{ status: 'COLLECTED', label: 'Mark collected' }, { status: 'UNCOLLECTED', label: 'Not collected' }],
 }
 
@@ -23,88 +40,197 @@ function VendorOrderCard({ order }: { order: Order }) {
   const update = useUpdateOrderStatus()
 
   return (
-    <article className="card">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <h2 className="font-bold text-brown-900">{order.order_number}</h2>
-          <p className="text-sm text-brown-500">Pickup {formatDateTime(order.scheduled_pickup_at)}</p>
+    <article>
+      <OrderCard>
+        <div className="flex items-start justify-between gap-3">
+          <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
+          <OrderStatusBadge status={order.order_status} />
         </div>
-        <OrderStatusBadge status={order.order_status} />
-      </div>
-      <ul className="mb-3 space-y-1 text-sm text-brown-900">
-        {order.order_items.map((i) => (
-          <li key={i.id}><b>{i.quantity}×</b> {i.item_name_snapshot}</li>
-        ))}
-      </ul>
-      <p className="mb-3 text-sm text-brown-600">
-        {formatPrice(order.total_amount)} · {order.payment_status === 'PAID' ? 'Paid' : 'Collect payment at pickup'}
-      </p>
-      <div className="flex gap-2">
-        {actions[order.order_status]?.map((a, i) => (
-          <Button
-            key={a.status}
-            size="sm"
-            variant={i === 0 ? 'primary' : 'outline'}
-            disabled={update.isPending}
-            onClick={() => {
-              if (i === 0 || window.confirm(`${a.label}: ${order.order_number}?`)) {
-                update.mutate({ id: order.id, status: a.status })
-              }
-            }}
-          >
-            {a.label}
-          </Button>
-        ))}
-      </div>
-      {update.error && <p role="alert" className="mt-3 text-sm text-red-600">{update.error.message}</p>}
+        <p className="mt-2 tabular-nums text-ink-soft">{order.order_number}</p>
+        <div className="rule" />
+        <ul className="space-y-1 text-xl">
+          {order.order_items.map((i) => (
+            <li key={i.id} className="flex gap-3">
+              <span className="w-7 shrink-0 text-right font-semibold tabular-nums">{i.quantity}</span>
+              <span className="min-w-0 break-words">{i.item_name_snapshot}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="rule" />
+        <p className="flex justify-between">
+          <span className="text-ink-soft">
+            {order.payment_status === 'PAID' ? 'Paid' : actions[order.order_status] ? 'Collect payment at pickup' : 'Not paid'}
+          </span>
+          <span className="font-semibold tabular-nums">{formatPrice(order.total_amount)}</span>
+        </p>
+        {actions[order.order_status] && (
+          <div className="mt-5 flex gap-2">
+            {actions[order.order_status]?.map((a, i) => (
+              <Button
+                key={a.status}
+                variant={i === 0 ? 'primary' : 'outline'}
+                className={i === 0 ? 'min-h-14 flex-[2] text-lg' : 'min-h-14 flex-1 px-2'}
+                disabled={update.isPending}
+                onClick={() => {
+                  const question = confirmText[a.status]?.(order.order_number)
+                  if (!question || window.confirm(question)) {
+                    update.mutate({ id: order.id, status: a.status })
+                  }
+                }}
+              >
+                {a.label}
+              </Button>
+            ))}
+          </div>
+        )}
+        {update.error && <p role="alert" className="mt-3 text-red-700">{errorText(update.error)}</p>}
+      </OrderCard>
     </article>
   )
 }
 
-export function VendorOrders() {
-  const { profile } = useAuth()
-  const { orders, isLoading, error, refetch } = useOrders()
+// Outside the component, so sound stays on when the vendor visits the menu and comes back
+let sharedAudio: AudioContext | null = null
 
-  if (isLoading) return <div className="max-w-5xl mx-auto px-4 py-8"><Skeleton className="h-64" /></div>
-  if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />
+/** Beeps when an order that was not there before arrives. Browsers only allow sound after a click, hence the button. */
+function useNewOrderSound(orders: Order[] | undefined) {
+  const [audio, setAudio] = useState(sharedAudio)
+  const seen = useRef<Set<string> | null>(null)
 
-  // RLS also returns orders the vendor placed as a customer elsewhere
-  const mine = orders.filter((o) => o.outlet_id === profile?.outlet_id)
-  const active = mine
-    .filter((o) => actions[o.order_status])
-    .sort((a, b) => (a.scheduled_pickup_at ?? '').localeCompare(b.scheduled_pickup_at ?? ''))
-  const finished = mine.filter((o) => !actions[o.order_status]).slice(0, 20)
+  useEffect(() => {
+    if (!orders) return
+    const hasNew = seen.current && orders.some((o) => !seen.current!.has(o.id))
+    seen.current = new Set([...(seen.current ?? []), ...orders.map((o) => o.id)])
+    if (hasNew && audio) beep(audio)
+  }, [orders, audio])
+
+  return {
+    soundOn: !!audio,
+    turnOnSound: () => {
+      sharedAudio = new AudioContext()
+      beep(sharedAudio)
+      setAudio(sharedAudio)
+    },
+  }
+}
+
+function beep(audio: AudioContext) {
+  const tone = audio.createOscillator()
+  tone.frequency.value = 880
+  tone.connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime + 0.4)
+}
+
+function PauseButton({ outletId }: { outletId: string }) {
+  const qc = useQueryClient()
+  const { data: outlet } = useQuery({ queryKey: ['outlet', outletId], queryFn: () => getOutlet(outletId) })
+  const pause = useMutation({
+    mutationFn: setOutletPaused,
+    onSettled: () => qc.invalidateQueries({ queryKey: ['outlet', outletId] }),
+  })
+  if (!outlet) return null
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-bold text-charcoal-900">Outlet orders</h1>
-        <Button asChild size="sm" variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
-      </div>
+    <div className="card mb-8 flex flex-wrap items-center justify-between gap-3">
+      <span role="status" className={outlet.is_paused ? 'text-lg font-semibold text-red-700' : 'text-lg font-semibold text-leaf'}>
+        {outlet.is_paused ? 'Paused. Students cannot place new orders' : 'Taking new orders'}
+      </span>
+      <Button variant={outlet.is_paused ? 'primary' : 'outline'} disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
+        {outlet.is_paused ? 'Resume orders' : 'Pause new orders'}
+      </Button>
+      {pause.error && <span role="alert" className="w-full text-red-700">{errorText(pause.error)}</span>}
+    </div>
+  )
+}
+
+export function VendorOrders() {
+  const outletId = useAuth().profile?.outlet_id
+  const query = useOutletOrders(outletId)
+  const { data, isLoading, isLoadingError, error, refetch } = query
+  const { soundOn, turnOnSound } = useNewOrderSound(data?.active)
+
+  if (!outletId) return <EmptyState title="No outlet assigned" hint="Ask the campus admin to assign you to an outlet." />
+  if (isLoading) return <PageSkeleton />
+  if (isLoadingError) return <ErrorState message={error.message} onRetry={() => refetch()} />
+
+  const { active = [], finished = [] } = data ?? {}
+
+  return (
+    <>
+      <PageHead
+        title="Orders"
+        tone="plum"
+       
+        aside={
+          <div className="flex gap-2">
+            <Button variant="accent" onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
+            <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
+          </div>
+        }
+      />
+      <div className="page">
+      <StaleNotice query={query} />
+      <PauseButton outletId={outletId} />
       {active.length === 0
         ? <EmptyState title="No active orders" hint="New orders appear here on their own." />
-        : <div className="grid gap-4 md:grid-cols-2">{active.map((o) => <VendorOrderCard key={o.id} order={o} />)}</div>}
+        : (
+          <div className="grid items-start gap-x-5 gap-y-8 lg:grid-cols-3">
+            {columns.map(({ title, statuses }) => {
+              const orders = active.filter((o) => statuses.includes(o.order_status))
+              return (
+                <section key={title} className={cn('space-y-4', orders.length === 0 && 'max-lg:hidden')}>
+                  <h2 className="flex items-center justify-between text-3xl">
+                    {title}
+                    <span className="min-w-9 rounded-full bg-primary px-2.5 py-1 text-center text-2xl leading-none text-white">{orders.length}</span>
+                  </h2>
+                  {orders.length === 0 && <p className="rounded-2xl border border-dashed border-ink/30 p-5 text-ink-soft">No orders here</p>}
+                  {orders.map((o) => <VendorOrderCard key={o.id} order={o} />)}
+                </section>
+              )
+            })}
+          </div>
+        )}
       {finished.length > 0 && (
-        <>
-          <h2 className="font-display text-lg font-bold text-charcoal-900 mt-10 mb-4">Recently finished</h2>
-          <div className="grid gap-4 md:grid-cols-2">{finished.map((o) => <VendorOrderCard key={o.id} order={o} />)}</div>
-        </>
+        <section className="mt-10">
+          <h2 className="mb-3 text-3xl">Recently finished</h2>
+          <ul className="rows">
+            {finished.map((o) => {
+              const { time, period, day } = pickupParts(o.scheduled_pickup_at)
+              return (
+                <li key={o.id}>
+                  <Link to={`/vendor/orders/${o.id}`} className="flex items-center justify-between gap-4 py-3 hover:underline">
+                    <span className="min-w-0">
+                      <span className="block font-semibold tabular-nums">{o.order_number}, {formatPrice(o.total_amount)}</span>
+                      <span className="block text-ink-soft">{day}, {time} {period}</span>
+                    </span>
+                    <OrderStatusBadge status={o.order_status} />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       )}
-    </div>
+      </div>
+    </>
   )
 }
 
 /** Opened by scanning the student's pickup QR code. */
 export function VendorOrderPage() {
   const { orderId } = useParams()
-  const { data: order, isLoading, error, refetch } = useOrder(orderId!)
+  const { data: order, isLoading, isLoadingError, refetch } = useOrder(orderId!)
+
+  if (isLoading) return <PageSkeleton />
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-8">
-      <Link to="/vendor" className="block mb-6 text-sm text-brown-500 hover:text-orange-500">← All orders</Link>
-      {isLoading && <Skeleton className="h-48" />}
-      {error && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
+    <>
+      <PageHead title={order ? `Order ${order.order_number}` : 'Order'} back={{ to: '/vendor', label: 'All orders' }} tone="plum" className="max-w-md" />
+      <div className="page max-w-md">
+      {isLoadingError && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
       {order && <VendorOrderCard order={order} />}
-    </div>
+      </div>
+    </>
   )
 }

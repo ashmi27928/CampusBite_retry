@@ -8,7 +8,7 @@ const StudentLayoutContext = createContext<{ className?: string } | undefined>(u
 
 export function StudentLayout({ children }: StudentLayoutProps) {
   return (
-    <div className="min-h-screen bg-cream-50">
+    <div className="min-h-screen bg-page">
       {children}
     </div>
   )

@@ -1,87 +1,51 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
+import { FoodTile } from '@/components/Food'
+import { errorText } from '@/lib/utils'
+
+// Google sends sign-in errors back in the URL; read them before supabase-js cleans it up
+const returnedWithError = /[?#&]error=/.test(window.location.search + window.location.hash)
+const NEXT_KEY = 'campusbite_next'
 
 export function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const { signIn } = useAuth()
-  const navigate = useNavigate()
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/outlets'
+  const { user, loading, signIn } = useAuth()
+  const from = (useLocation().state as { from?: string } | null)?.from
+  const [error, setError] = useState(
+    returnedWithError ? 'Sign-in failed. Use your @srmap.edu.in account. Vendors must be added by the campus admin first.' : ''
+  )
+  const [redirecting, setRedirecting] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  if (!loading && user) return <Navigate to={sessionStorage.getItem(NEXT_KEY) ?? '/outlets'} replace />
+
+  const handleSignIn = async () => {
     setError('')
-
-    setLoading(true)
-    const { error: err } = await signIn(email, password)
-    setLoading(false)
-
+    setRedirecting(true)
+    // Router state does not survive the trip to Google. After a failed attempt, keep the page saved the first time.
+    if (from || !returnedWithError) sessionStorage.setItem(NEXT_KEY, from ?? '/outlets')
+    const { error: err } = await signIn()
     if (err) {
-      setError(err.message)
-    } else {
-      navigate(from, { replace: true })
+      setError(errorText(err))
+      setRedirecting(false)
     }
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-cream-50 pt-16 pb-12">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-sm border border-brown-600/10">
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center mx-auto mb-4">
-            <span className="text-white font-bold text-xl">C</span>
-          </div>
-          <h2 className="font-display text-2xl font-bold text-charcoal-900">Welcome Back</h2>
-          <p className="text-brown-500 mt-2">Log in to your CampusBite account</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-brown-700 mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="input"
-              placeholder="you@college.edu"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-brown-700 mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input"
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-lg bg-red-500/10 p-3 text-red-600 text-sm border border-red-500/20">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full btn-primary disabled:opacity-70"
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-brown-600">
-          Don't have an account?{' '}
-          <Link to="/register" className="text-orange-500 hover:text-orange-600 font-medium">
-            Register
-          </Link>
-        </p>
+    <div className="grid min-h-[calc(100svh-7.5rem-env(safe-area-inset-bottom))] grid-rows-[1fr_auto] bg-mango text-primary md:min-h-[calc(100svh-4rem)] md:grid-cols-2 md:grid-rows-1">
+      <div className="mx-auto grid w-full max-w-md grid-cols-3 content-center gap-3 p-6" aria-hidden>
+        {(['samosa', 'coffee', 'pizza', 'momos', 'biryani', 'shake'] as const).map((kind) => (
+          <FoodTile key={kind} kind={kind} className="aspect-square w-full rounded-2xl" />
+        ))}
+      </div>
+      <div className="flex flex-col justify-center gap-6 bg-white px-6 py-10 text-ink max-md:rounded-t-3xl md:px-16">
+      <div>
+        <h1 className="text-5xl md:text-6xl">Sign in to order</h1>
+        <p className="mt-2 text-lg text-ink-soft">Use your college Google account. No password needed.</p>
+      </div>
+      {error && <p role="alert" className="card text-red-700">{error}</p>}
+      <button onClick={handleSignIn} disabled={loading || redirecting} className="btn-primary min-h-14 max-w-sm text-lg">
+        {redirecting ? 'Opening Google…' : 'Continue with Google'}
+      </button>
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import type { MenuItem, Outlet } from '@/types/database'
+import type { MenuItem, Outlet, Profile, VendorInvite } from '@/types/database'
 
 export async function getOutlets(includeInactive = false): Promise<Outlet[]> {
   let query = supabase.from('outlets').select('*').order('name')
@@ -7,6 +7,13 @@ export async function getOutlets(includeInactive = false): Promise<Outlet[]> {
   const { data, error } = await query
   if (error) throw error
   return (data ?? []) as Outlet[]
+}
+
+/** Outlet id to its first pickup time today or tomorrow. Outlets with none are left out. */
+export async function getFirstSlots(): Promise<Record<string, string>> {
+  const { data, error } = await supabase.rpc('first_slots')
+  if (error) throw error
+  return Object.fromEntries((data as { outlet_id: string; slot_start: string }[]).map((s) => [s.outlet_id, s.slot_start]))
 }
 
 export async function getOutlet(id: string): Promise<Outlet> {
@@ -19,29 +26,46 @@ export async function getOutlet(id: string): Promise<Outlet> {
   return data as Outlet
 }
 
-type MenuItemWithCategory = MenuItem & { menu_categories: { name: string } | null }
+type MenuItemWithCategory = MenuItem & { menu_categories: { name: string; sort_order: number } | null }
 
-export async function getMenuItems(outletId: string, includeUnavailable = false): Promise<MenuItemWithCategory[]> {
-  let query = supabase
+export async function getMenuItems(outletId: string): Promise<MenuItemWithCategory[]> {
+  const { data, error } = await supabase
     .from('menu_items')
-    .select('*, menu_categories(name)')
+    .select('*, menu_categories(name, sort_order)')
     .eq('outlet_id', outletId)
     .order('name')
-  if (!includeUnavailable) query = query.eq('is_available', true)
-  const { data, error } = await query
   if (error) throw error
-  return data ?? []
+  const position = (item: MenuItemWithCategory) => item.menu_categories?.sort_order ?? 9999 // no category goes last
+  return (data ?? []).sort((a, b) => position(a) - position(b))
 }
 
-export async function updateMenuItem(id: string, changes: Partial<Pick<MenuItem, 'price' | 'is_available'>>) {
+/** Everything on sale, for searching across outlets. */
+export async function getAllMenuItems() {
+  // shortcut: Supabase returns at most 1,000 rows, search in the database once the menus pass that
+  const { data, error } = await supabase
+    .from('menu_items')
+    .select('id, name, price, outlet_id, menu_categories(name)')
+    .eq('is_available', true)
+    .order('name')
+  if (error) throw error
+  return data as unknown as (Pick<MenuItem, 'id' | 'name' | 'price' | 'outlet_id'> & { menu_categories: { name: string } | null })[]
+}
+
+export async function updateMenuItem(id: string, changes: Partial<Pick<MenuItem, 'price' | 'is_available' | 'diet'>>) {
   const { error } = await supabase.from('menu_items').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Past orders keep the item's name and price. */
+export async function deleteMenuItem(id: string) {
+  const { error } = await supabase.from('menu_items').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function addMenuItem(
   outletId: string,
   categoryName: string,
-  item: Pick<MenuItem, 'name' | 'description' | 'price' | 'preparation_minutes'>
+  item: Pick<MenuItem, 'name' | 'description' | 'price' | 'preparation_minutes' | 'diet'>
 ) {
   const { data: found, error: findError } = await supabase
     .from('menu_categories')
@@ -75,18 +99,50 @@ export async function addOutlet(
   if (error) throw error
 }
 
-export async function setOutletActive(id: string, isActive: boolean) {
-  const { error } = await supabase.from('outlets').update({ is_active: isActive }).eq('id', id)
+export async function updateOutlet(
+  id: string,
+  changes: Partial<Pick<Outlet, 'is_active' | 'opening_time' | 'closing_time' | 'max_orders_per_slot'>>
+) {
+  const { error } = await supabase.from('outlets').update(changes).eq('id', id)
   if (error) throw error
 }
 
-export async function assignVendor(email: string, outletId: string) {
-  const { data, error } = await supabase
-    .from('profiles')
-    .update({ role: 'vendor', outlet_id: outletId })
-    .eq('email', email)
-    .neq('role', 'admin') // an admin must not lock themselves out
-    .select('id')
+export async function setOutletPaused(paused: boolean) {
+  const { error } = await supabase.rpc('set_outlet_paused', { p_paused: paused })
   if (error) throw error
-  if (data.length === 0) throw new Error('No student or vendor has registered with that email')
+}
+
+export async function getVendors() {
+  const [vendors, invites] = await Promise.all([
+    supabase.from('profiles').select('id, email, outlet_id').eq('role', 'vendor').order('email'),
+    supabase.from('vendor_invites').select('email, outlet_id').order('email'),
+  ])
+  if (vendors.error) throw vendors.error
+  if (invites.error) throw invites.error
+  return {
+    vendors: vendors.data as Pick<Profile, 'id' | 'email' | 'outlet_id'>[],
+    invites: invites.data as VendorInvite[],
+  }
+}
+
+/** Makes a registered user a vendor, or invites the email so they become one when they first sign in. */
+export async function assignVendor(email: string, outletId: string) {
+  const { data, error } = await supabase.from('profiles').select('id, role').eq('email', email).maybeSingle()
+  if (error) throw error
+  if (data?.role === 'admin') throw new Error('An admin cannot also be a vendor')
+
+  const { error: saveError } = data
+    ? await supabase.from('profiles').update({ role: 'vendor', outlet_id: outletId }).eq('id', data.id)
+    : await supabase.from('vendor_invites').upsert({ email, outlet_id: outletId })
+  if (saveError) throw saveError
+}
+
+export async function removeVendor(id: string) {
+  const { error } = await supabase.from('profiles').update({ role: 'student', outlet_id: null }).eq('id', id)
+  if (error) throw error
+}
+
+export async function cancelInvite(email: string) {
+  const { error } = await supabase.from('vendor_invites').delete().eq('email', email)
+  if (error) throw error
 }

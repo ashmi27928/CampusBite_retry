@@ -1,30 +1,141 @@
+@import '@fontsource/khand/latin-600.css';
+@import '@fontsource/khand/latin-700.css';
+@import '@fontsource-variable/figtree';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    color-scheme: light;
+    /* Keeps focused fields clear of the sticky header and bottom bars */
+    scroll-padding: 5rem 0 10rem;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply text-charcoal-900 antialiased bg-cream-50;
+    @apply bg-page text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display font-bold leading-none;
+    text-wrap: balance;
+  }
+  a,
+  button,
+  input,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+  ::selection {
+    @apply bg-primary text-white;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ink;
+  }
+  .on-dark :focus-visible {
+    @apply outline-white;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
 @layer components {
+  .page {
+    @apply mx-auto max-w-6xl px-4 py-6 md:py-10;
+  }
+  .btn-primary,
+  .btn-accent,
+  .btn-outline,
+  .btn-ghost {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-center font-semibold duration-150 disabled:opacity-60 motion-safe:active:scale-[0.97];
+    transition-property: color, background-color, border-color, transform;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
   .btn-primary {
-    @apply bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-lg transition-colors;
+    @apply bg-primary text-white hover:bg-primary-dark active:brightness-90;
+  }
+  .btn-accent {
+    @apply bg-mango text-primary hover:brightness-105 active:brightness-95;
   }
   .btn-outline {
-    @apply border border-brown-600 hover:bg-brown-600 hover:text-white text-brown-600 font-medium py-3 px-6 rounded-lg transition-colors;
+    @apply border border-primary/60 bg-white text-primary hover:border-primary active:brightness-95;
   }
   .btn-ghost {
-    @apply bg-transparent hover:bg-brown-50 text-brown-600 font-medium py-3 px-6 rounded-lg transition-colors;
+    @apply text-ink-soft hover:bg-ink/5 hover:text-ink active:bg-ink/10;
+  }
+  /* A radio button drawn as a tile or pill */
+  .choice {
+    @apply relative flex cursor-pointer items-center justify-center border border-primary/30 bg-white transition-colors hover:border-primary active:brightness-95 has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink;
   }
   .card {
-    @apply bg-white border border-brown-600/20 rounded-xl p-4 hover:shadow-md transition-shadow;
+    @apply rounded-2xl border border-line bg-white p-4;
   }
   .input {
-    @apply w-full px-4 py-2 border border-brown-600/30 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none;
+    @apply min-h-12 w-full rounded-xl border border-ink/50 bg-white px-4 py-2 text-base text-ink placeholder:text-ink-soft;
+  }
+  .switch {
+    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary checked:before:translate-x-5 disabled:opacity-60;
+  }
+  .rows {
+    @apply divide-y divide-line rounded-2xl border border-line bg-white px-4;
+  }
+  .rule {
+    @apply -mx-5 my-5 border-t border-line;
+  }
+  .pickup-time {
+    @apply font-display font-bold leading-none;
+  }
+  /* Stays in reach while scrolling; on phones it sits above the tab bar */
+  .action-bar {
+    @apply sticky z-30 flex items-center justify-between gap-4 rounded-2xl bg-primary p-3 pl-5 text-white;
+    box-shadow: 0 8px 24px rgb(42 11 32 / 0.28);
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    transition: opacity 250ms cubic-bezier(0.23, 1, 0.32, 1), transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (min-width: 768px) {
+    .action-bar {
+      bottom: 1rem;
+    }
+  }
+}
+
+/* The cart bar rises when the first item goes in */
+@starting-style {
+  .action-bar {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .action-bar {
+      transform: translateY(1rem);
+    }
+  }
+}
+
+/* Home page: the food is laid out once, dish by dish */
+.lay-out > * {
+  animation: lay-out 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(var(--i) * 35ms);
+}
+@keyframes lay-out {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lay-out > * {
+    animation-name: lay-out-and-settle;
+  }
+  @keyframes lay-out-and-settle {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.95);
+    }
   }
 }

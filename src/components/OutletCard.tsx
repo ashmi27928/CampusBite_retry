@@ -1,51 +1,33 @@
 import { Link } from 'react-router-dom'
-import { Outlet } from '@/types/database'
-import { cn } from '@/lib/utils'
-import { formatTime } from '@/lib/utils'
+import { Food, foodsFor, tints } from '@/components/Food'
+import type { Outlet } from '@/types/database'
+import { cn, isOpenNow, openingStatus, pickupParts } from '@/lib/utils'
 
-interface OutletCardProps {
-  outlet: Outlet
-}
-
-export function OutletCard({ outlet }: OutletCardProps) {
-  const open = outlet.is_active
-
+export function OutletCard({ outlet, firstSlot }: { outlet: Outlet; firstSlot?: string }) {
+  const first = firstSlot && pickupParts(firstSlot)
+  const found = foodsFor(`${outlet.description ?? ''} ${outlet.name}`).slice(0, 4)
+  const foods = found.length > 0 ? found : ['biryani' as const]
   return (
-    <article className={cn('card', 'group')} >
-      {outlet.image_url ? (
-        <img
-          src={outlet.image_url}
-          alt={outlet.name}
-          className="w-full h-40 object-cover rounded-lg mb-3"
-        />
-      ) : (
-        <div className="w-full h-40 bg-brown-600/10 rounded-lg mb-3 flex items-center justify-center">
-          <span className="text-brown-600 text-2xl">🍱</span>
-        </div>
-      )}
-      <div className="flex items-start justify-between gap-2 mb-1">
-        <h3 className="font-display font-bold text-lg text-charcoal-900">{outlet.name}</h3>
-        <span
-          className={cn(
-            'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium',
-            open
-              ? 'bg-green-500/10 text-green-600 border border-green-500/20'
-              : 'bg-red-500/10 text-red-600 border border-red-500/20'
+    <article>
+      <Link to={`/outlets/${outlet.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-primary active:brightness-95">
+        {outlet.image_url ? (
+          <img src={outlet.image_url} alt="" width={480} height={128} loading="lazy" className="h-32 w-full object-cover" />
+        ) : (
+          <div className={cn('flex h-32 items-center justify-evenly px-3', tints[foods[0]])}>
+            {foods.map((kind) => <Food key={kind} kind={kind} className="h-20 w-20 min-w-0 max-[359px]:h-14 max-[359px]:w-14" />)}
+          </div>
+        )}
+        <div className="flex flex-1 flex-col p-4">
+          <h3 className="font-display text-3xl font-bold leading-none group-hover:underline">{outlet.name}</h3>
+          {outlet.description && <p className="mt-1">{outlet.description}</p>}
+          {outlet.location && <p className="text-ink-soft">{outlet.location}</p>}
+          <p className={cn('mt-auto pt-3 font-semibold', isOpenNow(outlet) ? 'text-leaf' : 'text-ink-soft')}>{openingStatus(outlet)}</p>
+          {first && (
+            <p className="font-semibold">
+              First pickup {first.day === 'Tomorrow' && 'tomorrow, '}{first.time} {first.period}
+            </p>
           )}
-        >
-          {open ? 'Accepting orders' : 'Closed'}
-        </span>
-      </div>
-      {outlet.location && (
-        <p className="text-sm text-brown-600 mb-1">
-          <span className="mr-1">📍</span>{outlet.location}
-        </p>
-      )}
-      <p className="text-xs text-brown-500 mb-3">
-        {formatTime(outlet.opening_time)} – {formatTime(outlet.closing_time)}
-      </p>
-      <Link to={`/outlets/${outlet.id}`} className="block w-full text-center btn-primary">
-        View Menu
+        </div>
       </Link>
     </article>
   )

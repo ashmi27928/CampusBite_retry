@@ -1,136 +1,148 @@
+import { useState, type CSSProperties } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { FoodTile, type FoodKind } from '@/components/Food'
+import { OrderSteps, PickupTime, steps } from '@/components/OrderCard'
 import { OutletGrid } from '@/components/OutletGrid'
-import { Link } from 'react-router-dom'
-import { CalendarClock, ChefHat, QrCode, Timer, Wallet, Zap } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { SearchField } from '@/components/SearchField'
+import { cn, docsUrl } from '@/lib/utils'
+import type { Order } from '@/types/database'
 
-const features = [
-  {
-    icon: CalendarClock,
-    title: 'Pick your pickup time',
-    text: 'Choose a slot that fits your timetable.',
-  },
-  {
-    icon: ChefHat,
-    title: 'Cooked to arrive fresh',
-    text: 'Kitchens start each order based on prep time.',
-  },
-  {
-    icon: QrCode,
-    title: 'Scan and go',
-    text: 'Show your pickup QR at the counter.',
-  },
+type Status = Order['order_status']
+
+const dishes: [FoodKind, string][] = [
+  ['samosa', 'Samosa'], ['coffee', 'Coffee'], ['noodles', 'Maggi'], ['pizza', 'Pizza'],
+  ['biryani', 'Biryani'], ['momos', 'Momos'], ['sandwich', 'Sandwich'], ['shake', 'Shakes'],
+  ['burger', 'Burger'], ['roll', 'Rolls'], ['fries', 'Fries'], ['juice', 'Juice'],
 ]
 
-const benefits = [
-  { icon: Timer, title: 'Less waiting', text: 'Your order is planned before you arrive.' },
-  { icon: Wallet, title: 'Pay your way', text: 'Pay online or at pickup.' },
-  { icon: Zap, title: 'Live status', text: 'Watch accepted, preparing and ready updates.' },
+const stepText: Partial<Record<Status, string>> = {
+  PLACED: 'The outlet sees your food and pickup time. You can still cancel.',
+  ACCEPTED: 'The outlet has agreed to make your order.',
+  PREPARING: 'The kitchen is making your food.',
+  READY: 'Your QR code appears. Show it at the counter and pay.',
+  COLLECTED: 'You have your food, and the order is complete.',
+}
+
+const questions = [
+  { q: 'Who can order?', a: 'Anyone with an @srmap.edu.in Google account.' },
+  { q: 'How do I pay?', a: 'At the counter when you collect, in cash or with the outlet’s UPI QR. Online payment is coming soon.' },
+  { q: 'Can I cancel?', a: 'Yes, until the outlet accepts your order.' },
+  { q: 'How far ahead can I order?', a: 'For today or the next six days, if the outlet has times left.' },
+  { q: 'How many orders can I have?', a: 'Two upcoming orders at a time.' },
+  { q: 'What if the outlet can’t make it?', a: 'Your order page tells you, and you don’t need to pay.' },
 ]
 
-function HeroIllustration() {
-  const steps = ['Placed', 'Accepted', 'Preparing', 'Ready']
+function FollowAnOrder() {
+  const [status, setStatus] = useState<Status>('READY')
   return (
-    <div className="relative mx-auto w-full max-w-sm" role="img" aria-label="Order flow illustration">
-      <div className="rounded-2xl border border-brown-600/20 bg-white p-6 shadow-lg">
-        <div className="flex items-center justify-between mb-2">
-          <span className="font-display font-bold">Night Canteen</span>
-          <span className="rounded-full bg-cream-50 px-2 py-0.5 text-xs text-brown-600">Example</span>
+    <div className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+      <ol>
+        {steps.map((step) => (
+          <li key={step.status}>
+            <button
+              onClick={() => setStatus(step.status)}
+              aria-pressed={status === step.status}
+              className={cn(
+                'w-full rounded-2xl px-5 py-3 text-left transition-colors',
+                status === step.status ? 'bg-mango text-primary' : 'hover:bg-white/10 active:bg-white/20'
+              )}
+            >
+              <span className="block font-display text-2xl font-bold leading-tight">{step.label}</span>
+              <span className="block">{stepText[step.status]}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <figure className="rounded-2xl bg-white p-6 text-ink">
+        <figcaption className="text-ink-soft">Example order</figcaption>
+        <div className="mb-6 mt-3 flex items-center justify-between gap-4">
+          <PickupTime time="1:15" period="pm" day="Today" />
+          <FoodTile kind="sandwich" className="h-20 w-20" />
         </div>
-        <p className="mt-1 text-sm text-brown-600">Pickup today · 1:15 PM</p>
-        <ul className="mt-4 space-y-1 text-sm">
-          <li><b>2×</b> Veg Burger</li>
-          <li><b>1×</b> Cold Coffee</li>
-        </ul>
-        <ol className="mt-5 grid grid-cols-4 gap-1">
-          {steps.map((l, i) => (
-            <li key={l} className="text-center text-[11px]">
-              <div className={`mx-auto mb-1 h-1.5 rounded-full ${i < 3 ? 'bg-orange-500' : 'bg-brown-600/20'}`} />
-              {l}
-            </li>
-          ))}
-        </ol>
-        <div className="mt-5 flex items-center gap-3 rounded-xl bg-cream-50 p-3">
-          <QrCode className="h-9 w-9 text-brown-600/40" />
-          <p className="text-xs text-brown-600">Your QR appears here when ready.</p>
-        </div>
-      </div>
+        <OrderSteps status={status} />
+      </figure>
     </div>
   )
 }
 
 export default function Landing() {
+  const navigate = useNavigate()
   return (
     <>
-      <section className="overflow-x-clip bg-cream-50">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:py-20">
+      <section className="bg-mango text-primary">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-8 md:min-h-[min(calc(100vh-4rem),44rem)] md:grid-cols-[1fr_1.1fr] md:gap-14 md:py-12">
           <div>
-            <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl text-charcoal-900">
-              Your Campus Cravings, Without the Queues.
+            <h1 className="text-6xl leading-[0.9] sm:text-7xl sm:leading-[0.9] md:text-6xl md:leading-[0.9] lg:text-[5.5rem] lg:leading-[0.9]">
+              Pick your food, <span className="block">pick your time</span>
             </h1>
-            <p className="mt-4 max-w-md text-lg text-brown-600">
-              Order ahead, choose your pickup time, and enjoy freshly prepared food across your campus.
+            <p className="mt-4 max-w-md text-lg md:text-xl">
+              Order ahead from SRM AP outlets, then collect with a QR code and pay at the counter.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/outlets">Explore Food Outlets</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href="#how-it-works">How It Works</a>
-              </Button>
-            </div>
+            <form
+              role="search"
+              className="mt-6 flex max-w-md gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                navigate(`/outlets?q=${encodeURIComponent(String(new FormData(e.currentTarget).get('q')).trim())}`)
+              }}
+            >
+              <SearchField name="q" label="Search for a dish" className="min-w-0 flex-1" />
+              <button className="btn-primary shrink-0">Search</button>
+            </form>
+            <Link to="/outlets" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">See all outlets</Link>
           </div>
-          <HeroIllustration />
+          <ul aria-label="Popular searches" className="lay-out grid grid-cols-4 gap-x-2 gap-y-3 sm:gap-4">
+            {dishes.map(([kind, name], i) => (
+              <li key={kind} style={{ '--i': i } as CSSProperties}>
+                <Link to={`/outlets?q=${name}`} className="group block text-center font-semibold max-[359px]:text-sm">
+                  <FoodTile kind={kind} className="aspect-square w-full rounded-2xl duration-150 [transition-property:transform] motion-safe:group-active:scale-[0.97]" />
+                  <span className="mt-1 block group-hover:underline">{name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-16">
-        <h2 className="font-display text-2xl font-bold text-charcoal-900 mb-8">Built around when you eat</h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          {features.map((f) => (
-            <div key={f.title} className="card">
-              <f.icon className="h-6 w-6 text-orange-500 mb-3" aria-hidden />
-              <h3 className="font-display font-semibold text-brown-600 mb-2">{f.title}</h3>
-              <p className="text-brown-500 text-sm">{f.text}</p>
+      <section className="mx-auto max-w-6xl px-4 py-14 md:py-20">
+        <h2 className="mb-6 text-5xl">Where to order</h2>
+        <OutletGrid limit={6} />
+      </section>
+
+      <section className="on-dark bg-primary py-14 text-white md:py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="text-5xl">What happens after you order</h2>
+          <p className="mb-8 mt-2 text-lg">Tap a step to see it on the order.</p>
+          <FollowAnOrder />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-14 md:py-20">
+        <h2 className="mb-8 text-5xl">Before you order</h2>
+        <dl className="grid gap-x-16 gap-y-8 md:grid-cols-2">
+          {questions.map(({ q, a }) => (
+            <div key={q}>
+              <dt className="font-display text-2xl font-bold leading-tight">{q}</dt>
+              <dd className="mt-1 text-lg text-ink-soft">{a}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      <section className="bg-white py-16 border-t border-brown-600/10">
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="mb-8 flex items-end justify-between">
-            <h2 className="font-display text-2xl font-bold text-charcoal-900">Participating outlets</h2>
-            <Link to="/outlets" className="text-sm font-medium text-orange-500 hover:text-orange-600">
-              View all
-            </Link>
-          </div>
-          <OutletGrid limit={3} />
-        </div>
-      </section>
-
-      <section className="bg-cream-50 py-16">
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="grid gap-6 md:grid-cols-3">
-            {benefits.map((b) => (
-              <div key={b.title} className="flex gap-4">
-                <b.icon className="mt-1 h-6 w-6 shrink-0 text-orange-500" aria-hidden />
-                <div>
-                  <h3 className="font-display font-semibold text-brown-600">{b.title}</h3>
-                  <p className="text-brown-500 text-sm">{b.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-brown-600/10 py-8">
-        <div className="mx-auto max-w-7xl px-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <span className="text-brown-500 text-sm">CampusBite. Built for campus life.</span>
-          <div className="flex gap-4 text-sm text-brown-500">
-            <span>Privacy</span>
-            <span>Terms</span>
-            <span>Contact</span>
+      <footer className="bg-mango text-primary">
+        <div className="mx-auto max-w-6xl px-4 py-12">
+          <h2 className="text-4xl">Work at an outlet?</h2>
+          <p className="mt-2 max-w-xl text-lg">
+            Accept orders, mark them ready and pause new ones during a rush. The campus admin can add your outlet and invite you.
+          </p>
+          <a href={docsUrl('vendor-guide')} className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Read the vendor guide</a>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 border-t border-primary/30 pt-4">
+            <span>CampusBite, for SRM AP</span>
+            <div className="flex gap-6">
+              <a href={docsUrl('student-guide')} className="py-3 hover:underline">Help</a>
+              <a href={docsUrl('privacy')} className="py-3 hover:underline">Privacy</a>
+              <a href={docsUrl('contact')} className="py-3 hover:underline">Contact</a>
+            </div>
           </div>
         </div>
       </footer>

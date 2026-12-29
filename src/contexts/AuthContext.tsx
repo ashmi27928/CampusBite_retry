@@ -13,8 +13,7 @@ interface AuthContextType {
   role: Role | null
   loading: boolean
   profileError: boolean
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>
-  signUp: (email: string, password: string, fullName: string, studentId: string) => Promise<{ error: Error | null }>
+  signIn: () => Promise<{ error: Error | null }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
   retryProfile: () => void
@@ -84,18 +83,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.unsubscribe()
   }, [clearLocalState, loadProfile])
 
-  async function signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    return { error: error as Error | null }
-  }
-
-  async function signUp(email: string, password: string, fullName: string, studentId: string) {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
+  async function signIn() {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
       options: {
-        emailRedirectTo: `${window.location.origin}/login`,
-        data: { full_name: fullName, student_id: studentId },
+        redirectTo: `${window.location.origin}/login`,
+        queryParams: { prompt: 'select_account' }, // students often have a personal account signed in too
       },
     })
     return { error: error as Error | null }
@@ -117,7 +110,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loading: !initialised || (!!user && !profile && profileLoading && !profileError),
     profileError,
     signIn,
-    signUp,
     signOut,
     refreshProfile,
     retryProfile,

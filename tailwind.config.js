@@ -1,40 +1,35 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // Without this, hover colours stick after a tap on phones
+  future: { hoverOnlyWhenSupported: true },
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
+      // Mango and plum carry the brand. Tints sit behind the food drawings.
       colors: {
-        orange: {
-          500: '#F47B38',
+        page: '#F8F4F7',
+        line: '#E6DCE3',
+        mango: '#FFC72C',
+        leaf: '#1E6B3A',
+        tint: { pink: '#FFD3C9', blue: '#D3E5F7', green: '#CDE9D0' },
+        ink: {
+          DEFAULT: '#2A0B20',
+          soft: '#6B4F62',
         },
-        charcoal: {
-          900: '#252525',
-        },
-        cream: {
-          50: '#FFF8F0',
-        },
-        brown: {
-          50: '#FDF6F0',
-          100: '#F3E5D8',
-          400: '#8D6E63',
-          500: '#856558',
-          600: '#795548',
-          700: '#5D4037',
-          900: '#3E2723',
-        },
-        green: {
-          500: '#239B72',
-        },
-        red: {
-          500: '#DC4545',
+        primary: {
+          DEFAULT: '#4B1238',
+          dark: '#350A27',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'sans-serif'],
+        sans: ['"Figtree Variable"', 'sans-serif'],
+        display: ['Khand', 'sans-serif'],
+      },
+      transitionDuration: {
+        DEFAULT: '200ms',
       },
     },
   },
