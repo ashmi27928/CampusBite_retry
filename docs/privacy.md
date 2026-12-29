@@ -1,10 +1,10 @@
 # Privacy
 
-CampusBite is a student project. This page says what it stores and who can see it.
+Nomu is a student project. This page says what it stores and who can see it.
 
 ## What is stored
 
-- **From your Google account:** your name, email address and the basic profile details Google shares when you sign in. CampusBite never sees your password.
+- **From your Google account:** your name, email address and the basic profile details Google shares when you sign in. Nomu never sees your password.
 - **Your orders:** what you ordered, the outlet, the price, the pickup time and the status.
 - **On your device:** your cart, and what keeps you signed in.
 

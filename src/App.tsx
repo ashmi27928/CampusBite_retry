@@ -42,7 +42,7 @@ function PageChange() {
   const type = useNavigationType()
   useEffect(() => {
     const title = titles.find(([path]) => pathname.startsWith(path))?.[1]
-    document.title = title ? `${title} - CampusBite` : homeTitle
+    document.title = title ? `${title} - Nomu` : homeTitle
   }, [pathname])
   useLayoutEffect(() => {
     if (type !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })

@@ -40,7 +40,7 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
-export const STORAGE_KEY = 'campusbite_cart'
+export const STORAGE_KEY = 'nomu_cart'
 
 const emptyCart = (): CartState => ({ request_id: crypto.randomUUID(), outlet_id: null, outlet_name: null, items: [] })
 

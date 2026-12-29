@@ -1,4 +1,4 @@
-# CampusBite
+# Nomu
 
 Food pre-ordering for the SRM AP campus. Students order ahead and choose a pickup time, outlets cook to schedule, and orders are collected with a QR code.
 

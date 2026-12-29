@@ -4,7 +4,7 @@ import type { User, Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import type { Profile, Role } from '@/types/database'
 
-export const SIGN_OUT_EVENT = 'campusbite:signout'
+export const SIGN_OUT_EVENT = 'nomu:signout'
 
 interface AuthContextType {
   user: User | null
