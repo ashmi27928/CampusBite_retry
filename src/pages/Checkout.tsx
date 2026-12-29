@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCart } from '@/contexts/CartContext'
 import { useSlots } from '@/hooks/useSlots'
 import { supabase } from '@/lib/supabase'
-import { getOutlet } from '@/services/outlets'
+import { getMenuItems, getOutlet } from '@/services/outlets'
 import { campusDate, campusHour, cn, dayLabel, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
@@ -26,7 +26,7 @@ const choice =
 export function Checkout() {
   const [searchParams] = useSearchParams()
   const outletId = searchParams.get('outlet')
-  const { cart, clearCart, subtotal } = useCart()
+  const { cart, clearCart, updateFromMenu, subtotal } = useCart()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -68,14 +68,20 @@ export function Checkout() {
       p_slot_start: slotStart,
       p_items: cart.items.map((i) => ({ menu_item_id: i.menu_item_id, quantity: i.quantity })),
       p_expected_total: subtotal,
+      p_request_id: cart.request_id,
     })
-    setLoading(false)
     if (orderError) {
-      // A lost reply does not mean a lost order, so don't suggest ordering again
       const message = errorText(orderError)
-      setError(message === orderError.message ? message : 'No connection. Check My orders before you try again.')
-      setSlotStart('')
-      void refetch()
+      if (message !== orderError.message) {
+        // The order may have been saved. The cart's request_id makes trying again safe.
+        setError('No connection. Try again, you won’t get two orders.')
+      } else {
+        const menu = await getMenuItems(outletId).catch(() => null)
+        if (menu) updateFromMenu(menu)
+        setError(message)
+        void refetch()
+      }
+      setLoading(false)
       return
     }
     navigate(`/student/orders/${orderId}`, { replace: true })

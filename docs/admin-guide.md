@@ -10,6 +10,8 @@ Open **Add an outlet** at the top of the page and fill in the form. If the outle
 
 Change them under the outlet and tap **Save changes**. **Orders per slot** is how many orders the kitchen can take for each 15-minute pickup time. Existing orders are not changed.
 
+Change the opening time only when the outlet has no upcoming orders. It moves the pickup times, so new orders could be added on top of old ones at nearly the same time.
+
 ## Add a vendor
 
 Enter their Google email under the outlet and tap **Make vendor**.

@@ -21,27 +21,31 @@ export async function getOutlet(id: string): Promise<Outlet> {
 
 type MenuItemWithCategory = MenuItem & { menu_categories: { name: string } | null }
 
-export async function getMenuItems(outletId: string, includeUnavailable = false): Promise<MenuItemWithCategory[]> {
-  let query = supabase
+export async function getMenuItems(outletId: string): Promise<MenuItemWithCategory[]> {
+  const { data, error } = await supabase
     .from('menu_items')
     .select('*, menu_categories(name)')
     .eq('outlet_id', outletId)
     .order('name')
-  if (!includeUnavailable) query = query.eq('is_available', true)
-  const { data, error } = await query
   if (error) throw error
   return data ?? []
 }
 
-export async function updateMenuItem(id: string, changes: Partial<Pick<MenuItem, 'price' | 'is_available'>>) {
+export async function updateMenuItem(id: string, changes: Partial<Pick<MenuItem, 'price' | 'is_available' | 'diet'>>) {
   const { error } = await supabase.from('menu_items').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Past orders keep the item's name and price. */
+export async function deleteMenuItem(id: string) {
+  const { error } = await supabase.from('menu_items').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function addMenuItem(
   outletId: string,
   categoryName: string,
-  item: Pick<MenuItem, 'name' | 'description' | 'price' | 'preparation_minutes'>
+  item: Pick<MenuItem, 'name' | 'description' | 'price' | 'preparation_minutes' | 'diet'>
 ) {
   const { data: found, error: findError } = await supabase
     .from('menu_categories')

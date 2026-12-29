@@ -12,6 +12,7 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 4. `004_seed_demo.sql` (optional demo outlets and menus)
 5. `005_launch.sql`
 6. `006_order_exceptions.sql`
+7. `007_order_safety.sql`
 
 If you ever rerun one of these files, rerun every later one too. Later files replace rules from earlier ones.
 
@@ -35,10 +36,10 @@ Only `@srmap.edu.in` accounts and vendors invited by an admin can sign in. To al
 3. Create an OAuth client of type **Web application**. Under **Authorized JavaScript origins**, add your website address
    and `http://localhost:5173`. Under **Authorized redirect URIs**, add the callback URL.
 4. Back in Supabase, enable **Google** and paste the client ID and secret.
-5. On the same page, **turn off the Email provider**. Vendors are recognised by email address, and only Google proves who owns it.
+5. On the same page, **turn off the Email provider**. The database refuses accounts that don't come from Google, so this is a second lock.
 6. In Supabase → Authentication → URL Configuration, set the Site URL to your website and add
    `https://YOUR-SITE/login` and `http://localhost:5173/login` as redirect URLs. If these are missing, people are sent
-   to the wrong page after signing in.
+   to the wrong page after signing in. Remove the `localhost` address once you stop developing against this project.
 
 ## Make yourself the first admin
 
@@ -70,13 +71,13 @@ The second file matters: without it, people who sign in to a new project are not
 Both files contain personal details, so never commit them.
 
 ::: warning Practise a restore before you rely on this
-Restoring into a new project has not been tested. The sign-up check on `auth.users` is in neither file, so
+Restoring into a new project has not been tested. Restore `backup-users.sql` first, because profiles point to those users. The sign-up check on `auth.users` is in neither file, so
 run `002_functions.sql` and every later migration (except the demo data in `004`) again after restoring.
 :::
 
 ## Delete someone's data
 
-Supabase won't delete a user who still has a profile. Run this in the SQL editor first. It also deletes their orders, and can't be undone:
+Supabase won't delete a user who still has a profile. First make sure they have no upcoming orders: ask them to cancel, or the outlet to reject them. Otherwise their pickup places stay taken. Then run this in the SQL editor. It also deletes their orders, and can't be undone:
 
 ```sql
 delete from public.profiles where email = 'student@srmap.edu.in';
@@ -100,3 +101,11 @@ npm run dev
 ::: danger
 Never use the `service_role` or secret key here. Everything starting with `VITE_` is visible to anyone who opens the website.
 :::
+
+## Block someone
+
+A blocked person can't place orders. Set it back to `true` to unblock them.
+
+```sql
+update public.profiles set is_active = false where email = 'student@srmap.edu.in';
+```

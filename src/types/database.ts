@@ -54,6 +54,7 @@ export interface MenuItem {
   image_url: string | null
   preparation_minutes: number | null
   is_available: boolean | null
+  diet: 'veg' | 'egg' | 'nonveg' | null // null until the vendor marks it
   created_at: string
   updated_at: string
 }

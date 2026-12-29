@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import type { MenuItem } from '@/types/database'
 
 interface CartItem {
   menu_item_id: string
@@ -9,6 +10,7 @@ interface CartItem {
 }
 
 interface CartState {
+  request_id: string // sent with the order, so a retry cannot create a second one; new whenever the items change
   outlet_id: string | null
   outlet_name: string | null
   items: CartItem[]
@@ -29,6 +31,7 @@ interface CartContextType {
   decreaseQuantity: (menuItemId: string) => void
   removeItem: (menuItemId: string) => void
   clearCart: () => void
+  updateFromMenu: (menu: MenuItem[]) => void
   itemCount: number
   subtotal: number // paise
   isEmpty: boolean
@@ -39,21 +42,27 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 
 export const STORAGE_KEY = 'campusbite_cart'
 
+const emptyCart = (): CartState => ({ request_id: crypto.randomUUID(), outlet_id: null, outlet_name: null, items: [] })
+
 export function loadCart(): CartState {
-  if (typeof window === 'undefined') return { outlet_id: null, outlet_name: null, items: [] }
+  if (typeof window === 'undefined') return emptyCart()
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { outlet_id: null, outlet_name: null, items: [] }
+    if (!raw) return emptyCart()
     const saved = JSON.parse(raw)
-    return Array.isArray(saved?.items) ? saved : { outlet_id: null, outlet_name: null, items: [] }
+    return Array.isArray(saved?.items) ? { ...emptyCart(), ...saved } : emptyCart()
   } catch {
-    return { outlet_id: null, outlet_name: null, items: [] }
+    return emptyCart()
   }
 }
 
 function saveCart(cart: CartState) {
   if (typeof window === 'undefined') return
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cart))
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cart))
+  } catch {
+    // Storage is full or blocked. The cart still works until the page closes.
+  }
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
@@ -91,6 +100,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           ]
 
       return {
+        request_id: crypto.randomUUID(),
         outlet_id: item.outlet_id,
         outlet_name: item.outlet_name,
         items: newItems,
@@ -101,6 +111,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const increaseQuantity = useCallback((menuItemId: string) => {
     setCart((prev) => ({
       ...prev,
+      request_id: crypto.randomUUID(),
       items: prev.items.map((i) =>
         i.menu_item_id === menuItemId ? { ...i, quantity: i.quantity + 1 } : i
       ),
@@ -110,6 +121,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const decreaseQuantity = useCallback((menuItemId: string) => {
     setCart((prev) => ({
       ...prev,
+      request_id: crypto.randomUUID(),
       items: prev.items
         .map((i) =>
           i.menu_item_id === menuItemId ? { ...i, quantity: Math.max(0, i.quantity - 1) } : i
@@ -121,12 +133,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const removeItem = useCallback((menuItemId: string) => {
     setCart((prev) => ({
       ...prev,
+      request_id: crypto.randomUUID(),
       items: prev.items.filter((i) => i.menu_item_id !== menuItemId),
     }))
   }, [])
 
   const clearCart = useCallback(() => {
-    setCart({ outlet_id: null, outlet_name: null, items: [] })
+    setCart(emptyCart())
+  }, [])
+
+  // Takes the menu's current names, prices and times, after the server says the cart is out of date
+  const updateFromMenu = useCallback((menu: MenuItem[]) => {
+    setCart((prev) => ({
+      ...prev,
+      items: prev.items.map((i) => {
+        const now = menu.find((m) => m.id === i.menu_item_id)
+        return now
+          ? { ...i, item_name_snapshot: now.name, unit_price_snapshot: now.price, preparation_minutes_snapshot: now.preparation_minutes }
+          : i
+      }),
+    }))
   }, [])
 
   const switchOutletConfirmation = useCallback((newOutletName: string) => {
@@ -144,6 +170,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     decreaseQuantity,
     removeItem,
     clearCart,
+    updateFromMenu,
     itemCount,
     subtotal,
     isEmpty,

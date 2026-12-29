@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getMenuItems, getOutlet } from '@/services/outlets'
 import { useCart } from '@/contexts/CartContext'
 import { cn, formatPrice, isOpenNow, openingStatus } from '@/lib/utils'
+import { DietMark } from '@/components/DietMark'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -99,7 +100,12 @@ export default function OutletDetail() {
                   <div className="min-w-0">
                     <h3 className="break-words text-lg font-medium leading-snug">{item.name}</h3>
                     {item.description && <p className="text-ink-soft">{item.description}</p>}
-                    <p className="tabular-nums text-ink-soft">{formatPrice(item.price)}</p>
+                    <p className="flex flex-wrap items-center gap-x-3 text-ink-soft">
+                      <span className="font-medium tabular-nums text-ink">{formatPrice(item.price)}</span>
+                      <DietMark diet={item.diet} />
+                      {!!item.preparation_minutes && <span>{item.preparation_minutes} min</span>}
+                      {!item.is_available && quantity > 0 && <span>Sold out</span>}
+                    </p>
                   </div>
                   {quantity > 0 ? (
                     <Stepper
@@ -108,6 +114,8 @@ export default function OutletDetail() {
                       onAdd={() => increaseQuantity(item.id)}
                       onRemove={() => decreaseQuantity(item.id)}
                     />
+                  ) : !item.is_available ? (
+                    <span className="shrink-0 text-ink-soft">Sold out</span>
                   ) : (
                     <button onClick={() => handleAddItem(item)} aria-label={`Add ${item.name}`} className="btn-outline shrink-0">Add</button>
                   )}

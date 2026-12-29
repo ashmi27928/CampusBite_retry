@@ -5,7 +5,7 @@ import { ErrorState } from '@/components/ui/ErrorState'
 import { useOutlets } from '@/hooks/useOutlets'
 
 export function OutletGrid({ limit }: { limit?: number }) {
-  const { data, isLoading, isError, error, refetch } = useOutlets()
+  const { data, isLoading, isLoadingError, error, refetch } = useOutlets()
   const outlets = data ?? []
 
   if (isLoading) {
@@ -18,7 +18,7 @@ export function OutletGrid({ limit }: { limit?: number }) {
     )
   }
 
-  if (isError) {
+  if (isLoadingError) {
     return <ErrorState message={(error as Error)?.message} onRetry={() => refetch()} />
   }
 

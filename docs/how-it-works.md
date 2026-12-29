@@ -18,7 +18,9 @@ The website only shows and requests things. These rules live in Postgres, so cha
 - Orders can only be changed through `update_order_status`, which checks who is asking and which step comes next.
 - Row-level security limits students to their own orders, and vendors to their own outlet's orders and menu.
 - Only college accounts and invited vendors can sign up.
-- A student can have 2 upcoming orders.
+- Accounts can only be created through Google.
+- A student can have 2 upcoming orders, and place 10 in an hour.
+- Sending the same order twice creates one order. The website sends an id with each cart, so retrying after a lost connection is safe.
 
 ## Slots
 
@@ -28,7 +30,7 @@ Slots are worked out from an outlet's opening hours, in India time. A row is sto
 
 - Only vendor pages use a live connection. Supabase's free plan allows 200 at once.
 - Student order pages check every 30 seconds, and stop when the order is finished or the tab is hidden.
-- Vendor pages load active orders and the last 20 finished ones.
+- Vendor pages load active orders and the last 20 finished ones, and also check every minute in case the live connection drops.
 
 ## Not built yet
 

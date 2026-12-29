@@ -23,8 +23,8 @@ async function as(user: string | null, sql: string, params: unknown[] = []) {
     return (await tx.query<any>(sql, params)).rows
   })
 }
-const place = async (user: string | null, items: object[], total: number, at = slot, outlet = OUTLET) =>
-  (await as(user, 'select place_order($1, $2, $3, $4) as id', [outlet, at, JSON.stringify(items), total]))[0].id as string
+const place = async (user: string | null, items: object[], total: number, at = slot, outlet = OUTLET, request: string | null = crypto.randomUUID()) =>
+  (await as(user, 'select place_order($1, $2, $3, $4, $5) as id', [outlet, at, JSON.stringify(items), total, request]))[0].id as string
 const setStatus = (user: string, id: string, status: string) =>
   as(user, 'select update_order_status($1, $2)', [id, status])
 const reserved = async () =>
@@ -36,7 +36,8 @@ beforeAll(async () => {
   await db.exec(`
     create role anon; create role authenticated;
     create schema auth;
-    create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb,
+      raw_app_meta_data jsonb default '{"provider": "google"}');
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated;
@@ -72,9 +73,9 @@ test('an outlet open past midnight has slots on both sides of it', async () => {
 test('bad orders are refused', async () => {
   await expect(place(null, dosa, 6000)).rejects.toThrow(/permission denied/)
   await expect(place(ALICE, [], 0)).rejects.toThrow(/empty/)
-  await expect(place(ALICE, dosa, 1)).rejects.toThrow(/prices have changed/)
+  await expect(place(ALICE, dosa, 1)).rejects.toThrow(/Prices have changed/)
   await expect(place(ALICE, [{ menu_item_id: DOSA, quantity: -1 }], -6000)).rejects.toThrow(/Quantity/)
-  await expect(place(ALICE, [{ menu_item_id: BURGER, quantity: 1 }], 8000)).rejects.toThrow(/no longer available/)
+  await expect(place(ALICE, [{ menu_item_id: BURGER, quantity: 1 }], 8000)).rejects.toThrow(/no longer on the menu/)
   await expect(place(ALICE, [...dosa, ...dosa], 12000)).rejects.toThrow(/duplicate key/)
   await expect(place(ALICE, dosa, 6000, '2020-01-01T05:00:00Z')).rejects.toThrow(/slot is no longer/)
 })
@@ -170,4 +171,54 @@ test('pausing stops new orders at the vendor\'s own outlet only', async () => {
   await expect(place(ALICE, dosa, 6000)).rejects.toThrow(/slot is no longer/)
   await pause(VENDOR, false)
   await place(ALICE, dosa, 6000)
+})
+
+test('sending the same order twice creates one order', async () => {
+  const [DAN, EVE] = [8, 9].map((n) => `10000000-0000-4000-8000-00000000000${n}`)
+  for (const id of [DAN, EVE]) await db.query('insert into auth.users values ($1, $2, null)', [id, `${id.slice(-2)}@srmap.edu.in`])
+  const later = new Date(Date.parse(slot) + 8 * 3_600_000).toISOString()
+  const key = crypto.randomUUID()
+  const send = (user: string, items = dosa, total = 6000) => place(user, items, total, later, OUTLET, key)
+
+  const first = await send(DAN)
+  // Even if the menu or cart changed in between, the student gets the order that was already placed
+  expect(await send(DAN, dosa, 1)).toBe(first)
+  expect(await as(DAN, 'select id from orders')).toEqual([{ id: first }])
+  expect(await send(EVE)).not.toBe(first)
+  await expect(place(DAN, dosa, 6000, later, OUTLET, null)).rejects.toThrow(/reload/)
+
+  await setStatus(DAN, first, 'CANCELLED')
+  expect(await send(DAN)).not.toBe(first)
+})
+
+test('menu rules hold for direct API calls, and sold-out items are named', async () => {
+  const change = (sql: string) => as(VENDOR, `update menu_items set ${sql} where id = $1`, [DOSA])
+  for (const bad of ['price = -1', 'price = 0', 'preparation_minutes = -5', `diet = 'vegan?'`]) await expect(change(bad)).rejects.toThrow(/check constraint/)
+  await expect(as(ADMIN, 'update outlets set slot_interval_minutes = 0 where id = $1', [OUTLET])).rejects.toThrow(/check constraint/)
+
+  await change('is_available = false')
+  await expect(place(CAROL, dosa, 6000)).rejects.toThrow(/Sold out: Masala Dosa/)
+  expect(await as(null, 'select is_available from menu_items where id = $1', [DOSA])).toEqual([{ is_available: false }])
+  await change('is_available = true')
+
+  expect(await as(RIVAL, 'delete from menu_items where id = $1 returning id', [DOSA])).toEqual([])
+  expect(await as(VENDOR, 'delete from menu_items where id = $1 returning id', [DOSA])).toHaveLength(1)
+  expect((await db.query('select 1 from order_items where item_name_snapshot = $1 and menu_item_id is null', ['Masala Dosa'])).rows.length).toBeGreaterThan(0)
+})
+
+test('only Google can create an account, even for an invited or college email', async () => {
+  const signUp = (provider: string | null) =>
+    db.query('insert into auth.users values ($1, $2, null, $3)', [crypto.randomUUID(), 'new@srmap.edu.in', { provider }])
+  for (const provider of ['email', null]) await expect(signUp(provider)).rejects.toThrow(/Sign in with Google/)
+  await signUp('google')
+})
+
+test('placing and cancelling over and over is stopped', async () => {
+  const FAY = '10000000-0000-4000-8000-000000000010'
+  await db.query('insert into auth.users values ($1, $2, null)', [FAY, 'fay@srmap.edu.in'])
+  const later = new Date(Date.parse(slot) + 9 * 3_600_000).toISOString()
+  const idli = [{ menu_item_id: '00000000-0000-4000-8000-000000000022', quantity: 1 }]
+  for (let i = 0; i < 10; i++) await setStatus(FAY, await place(FAY, idli, 3000, later), 'CANCELLED')
+  await expect(place(FAY, idli, 3000, later)).rejects.toThrow(/10 orders in the last hour/)
+  expect(await as(FAY, 'select 1 from pickup_slots')).toEqual([])
 })

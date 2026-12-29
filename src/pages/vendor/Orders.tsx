@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { PageSkeleton } from '@/components/ui/Skeleton'
+import { StaleNotice } from '@/components/ui/StaleNotice'
 import type { Order } from '@/types/database'
 
 type Status = Order['order_status']
@@ -139,7 +140,8 @@ function PauseButton({ outletId }: { outletId: string }) {
 
 export function VendorOrders() {
   const outletId = useAuth().profile?.outlet_id
-  const { data, isLoading, isLoadingError, error, refetch } = useOutletOrders(outletId)
+  const query = useOutletOrders(outletId)
+  const { data, isLoading, isLoadingError, error, refetch } = query
   const { soundOn, turnOnSound } = useNewOrderSound(data?.active)
 
   if (!outletId) return <EmptyState title="No outlet assigned" hint="Ask the campus admin to assign you to an outlet." />
@@ -157,6 +159,7 @@ export function VendorOrders() {
           <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
         </div>
       </div>
+      <StaleNotice query={query} />
       <PauseButton outletId={outletId} />
       {active.length === 0
         ? <EmptyState title="No active orders" hint="New orders appear here on their own." />

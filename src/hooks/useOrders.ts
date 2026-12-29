@@ -81,7 +81,7 @@ export function useOutletOrders(outletId: string | null | undefined) {
       return { active: active.data as Order[], finished: finished.data as Order[] }
     },
     enabled: !!outletId,
-    refetchInterval: 120_000, // in case the live connection drops
+    refetchInterval: 60_000, // in case the live connection drops, and to notice when the internet does
     refetchIntervalInBackground: true,
   })
 }

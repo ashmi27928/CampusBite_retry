@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { QRCodeComponent } from '@/components/ui/QRCode'
 import { PageSkeleton } from '@/components/ui/Skeleton'
+import { StaleNotice } from '@/components/ui/StaleNotice'
 import type { Order } from '@/types/database'
 
 const messages: Record<Order['order_status'], { title: string; text: string }> = {
@@ -25,7 +26,8 @@ const messages: Record<Order['order_status'], { title: string; text: string }> =
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>()
 
-  const { data: order, isLoading, isFetching, refetch } = useOrder(orderId!)
+  const query = useOrder(orderId!)
+  const { data: order, isLoading, isFetching, refetch } = query
   const updateStatus = useUpdateOrderStatus()
 
   if (isLoading) return <PageSkeleton />
@@ -49,6 +51,7 @@ export function OrderDetailPage() {
         </Button>
       </div>
 
+      <StaleNotice query={query} />
       <div role="status" className="mb-5">
         <h1 className="text-4xl">{title}</h1>
         <p className="mt-1 text-lg text-ink-soft">{text}</p>

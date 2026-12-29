@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
-import { addMenuItem, getMenuItems, updateMenuItem } from '@/services/outlets'
+import { addMenuItem, deleteMenuItem, getMenuItems, updateMenuItem } from '@/services/outlets'
 import { errorText, formatPrice } from '@/lib/utils'
+import type { MenuItem } from '@/types/database'
+import { dietLabels } from '@/components/DietMark'
 import { BackLink } from '@/components/ui/BackLink'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { PageSkeleton } from '@/components/ui/Skeleton'
+
+const dietOptions = Object.entries(dietLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)
 
 export function VendorMenu() {
   const outletId = useAuth().profile?.outlet_id
@@ -14,8 +18,8 @@ export function VendorMenu() {
   const [message, setMessage] = useState('')
 
   const { data: items = [], isLoading, isLoadingError, error, refetch } = useQuery({
-    queryKey: ['menu-items', outletId, 'all'],
-    queryFn: () => getMenuItems(outletId!, true),
+    queryKey: ['menu-items', outletId],
+    queryFn: () => getMenuItems(outletId!),
     enabled: !!outletId,
   })
   const save = useMutation({
@@ -39,6 +43,7 @@ export function VendorMenu() {
         description: String(f.get('description')).trim() || null,
         price: Math.round(Number(f.get('price')) * 100),
         preparation_minutes: Number(f.get('prep')),
+        diet: f.get('diet') as MenuItem['diet'],
       }),
       { onSuccess: () => form.reset() }
     )
@@ -75,7 +80,13 @@ export function VendorMenu() {
         <label className="font-medium">Preparation time (minutes)
           <input name="prep" type="number" required min="0" defaultValue="15" className="input mt-1 font-normal" />
         </label>
-        <label className="font-medium sm:col-span-2">Description (optional)
+        <label className="font-medium">Food type
+          <select name="diet" required defaultValue="" className="input mt-1 font-normal">
+            <option value="" disabled>Choose one</option>
+            {dietOptions}
+          </select>
+        </label>
+        <label className="font-medium">Description (optional)
           <input name="description" className="input mt-1 font-normal" />
         </label>
         <button className="btn-primary sm:col-span-2" disabled={save.isPending}>Add item</button>
@@ -92,13 +103,38 @@ export function VendorMenu() {
               <p className="text-ink-soft">
                 {item.menu_categories?.name ?? 'Other'}, {item.preparation_minutes} min
               </p>
-              <button
-                onClick={() => handlePrice(item.id, item.price)}
-                aria-label={`Change price of ${item.name}, now ${formatPrice(item.price)}`}
-                className="-ml-1 min-h-11 px-1 font-medium tabular-nums underline underline-offset-4"
-              >
-                {formatPrice(item.price)}
-              </button>
+              <div className="flex flex-wrap items-center gap-x-4">
+                <button
+                  onClick={() => handlePrice(item.id, item.price)}
+                  aria-label={`Change price of ${item.name}, now ${formatPrice(item.price)}`}
+                  className="-ml-1 min-h-11 px-1 font-medium tabular-nums underline underline-offset-4"
+                >
+                  {formatPrice(item.price)}
+                </button>
+                <select
+                  aria-label={`Food type of ${item.name}`}
+                  className="min-h-11 rounded-lg bg-white text-base"
+                  value={item.diet ?? ''}
+                  disabled={save.isPending}
+                  onChange={(e) => {
+                    const diet = e.target.value as MenuItem['diet']
+                    save.mutate(() => updateMenuItem(item.id, { diet }))
+                  }}
+                >
+                  <option value="" disabled>Food type?</option>
+                  {dietOptions}
+                </select>
+                <button
+                  className="min-h-11 text-ink-soft underline underline-offset-4"
+                  aria-label={`Delete ${item.name}`}
+                  disabled={save.isPending}
+                  onClick={() => {
+                    if (window.confirm(`Delete ${item.name} from the menu? If it’s only sold out, use the switch instead.`)) save.mutate(() => deleteMenuItem(item.id))
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
             </div>
             <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-3">
               {item.is_available ? 'Available' : 'Sold out'}

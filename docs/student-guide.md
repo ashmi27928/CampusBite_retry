@@ -8,7 +8,7 @@
 4. Choose a day, up to 6 days ahead, and a time. Times too soon for the kitchen are not shown.
 5. Tap **Place order**. You pay at the counter when you collect.
 
-You can have 2 upcoming orders at a time.
+You can have 2 upcoming orders at a time, and place up to 10 in an hour.
 
 ## Follow your order
 
@@ -32,6 +32,8 @@ When the order is **Ready**, its page shows a QR code. Show it at the counter, o
 ## Something not working?
 
 - **Can't sign in:** choose your college account, not a personal Gmail.
-- **"Menu prices have changed":** clear your cart and add the items again.
+- **"Prices have changed":** check the new total, then tap **Place order** again.
+- **"Sold out":** go back to your cart and remove that item.
+- **"No connection" while ordering:** tap **Place order** again. You won't get two orders.
 - **No times to choose:** the outlet may be closed, full or paused. Try another day.
 - **Anything else:** see [Contact](./contact.md).
