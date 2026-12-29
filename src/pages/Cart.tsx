@@ -23,7 +23,7 @@ export function CartPage() {
         From <Link to={`/outlets/${cart.outlet_id}`} className="font-medium text-ink underline underline-offset-4">{cart.outlet_name}</Link>
       </p>
 
-      <ul className="divide-y divide-ink/10 rounded-xl bg-white px-4">
+      <ul className="rows">
         {cart.items.map((item) => (
           <li key={item.menu_item_id} className="flex items-center gap-4 py-4">
             <div className="min-w-0 flex-1">

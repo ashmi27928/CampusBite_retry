@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { ACTIVE_STATUSES, useOrders } from '@/hooks/useOrders'
 import { formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
-import { OrderSteps, PickupTime, Slip } from '@/components/Slip'
+import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -37,7 +37,7 @@ export function StudentOrders() {
       <div className="space-y-4">
         {active.map((order) => (
           <Link key={order.id} to={`/student/orders/${order.id}`} className="block rounded">
-            <Slip>
+            <OrderCard>
               <p className="mb-3 flex items-baseline justify-between gap-4">
                 <span className="truncate text-lg font-medium">{order.outlets?.name ?? 'Outlet'}</span>
                 <span className="tabular-nums text-ink-soft">{formatPrice(order.total_amount)}</span>
@@ -47,7 +47,7 @@ export function StudentOrders() {
               <p className="mt-5 font-medium underline underline-offset-4">
                 {order.order_status === 'READY' ? 'Show QR code' : 'View order'}
               </p>
-            </Slip>
+            </OrderCard>
           </Link>
         ))}
       </div>
@@ -55,7 +55,7 @@ export function StudentOrders() {
       {past.length > 0 && (
         <section className={active.length > 0 ? 'mt-10' : undefined}>
           <h2 className="mb-3 text-2xl">Past orders</h2>
-          <ul className="divide-y divide-ink/10 rounded-xl bg-white px-4">
+          <ul className="rows">
             {past.map((order) => {
               const { time, period, day } = pickupParts(order.scheduled_pickup_at)
               return (
@@ -63,7 +63,7 @@ export function StudentOrders() {
                   <Link to={`/student/orders/${order.id}`} className="flex items-center justify-between gap-4 py-3 hover:underline">
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{order.outlets?.name ?? 'Outlet'}, {formatPrice(order.total_amount)}</span>
-                      <span className="block text-ink-muted">{day}, {time} {period}</span>
+                      <span className="block text-ink-soft">{day}, {time} {period}</span>
                     </span>
                     <OrderStatusBadge status={order.order_status} />
                   </Link>

@@ -8,28 +8,30 @@ export default {
   ],
   theme: {
     extend: {
+      // Palette and fonts: UI/UX Pro Max, "Restaurant/Food Service"
       colors: {
-        page: '#E8EBED',
+        page: '#FEF2F2',
+        line: '#FECACA',
         ink: {
-          DEFAULT: '#1B2226',
-          soft: '#465056',
-          muted: '#5C676D',
+          DEFAULT: '#450A0A',
+          soft: '#475569',
         },
-        // 500 is the brand colour and takes ink text; 700 is for orange text on light surfaces
-        orange: {
-          500: '#F47B38',
-          600: '#E66A26',
-          700: '#A8460C',
+        primary: {
+          DEFAULT: '#DC2626',
+          dark: '#B91C1C',
         },
+        secondary: '#F87171',
+        gold: '#A16207',
         green: {
           700: '#17694A',
         },
-        red: {
-          700: '#A92B2B',
-        },
       },
       fontFamily: {
-        sans: ['Anek Latin Variable', 'sans-serif'],
+        sans: ['Karla Variable', 'sans-serif'],
+        display: ['Playfair Display SC', 'serif'],
+      },
+      transitionDuration: {
+        DEFAULT: '200ms',
       },
     },
   },

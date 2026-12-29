@@ -16,7 +16,7 @@ export function QRCodeComponent({ value, size = 200 }: QRCodeProps) {
     })
   }, [value, size])
 
-  if (!svg) return <p style={{ height: size }} className="text-sm text-ink-muted">Loading QR code…</p>
+  if (!svg) return <p style={{ height: size }} className="text-sm text-ink-soft">Loading QR code…</p>
 
   return <div role="img" aria-label="Pickup QR code" dangerouslySetInnerHTML={{ __html: svg }} />
 }

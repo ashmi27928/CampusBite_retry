@@ -67,7 +67,7 @@ export default function OutletDetail() {
     <div className="page max-w-3xl">
       <BackLink to="/outlets">All outlets</BackLink>
       {outlet.banner_url && (
-        <img src={outlet.banner_url} alt="" width={736} height={192} className="mb-4 h-48 w-full rounded-xl object-cover" />
+        <img src={outlet.banner_url} alt="" width={736} height={192} className="mb-4 h-48 w-full rounded-lg object-cover" />
       )}
       <h1 className="text-4xl">{outlet.name}</h1>
       {outlet.location && <p className="mt-1 text-lg text-ink-soft">{outlet.location}</p>}
@@ -81,7 +81,7 @@ export default function OutletDetail() {
       {Object.entries(categories).map(([categoryName, items]) => (
         <section key={categoryName} className="mt-8">
           <h2 className="mb-3 text-2xl">{categoryName}</h2>
-          <ul className="divide-y divide-ink/10 rounded-xl bg-white px-4">
+          <ul className="rows">
             {items.map((item) => {
               const quantity = cart.items.find((i) => i.menu_item_id === item.id)?.quantity ?? 0
               return (

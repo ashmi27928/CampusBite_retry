@@ -19,8 +19,8 @@ const dayParts = [
 ]
 
 const choice =
-  'relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-ink/20 bg-white transition-colors hover:border-ink/60 active:brightness-90 ' +
-  'has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white ' +
+  'relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-white transition-colors hover:border-primary active:brightness-90 ' +
+  'has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white ' +
   'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
 
 export function Checkout() {
@@ -88,9 +88,9 @@ export function Checkout() {
 
       <fieldset className="mt-6 min-w-0">
         <legend className="mb-2 text-lg font-semibold">Day</legend>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+        <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1">
           {[0, 1, 2, 3, 4, 5, 6].map(campusDate).map((day) => (
-            <label key={day} className={cn(choice, 'shrink-0 px-4')}>
+            <label key={day} className={cn(choice, 'shrink-0 snap-start px-4')}>
               <input
                 type="radio"
                 name="pickup-day"
@@ -134,7 +134,7 @@ export function Checkout() {
                         key={s.slot_start}
                         // Four quarters per row, so each row is one hour
                         style={i === 0 ? { gridColumnStart: Math.floor(Number(s.time.split(':')[1]) / 15) + 1 } : undefined}
-                        className={cn(choice, 'flex-col', s.remaining <= 0 && 'cursor-not-allowed border-transparent bg-transparent text-ink-muted hover:border-transparent')}
+                        className={cn(choice, 'flex-col', s.remaining <= 0 && 'cursor-not-allowed border-transparent bg-transparent text-ink-soft hover:border-transparent')}
                       >
                         <input
                           type="radio"
@@ -172,7 +172,7 @@ export function Checkout() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex justify-between border-t border-ink/10 pt-3 text-lg font-semibold">
+          <p className="mt-3 flex justify-between border-t border-line pt-3 text-lg font-semibold">
             <span>Total</span><span className="tabular-nums">{formatPrice(subtotal)}</span>
           </p>
           <p className="mt-1 text-ink-soft">Pay at the counter when you collect</p>

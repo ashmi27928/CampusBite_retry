@@ -12,12 +12,10 @@ const steps: { status: Status; label: string }[] = [
   { status: 'COLLECTED', label: 'Collected' },
 ]
 
-/** A paper canteen slip. Used wherever an order is shown. */
-export function Slip({ children, className }: { children: ReactNode; className?: string }) {
+/** Used wherever an order is shown. */
+export function OrderCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('slip', className)}>
-      <div className="slip-paper">{children}</div>
-    </div>
+    <div className={cn('rounded-lg border-2 border-t-8 border-line border-t-primary bg-white p-5', className)}>{children}</div>
   )
 }
 
@@ -40,9 +38,9 @@ export function OrderSteps({ status }: { status: Status }) {
         <li
           key={s.status}
           aria-current={i === current ? 'step' : undefined}
-          className={cn('text-xs sm:text-sm', i === current ? 'font-semibold text-ink' : 'text-ink-muted')}
+          className={cn('text-xs sm:text-sm', i === current ? 'font-bold text-ink' : 'text-ink-soft')}
         >
-          <div className={cn('mb-2 h-1.5 rounded-full', i < current ? 'bg-ink' : i === current ? 'bg-orange-500' : 'bg-ink/15')} />
+          <div className={cn('mb-2 h-2', i < current ? 'bg-ink' : i === current ? 'bg-primary' : 'bg-line')} />
           {s.label}
         </li>
       ))}

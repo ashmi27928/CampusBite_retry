@@ -1,11 +1,11 @@
-/* The app's orange, darkened for text on white */
+/* The app's red */
 :root {
-  --vp-c-brand-1: #b4470f;
-  --vp-c-brand-2: #c9541a;
-  --vp-c-brand-3: #b4470f;
-  --vp-c-brand-soft: rgba(244, 123, 56, 0.14);
+  --vp-c-brand-1: #b91c1c;
+  --vp-c-brand-2: #dc2626;
+  --vp-c-brand-3: #b91c1c;
+  --vp-c-brand-soft: rgba(220, 38, 38, 0.14);
 }
 .dark {
-  --vp-c-brand-1: #f9a06f;
-  --vp-c-brand-2: #f47b38;
+  --vp-c-brand-1: #f87171;
+  --vp-c-brand-2: #dc2626;
 }

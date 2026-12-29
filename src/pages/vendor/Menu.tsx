@@ -84,12 +84,12 @@ export function VendorMenu() {
 
       {message && <p role="alert" className="mb-4 text-red-700">{message}</p>}
 
-      <ul className="divide-y divide-ink/10 rounded-xl bg-white px-4">
+      <ul className="rows">
         {items.map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-4 py-3">
             <div className="min-w-0">
               <p className="break-words text-lg font-medium leading-snug">{item.name}</p>
-              <p className="text-ink-muted">
+              <p className="text-ink-soft">
                 {item.menu_categories?.name ?? 'Other'}, {item.preparation_minutes} min
               </p>
               <button

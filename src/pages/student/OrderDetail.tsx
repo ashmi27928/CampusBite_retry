@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { formatPrice, pickupParts } from '@/lib/utils'
-import { OrderSteps, PickupTime, Slip } from '@/components/Slip'
+import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -53,7 +53,7 @@ export function OrderDetailPage() {
         <p className="mt-1 text-lg text-ink-soft">{text}</p>
       </div>
 
-      <Slip>
+      <OrderCard>
         {order.order_status === 'READY' && (
           <>
             <div className="flex justify-center">
@@ -61,7 +61,7 @@ export function OrderDetailPage() {
               <QRCodeComponent value={`${window.location.origin}/vendor/orders/${order.id}`} size={260} />
             </div>
             <p className="text-center text-xl font-semibold tabular-nums">{order.order_number}</p>
-            <div className="tear" />
+            <div className="rule" />
           </>
         )}
 
@@ -69,7 +69,7 @@ export function OrderDetailPage() {
         <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
         <div className="mt-6 empty:hidden"><OrderSteps status={order.order_status} /></div>
 
-        <div className="tear" />
+        <div className="rule" />
         <ul className="space-y-1">
           {order.order_items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4">
@@ -78,7 +78,7 @@ export function OrderDetailPage() {
             </li>
           ))}
         </ul>
-        <div className="tear" />
+        <div className="rule" />
 
         <p className="flex justify-between text-xl font-semibold">
           <span>Total</span><span className="tabular-nums">{formatPrice(order.total_amount)}</span>
@@ -89,7 +89,7 @@ export function OrderDetailPage() {
           </span>
           {order.order_status !== 'READY' && <span className="tabular-nums">{order.order_number}</span>}
         </p>
-      </Slip>
+      </OrderCard>
 
       {order.order_status === 'PLACED' && (
         <Button

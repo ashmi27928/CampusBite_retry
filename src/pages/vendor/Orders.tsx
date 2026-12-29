@@ -6,7 +6,7 @@ import { useOrder, useOutletOrders, useUpdateOrderStatus } from '@/hooks/useOrde
 import { getOutlet, setOutletPaused } from '@/services/outlets'
 import { formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
-import { PickupTime, Slip } from '@/components/Slip'
+import { PickupTime, OrderCard } from '@/components/OrderCard'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -29,13 +29,13 @@ function VendorOrderCard({ order }: { order: Order }) {
 
   return (
     <article>
-      <Slip>
+      <OrderCard>
         <div className="flex items-start justify-between gap-3">
           <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
           <OrderStatusBadge status={order.order_status} />
         </div>
         <p className="mt-2 tabular-nums text-ink-soft">{order.order_number}</p>
-        <div className="tear" />
+        <div className="rule" />
         <ul className="space-y-1 text-xl">
           {order.order_items.map((i) => (
             <li key={i.id} className="flex gap-3">
@@ -44,7 +44,7 @@ function VendorOrderCard({ order }: { order: Order }) {
             </li>
           ))}
         </ul>
-        <div className="tear" />
+        <div className="rule" />
         <p className="flex justify-between">
           <span className="text-ink-soft">
             {order.payment_status === 'PAID' ? 'Paid' : actions[order.order_status] ? 'Collect payment at pickup' : 'Not paid'}
@@ -71,7 +71,7 @@ function VendorOrderCard({ order }: { order: Order }) {
           </div>
         )}
         {update.error && <p role="alert" className="mt-3 text-red-700">{update.error.message}</p>}
-      </Slip>
+      </OrderCard>
     </article>
   )
 }
@@ -158,7 +158,7 @@ export function VendorOrders() {
       {finished.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 text-2xl">Recently finished</h2>
-          <ul className="divide-y divide-ink/10 rounded-xl bg-white px-4">
+          <ul className="rows">
             {finished.map((o) => {
               const { time, period, day } = pickupParts(o.scheduled_pickup_at)
               return (
@@ -166,7 +166,7 @@ export function VendorOrders() {
                   <Link to={`/vendor/orders/${o.id}`} className="flex items-center justify-between gap-4 py-3 hover:underline">
                     <span className="min-w-0">
                       <span className="block font-medium tabular-nums">{o.order_number}, {formatPrice(o.total_amount)}</span>
-                      <span className="block text-ink-muted">{day}, {time} {period}</span>
+                      <span className="block text-ink-soft">{day}, {time} {period}</span>
                     </span>
                     <OrderStatusBadge status={o.order_status} />
                   </Link>
