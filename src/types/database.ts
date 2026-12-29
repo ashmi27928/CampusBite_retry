@@ -25,7 +25,8 @@ export interface Outlet {
   max_orders_per_slot: number | null
   preparation_capacity: number | null
   pickup_grace_minutes: number | null
-  is_active: boolean
+  is_active: boolean // set by admins
+  is_paused: boolean // set by the outlet's vendors
   created_at: string
   updated_at: string
 }

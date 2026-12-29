@@ -15,4 +15,10 @@
 
 **Ran out of something?** Open **Manage menu** and untick **Available**. Tap a price to change it.
 
-**Closing early or on holiday?** Ask the admin to turn off **Accepting orders** for your outlet.
+**Ran out after accepting?** Tap **Can't make it** on the order. The student sees that they don't need to pay.
+
+**Too busy?** Tap **Pause new orders** on the Vendor page. Orders you already have are not affected. Tap **Resume orders** when you're ready.
+
+**Forgot to close an order?** It closes by itself 12 hours after its pickup time, but it won't be recorded as paid.
+
+**On holiday?** Ask the admin to turn off **Accepting orders** for your outlet.

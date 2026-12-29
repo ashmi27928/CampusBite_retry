@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOrder, useOutletOrders, useUpdateOrderStatus } from '@/hooks/useOrders'
+import { getOutlet, setOutletPaused } from '@/services/outlets'
 import { formatDateTime, formatPrice } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { Button } from '@/components/ui/Button'
@@ -15,8 +17,8 @@ type Status = Order['order_status']
 // Mirrors the transitions allowed by update_order_status in the database
 const actions: Partial<Record<Status, { status: Status; label: string }[]>> = {
   PLACED: [{ status: 'ACCEPTED', label: 'Accept' }, { status: 'REJECTED', label: 'Reject' }],
-  ACCEPTED: [{ status: 'PREPARING', label: 'Start preparing' }],
-  PREPARING: [{ status: 'READY', label: 'Mark ready' }],
+  ACCEPTED: [{ status: 'PREPARING', label: 'Start preparing' }, { status: 'REJECTED', label: "Can't make it" }],
+  PREPARING: [{ status: 'READY', label: 'Mark ready' }, { status: 'REJECTED', label: "Can't make it" }],
   READY: [{ status: 'COLLECTED', label: 'Mark collected' }, { status: 'UNCOLLECTED', label: 'Not collected' }],
 }
 
@@ -92,6 +94,26 @@ function beep(audio: AudioContext) {
   tone.stop(audio.currentTime + 0.4)
 }
 
+function PauseButton({ outletId }: { outletId: string }) {
+  const qc = useQueryClient()
+  const { data: outlet } = useQuery({ queryKey: ['outlet', outletId], queryFn: () => getOutlet(outletId) })
+  const pause = useMutation({
+    mutationFn: setOutletPaused,
+    onSettled: () => qc.invalidateQueries({ queryKey: ['outlet', outletId] }),
+  })
+  if (!outlet) return null
+
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-brown-700">
+      <Button size="sm" variant="outline" disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
+        {outlet.is_paused ? 'Resume orders' : 'Pause new orders'}
+      </Button>
+      <span role="status">{outlet.is_paused ? 'Paused: students cannot place new orders.' : 'Taking new orders.'}</span>
+      {pause.error && <span role="alert" className="text-red-600">{pause.error.message}</span>}
+    </div>
+  )
+}
+
 export function VendorOrders() {
   const outletId = useAuth().profile?.outlet_id
   const { data, isLoading, error, refetch } = useOutletOrders(outletId)
@@ -112,6 +134,7 @@ export function VendorOrders() {
           <Button asChild size="sm" variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
         </div>
       </div>
+      <PauseButton outletId={outletId} />
       {active.length === 0
         ? <EmptyState title="No active orders" hint="New orders appear here on their own." />
         : <div className="grid gap-4 md:grid-cols-2">{active.map((o) => <VendorOrderCard key={o.id} order={o} />)}</div>}

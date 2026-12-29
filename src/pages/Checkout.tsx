@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCart } from '@/contexts/CartContext'
 import { useSlots } from '@/hooks/useSlots'
 import { supabase } from '@/lib/supabase'
+import { getOutlet } from '@/services/outlets'
 import { campusDate, formatDateTime, formatPrice } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 
@@ -16,6 +18,11 @@ export function Checkout() {
   const [date, setDate] = useState(campusDate())
   const [slotStart, setSlotStart] = useState('')
   const { data: slots = [], isLoading: slotsLoading, error: slotsError, refetch } = useSlots(outletId, date)
+  const { data: outlet } = useQuery({
+    queryKey: ['outlet', outletId],
+    queryFn: () => getOutlet(outletId!),
+    enabled: !!outletId,
+  })
 
   if (!outletId || cart.outlet_id !== outletId || cart.items.length === 0) {
     return (
@@ -131,7 +138,7 @@ export function Checkout() {
                   disabled={openSlots.length === 0}
                 >
                   <option value="">
-                    {slotsLoading ? 'Loading slots...' : openSlots.length ? 'Choose a time' : 'No slots left on this date'}
+                    {slotsLoading ? 'Loading slots...' : openSlots.length ? 'Choose a time' : outlet?.is_paused ? 'Not taking new orders right now' : 'No slots left on this date'}
                   </option>
                   {openSlots.map((s) => (
                     <option key={s.slot_start} value={s.slot_start}>

@@ -42,9 +42,9 @@ export function campusDate(days = 0) {
 }
 
 /** Whether an outlet is inside its opening hours right now, campus time. Closing before opening means past midnight. */
-export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'opening_time' | 'closing_time'>, now = new Date()) {
-  const { is_active, opening_time: opens, closing_time: closes } = outlet
-  if (!is_active || !opens || !closes) return false
+export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'opening_time' | 'closing_time'>, now = new Date()) {
+  const { is_active, is_paused, opening_time: opens, closing_time: closes } = outlet
+  if (!is_active || is_paused || !opens || !closes) return false
   const time = now.toLocaleTimeString('en-GB', { timeZone: CAMPUS_TIME_ZONE })
   return opens < closes ? time >= opens && time < closes : time >= opens || time < closes
 }

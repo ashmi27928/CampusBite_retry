@@ -4,6 +4,14 @@ import { cn, formatDateTime, formatPrice } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { Button } from '@/components/ui/Button'
 import { QRCodeComponent } from '@/components/ui/QRCode'
+import type { Order } from '@/types/database'
+
+const endedMessages: Partial<Record<Order['order_status'], string>> = {
+  REJECTED: "The outlet couldn't make this order. You don't need to pay.",
+  CANCELLED: "You cancelled this order. You don't need to pay.",
+  EXPIRED: 'This order was closed because its pickup time passed.',
+  UNCOLLECTED: 'The outlet marked this order as not collected.',
+}
 
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>()
@@ -81,6 +89,10 @@ export function OrderDetailPage() {
               </li>
             ))}
           </ol>
+        )}
+
+        {endedMessages[order.order_status] && (
+          <p className="mb-6 rounded-lg bg-brown-50 p-3 text-sm text-brown-700">{endedMessages[order.order_status]}</p>
         )}
 
         {/* Order items */}

@@ -43,6 +43,7 @@ Run the SQL migration files in `supabase/migrations/` against your Supabase proj
 3. `003_rls.sql`
 4. `004_seed_demo.sql` (optional demo outlets and menus)
 5. `005_launch.sql`
+6. `006_order_exceptions.sql`
 
 Then set up sign-in (below), sign in once, and make yourself the first admin from the Supabase SQL editor:
 

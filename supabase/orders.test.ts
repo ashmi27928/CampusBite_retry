@@ -135,3 +135,37 @@ test('a student can have two upcoming orders; past ones do not count and unaccep
   expect(await as(CAROL, 'select order_status as s, count(*)::int as n from orders group by 1 order by 1'))
     .toEqual([{ s: 'EXPIRED', n: 1 }, { s: 'PLACED', n: 2 }])
 })
+
+test('a vendor can reject an accepted order, which frees the slot, but not a ready one', async () => {
+  await db.query('update orders set scheduled_pickup_at = now() where student_id = $1', [ALICE])
+  const before = await reserved()
+  const id = await place(ALICE, dosa, 6000)
+  await setStatus(VENDOR, id, 'ACCEPTED')
+  await setStatus(VENDOR, id, 'REJECTED')
+  expect(await reserved()).toBe(before)
+  const second = await place(ALICE, dosa, 6000)
+  await setStatus(VENDOR, second, 'ACCEPTED')
+  await setStatus(VENDOR, second, 'PREPARING')
+  await expect(setStatus(ALICE, second, 'REJECTED')).rejects.toThrow(/cannot go/)
+  await setStatus(VENDOR, second, 'READY')
+  await expect(setStatus(VENDOR, second, 'REJECTED')).rejects.toThrow(/cannot go/)
+
+  const status = async () => (await db.query<any>('select order_status as s from orders where id = $1', [second])).rows[0].s
+  await db.query(`update orders set scheduled_pickup_at = now() - interval '11 hours' where id = $1`, [second])
+  await db.exec('select expire_orders()')
+  expect(await status()).toBe('READY')
+  await db.query(`update orders set scheduled_pickup_at = now() - interval '13 hours' where id = $1`, [second])
+  await db.exec('select expire_orders()')
+  expect(await status()).toBe('EXPIRED')
+})
+
+test('pausing stops new orders at the vendor\'s own outlet only', async () => {
+  const pause = (user: string, paused: boolean) => as(user, 'select set_outlet_paused($1)', [paused])
+  const paused = async () => (await db.query('select id from outlets where is_paused')).rows
+  await expect(pause(ALICE, true)).rejects.toThrow(/not a vendor/)
+  await pause(VENDOR, true)
+  expect(await paused()).toEqual([{ id: OUTLET }])
+  await expect(place(ALICE, dosa, 6000)).rejects.toThrow(/slot is no longer/)
+  await pause(VENDOR, false)
+  await place(ALICE, dosa, 6000)
+})

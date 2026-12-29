@@ -91,7 +91,11 @@ export default function OutletDetail() {
               ? 'bg-green-500/10 text-green-600 border-green-500/20'
               : 'bg-red-500/10 text-red-600 border-red-500/20'
           }`}>
-            {isOpenNow(outlet) ? 'Open now' : 'Closed now. You can still order for later.'}
+            {isOpenNow(outlet)
+              ? 'Open now'
+              : outlet.is_paused
+                ? 'Not taking new orders right now'
+                : 'Closed now. You can still order for later.'}
           </span>
         </div>
 

@@ -83,6 +83,11 @@ export async function updateOutlet(
   if (error) throw error
 }
 
+export async function setOutletPaused(paused: boolean) {
+  const { error } = await supabase.rpc('set_outlet_paused', { p_paused: paused })
+  if (error) throw error
+}
+
 export async function getVendors() {
   const [vendors, invites] = await Promise.all([
     supabase.from('profiles').select('id, email, outlet_id').eq('role', 'vendor').order('email'),

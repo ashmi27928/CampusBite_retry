@@ -32,7 +32,7 @@ export function OutletCard({ outlet }: OutletCardProps) {
               : 'bg-red-500/10 text-red-600 border border-red-500/20'
           )}
         >
-          {open ? 'Open now' : 'Closed now'}
+          {open ? 'Open now' : outlet.is_paused ? 'Paused' : 'Closed now'}
         </span>
       </div>
       {outlet.location && (
