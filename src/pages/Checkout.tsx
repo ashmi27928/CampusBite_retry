@@ -19,7 +19,7 @@ const dayParts = [
 ]
 
 const choice =
-  'relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-white transition-colors hover:border-primary active:brightness-90 ' +
+  'relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-white transition-colors hover:border-primary active:brightness-90 ' +
   'has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white ' +
   'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
 
@@ -184,14 +184,14 @@ export function Checkout() {
       <div className="action-bar mt-6">
         <div className="min-w-0" role="status">
           {error ? (
-            <p className="font-medium">{error}</p>
+            <p className="font-medium text-red-700">{error}</p>
           ) : chosen ? (
             <p>
               <span className="block text-lg font-semibold leading-tight">{chosen.time} {chosen.period}</span>
-              <span className="block text-sm text-white/80">{dayLabel(date)}</span>
+              <span className="block text-sm text-ink-soft">{dayLabel(date)}</span>
             </p>
           ) : (
-            <p className="text-white/80">No time chosen yet</p>
+            <p className="text-ink-soft">No time chosen yet</p>
           )}
         </div>
         <Button className="shrink-0" onClick={handlePlaceOrder} disabled={loading}>

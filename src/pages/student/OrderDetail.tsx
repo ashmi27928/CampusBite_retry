@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
+import { Plate, platePortions } from '@/components/Plate'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -63,6 +64,10 @@ export function OrderDetailPage() {
             <p className="text-center text-xl font-semibold tabular-nums">{order.order_number}</p>
             <div className="rule" />
           </>
+        )}
+
+        {['PLACED', 'ACCEPTED', 'PREPARING'].includes(order.order_status) && (
+          <Plate filled={platePortions(order.order_status)} className="mx-auto mb-6 w-52" />
         )}
 
         <p className="mb-3 text-lg font-medium">{order.outlets?.name ?? 'Outlet'}</p>

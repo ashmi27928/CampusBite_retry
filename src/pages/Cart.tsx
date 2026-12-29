@@ -10,7 +10,7 @@ export function CartPage() {
 
   if (isEmpty) {
     return (
-      <EmptyState title="Your cart is empty" hint="Pick an outlet and add something from its menu.">
+      <EmptyState plate title="Your cart is empty" hint="Pick an outlet and add something from its menu.">
         <Button asChild><Link to="/outlets">See outlets</Link></Button>
       </EmptyState>
     )

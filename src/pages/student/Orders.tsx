@@ -4,6 +4,7 @@ import { ACTIVE_STATUSES, useOrders } from '@/hooks/useOrders'
 import { formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
+import { Plate, platePortions } from '@/components/Plate'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -18,7 +19,7 @@ export function StudentOrders() {
 
   if (orders.length === 0) {
     return (
-      <EmptyState title="No orders yet" hint="Your orders and their QR codes will appear here.">
+      <EmptyState plate title="No orders yet" hint="Your orders and their QR codes will appear here.">
         <Button asChild><Link to="/outlets">See outlets</Link></Button>
       </EmptyState>
     )
@@ -42,7 +43,10 @@ export function StudentOrders() {
                 <span className="truncate text-lg font-medium">{order.outlets?.name ?? 'Outlet'}</span>
                 <span className="tabular-nums text-ink-soft">{formatPrice(order.total_amount)}</span>
               </p>
-              <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
+              <div className="flex items-center justify-between gap-4">
+                <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
+                <Plate filled={platePortions(order.order_status)} className="-my-2 w-16 shrink-0 min-[360px]:w-20" />
+              </div>
               <div className="mt-6"><OrderSteps status={order.order_status} /></div>
               <p className="mt-5 font-medium underline underline-offset-4">
                 {order.order_status === 'READY' ? 'Show QR code' : 'View order'}

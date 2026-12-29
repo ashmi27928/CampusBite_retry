@@ -1,5 +1,7 @@
-@import '@fontsource-variable/karla';
-@import '@fontsource/playfair-display-sc/700.css';
+@import '@fontsource-variable/baloo-2';
+@import '@fontsource/mukta/400.css';
+@import '@fontsource/mukta/500.css';
+@import '@fontsource/mukta/600.css';
 
 @tailwind base;
 @tailwind components;
@@ -17,9 +19,7 @@
   }
   h1,
   h2 {
-    @apply font-display font-bold leading-tight;
-    /* Playfair's default figures hang below the line */
-    font-variant-numeric: lining-nums;
+    @apply font-display font-semibold leading-tight;
     text-wrap: balance;
   }
   a,
@@ -49,7 +49,7 @@
   .btn-primary,
   .btn-outline,
   .btn-ghost {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2 text-center font-bold duration-150 disabled:opacity-60 motion-safe:active:scale-[0.97];
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2 text-center font-semibold duration-150 disabled:opacity-60 motion-safe:active:scale-[0.97];
     transition-property: color, background-color, border-color, transform;
     transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   }
@@ -57,33 +57,33 @@
     @apply bg-primary text-white hover:bg-primary-dark active:brightness-90;
   }
   .btn-outline {
-    @apply border-2 border-ink bg-white text-ink hover:bg-ink hover:text-white active:brightness-90;
+    @apply border border-ink/30 bg-white text-ink hover:border-ink active:brightness-95;
   }
   .btn-ghost {
     @apply text-ink-soft hover:bg-ink/5 hover:text-ink active:bg-ink/10;
   }
   .card {
-    @apply rounded-lg border-2 border-line bg-white p-4;
+    @apply rounded-xl border border-line bg-white p-4;
   }
   .input {
     @apply min-h-11 w-full rounded-lg border border-ink/50 bg-white px-3 py-2 text-base text-ink placeholder:text-ink-soft;
   }
   .switch {
-    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-green-700 checked:before:translate-x-5 disabled:opacity-60;
+    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary checked:before:translate-x-5 disabled:opacity-60;
   }
   .rows {
-    @apply divide-y-2 divide-line rounded-lg border-2 border-line bg-white px-4;
+    @apply divide-y divide-line rounded-xl border border-line bg-white px-4;
   }
   .rule {
-    @apply -mx-5 my-5 border-t-2 border-line;
+    @apply -mx-5 my-5 border-t border-line;
   }
   .pickup-time {
-    @apply font-display font-bold leading-none;
-    font-variant-numeric: lining-nums;
+    @apply font-display font-semibold leading-none;
   }
   /* Stays in reach while scrolling; on phones it sits above the tab bar */
   .action-bar {
-    @apply sticky z-30 flex items-center justify-between gap-4 rounded-lg bg-ink p-3 pl-4 text-white;
+    @apply sticky z-30 flex items-center justify-between gap-4 rounded-xl border border-line bg-white p-3 pl-4;
+    box-shadow: 0 8px 24px rgb(24 33 28 / 0.14);
     bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
   @media (min-width: 768px) {
@@ -93,15 +93,34 @@
   }
 }
 
-/* The home page pattern appears tile by tile, once */
-@media (prefers-reduced-motion: no-preference) {
-  .pattern > * {
-    animation: tile 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
-    animation-delay: calc(var(--i) * 40ms);
-    transform-box: fill-box;
-    transform-origin: center;
+/* Food on the plate. A portion settles into place when its step is reached. */
+.portion {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 250ms cubic-bezier(0.23, 1, 0.32, 1), transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.portion.is-served {
+  opacity: 1;
+}
+/* On the home page the plate is served once, portion by portion */
+.portion.is-serving {
+  animation: serve 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(var(--i) * 80ms);
+}
+@keyframes serve {
+  from {
+    opacity: 0;
   }
-  @keyframes tile {
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portion:not(.is-served) {
+    transform: scale(0.9);
+  }
+  .portion.is-serving {
+    animation-name: serve-and-settle;
+  }
+  @keyframes serve-and-settle {
     from {
       opacity: 0;
       transform: scale(0.9);

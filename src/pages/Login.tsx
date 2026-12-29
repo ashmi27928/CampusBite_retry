@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
+import { Plate } from '@/components/Plate'
 import { errorText } from '@/lib/utils'
 
 // Google sends sign-in errors back in the URL; read them before supabase-js cleans it up
@@ -30,7 +31,8 @@ export function Login() {
   }
 
   return (
-    <div className="page flex max-w-sm flex-col gap-6 pt-16 md:pt-24">
+    <div className="page flex max-w-sm flex-col gap-6 md:pt-16">
+      <Plate filled={4} className="w-40" />
       <div>
         <h1 className="text-4xl">Sign in to order</h1>
         <p className="mt-2 text-lg text-ink-soft">Use your college Google account. No password needed.</p>

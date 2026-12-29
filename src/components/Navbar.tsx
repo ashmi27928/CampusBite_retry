@@ -17,9 +17,9 @@ export function Navbar() {
   ].filter((l) => !!l)
 
   return (
-      <header className="sticky top-0 z-40 border-b-2 border-line bg-white">
+      <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 md:h-16">
-          <Link to="/" translate="no" className="flex min-h-11 items-center gap-2 font-display text-xl font-bold">
+          <Link to="/" translate="no" className="flex min-h-11 items-center gap-2 font-display text-xl font-semibold">
             <img src="/favicon.svg" alt="" width={28} height={28} />
             CampusBite
           </Link>
@@ -34,7 +34,7 @@ export function Navbar() {
           {/* One list: a tab bar at the bottom on phones, inline links on wider screens */}
           <nav
             aria-label="Main"
-            className="fixed inset-x-0 bottom-0 flex border-t-2 border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:gap-1 md:border-0 md:pb-0"
+            className="fixed inset-x-0 bottom-0 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:gap-1 md:border-0 md:pb-0"
           >
             {links.map(({ to, label, icon: Icon }) => (
               <NavLink
@@ -42,13 +42,13 @@ export function Navbar() {
                 to={to}
                 className={({ isActive }) => cn(
                   'relative flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors active:bg-ink/10 md:h-11 md:flex-none md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-base',
-                  isActive ? 'font-bold text-primary-dark md:bg-page' : 'text-ink-soft hover:text-ink'
+                  isActive ? 'font-semibold text-primary md:bg-page' : 'text-ink-soft hover:text-ink'
                 )}
               >
                 <Icon size={20} strokeWidth={1.75} aria-hidden />
                 {label}
                 {to === '/cart' && itemCount > 0 && (
-                  <span className="absolute left-1/2 top-1.5 ml-1.5 min-w-5 rounded-full bg-primary px-1 text-center text-xs font-bold leading-5 text-white md:static md:ml-0">
+                  <span className="absolute left-1/2 top-1.5 ml-1.5 min-w-5 rounded-full bg-primary px-1 text-center text-xs font-semibold leading-5 text-white md:static md:ml-0">
                     {itemCount}<span className="sr-only"> items</span>
                   </span>
                 )}

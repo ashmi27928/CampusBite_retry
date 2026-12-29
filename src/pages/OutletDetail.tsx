@@ -71,7 +71,7 @@ export default function OutletDetail() {
       )}
       <h1 className="text-4xl">{outlet.name}</h1>
       {outlet.location && <p className="mt-1 text-lg text-ink-soft">{outlet.location}</p>}
-      <p className={cn('mt-1 font-medium', isOpenNow(outlet) ? 'text-green-700' : 'text-ink-soft')}>
+      <p className={cn('mt-1 font-medium', isOpenNow(outlet) ? 'text-primary' : 'text-ink-soft')}>
         {openingStatus(outlet)}{!isOpenNow(outlet) && !outlet.is_paused && '. You can still order for later.'}
       </p>
 
@@ -122,7 +122,7 @@ export default function OutletDetail() {
         <div className="action-bar mt-8">
           <p className="min-w-0">
             <span className="block text-lg font-semibold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
-            <span className="block truncate text-sm text-white/80">
+            <span className="block truncate text-sm text-ink-soft">
               {itemCount} {itemCount === 1 ? 'item' : 'items'}{cart.outlet_id !== outlet.id && ` from ${cart.outlet_name}`}
             </span>
           </p>

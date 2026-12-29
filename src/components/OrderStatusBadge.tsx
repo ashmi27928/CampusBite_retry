@@ -19,7 +19,7 @@ export function OrderStatusBadge({ status }: { status: Order['order_status'] }) 
   return (
     <span className={cn(
       'shrink-0 rounded px-2 py-0.5 text-sm font-medium',
-      status === 'READY' ? 'bg-green-700 text-white' : failed.includes(status) ? 'bg-red-700/10 text-red-700' : 'bg-ink/10 text-ink'
+      status === 'READY' ? 'bg-primary text-white' : failed.includes(status) ? 'bg-red-700/10 text-red-700' : 'bg-ink/10 text-ink'
     )}>
       {labels[status]}
     </span>

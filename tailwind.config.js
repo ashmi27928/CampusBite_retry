@@ -8,27 +8,22 @@ export default {
   ],
   theme: {
     extend: {
-      // Palette and fonts: UI/UX Pro Max, "Restaurant/Food Service"
+      // Steel, banana leaf and ink. Food colours stay inside the Plate drawing.
       colors: {
-        page: '#FEF2F2',
-        line: '#FECACA',
+        page: '#F3F5F3',
+        line: '#DCE1DD',
         ink: {
-          DEFAULT: '#450A0A',
-          soft: '#475569',
+          DEFAULT: '#18211C',
+          soft: '#55605A',
         },
         primary: {
-          DEFAULT: '#DC2626',
-          dark: '#B91C1C',
-        },
-        secondary: '#F87171',
-        gold: '#A16207',
-        green: {
-          700: '#17694A',
+          DEFAULT: '#1B5E34',
+          dark: '#134526',
         },
       },
       fontFamily: {
-        sans: ['Karla Variable', 'sans-serif'],
-        display: ['Playfair Display SC', 'serif'],
+        sans: ['Mukta', 'sans-serif'],
+        display: ['"Baloo 2 Variable"', 'sans-serif'],
       },
       transitionDuration: {
         DEFAULT: '200ms',

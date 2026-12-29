@@ -126,7 +126,7 @@ function PauseButton({ outletId }: { outletId: string }) {
 
   return (
     <div className="card mb-6 flex flex-wrap items-center justify-between gap-3">
-      <span role="status" className={outlet.is_paused ? 'font-medium text-red-700' : 'font-medium text-green-700'}>
+      <span role="status" className={outlet.is_paused ? 'font-medium text-red-700' : 'font-medium text-primary'}>
         {outlet.is_paused ? 'Paused. Students cannot place new orders' : 'Taking new orders'}
       </span>
       <Button variant={outlet.is_paused ? 'primary' : 'outline'} disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
