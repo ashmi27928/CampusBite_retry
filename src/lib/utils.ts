@@ -69,9 +69,9 @@ export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'open
 
 export const REPO_URL = 'https://github.com/ashmi27928/NOMU'
 
-/** Link to a docs page. Once the docs site is online, return `https://YOUR-DOCS-SITE/${page}` instead. */
+/** Link to a docs page. `npm run build:site` puts the docs at /docs. */
 export function docsUrl(page: string) {
-  return `${REPO_URL}/blob/main/docs/${page}.md`
+  return `/docs/${page}`
 }
 
 /** What a student needs to know about an outlet right now. */

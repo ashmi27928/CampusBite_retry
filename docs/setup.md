@@ -1,6 +1,6 @@
 # Set up and deploy
 
-Everything here works on free plans. You need Node.js 22.12 or newer to run it on your own computer.
+Everything here works on free plans. To try the code on your own computer first, see [Run it locally](./local-development.md).
 
 ## Database
 
@@ -28,12 +28,9 @@ If you ever rerun one of these files, rerun every later one too. Later files rep
 ## Put it online
 
 1. In Cloudflare → Workers & Pages, create a **Pages** project from this repository.
-2. Build command `npm run build`, output directory `dist`.
-3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `NODE_VERSION` = `22` as environment variables. [Where to find them](#run-it-on-your-computer).
+2. Build command `npm run build:site`, output directory `dist`. This builds the app, and these docs at `/docs`.
+3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `NODE_VERSION` = `22` as environment variables. [Where to find them](./local-development.md#run-it).
 4. Deploy, and note the website address. The next step needs it.
-
-To publish these docs too, create a second Pages project from the same repository with root directory `docs`,
-build command `npm run build` and output directory `.vitepress/dist`. Then set the address in `docsUrl` in `src/lib/utils.ts`.
 
 ## Google sign-in
 
@@ -58,7 +55,7 @@ Sign in on the website once, then run this in the Supabase SQL editor with your 
 update public.profiles set role = 'admin' where email = 'you@srmap.edu.in';
 ```
 
-Next, follow the [admin guide](./admin-guide.md) to add outlets and vendors.
+Next, follow the [admin guide](./admin-guide.md) to add outlets and vendors, then the [launch checklist](./launch-checklist.md).
 
 ## Living on Supabase's free plan
 
@@ -93,23 +90,6 @@ delete from public.profiles where email = 'student@srmap.edu.in';
 ```
 
 Then delete the user in Supabase → Authentication → Users.
-
-## Run it on your computer
-
-```bash
-npm install
-cp .env.example .env   # then fill in the two values below
-npm run dev
-```
-
-| Variable | Where to find it |
-|----------|------------------|
-| `VITE_SUPABASE_URL` | Supabase project settings, API |
-| `VITE_SUPABASE_ANON_KEY` | The same page, the anon or publishable key |
-
-::: danger
-Never use the `service_role` or secret key here. Everything starting with `VITE_` is visible to anyone who opens the website.
-:::
 
 ## Block someone
 

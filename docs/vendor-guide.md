@@ -1,32 +1,52 @@
 # Vendor guide
 
-**First time:** give the campus admin your Google email. Once they add it, open the site, tap **Sign in**, and choose that account.
+## The first time
 
-**If you see "Not updating"**, the page has lost its internet connection and new orders won't show. Reconnect, or use another phone.
+1. Give the campus admin the Google email you want to use. It can be a personal Gmail.
+2. Once they've added it, open Nomu, tap **Log in** and choose that account.
+3. Open **Manage menu** and check every price, food type and preparation time.
 
-**At the start of each shift**
-1. Open **Vendor** in the menu and keep the page open.
+A phone, tablet or laptop works. A phone is easiest for scanning QR codes.
+
+## Start of the shift
+
+1. Open **Vendor** and keep the page open.
 2. Tap **Turn on sound**. It only plays while this page is open, and you need to turn it on again after a reload.
+3. If the page says orders are paused, tap **Resume orders**.
 
-**For each order**
-The Vendor page groups orders into **New**, **In the kitchen** and **Ready to collect**.
+## Work through orders
 
-1. **Accept** it, or **Reject** it if you can't make it. Orders nobody accepts expire after their pickup time.
+Orders move from **New** to **In the kitchen** to **Ready to collect**.
+
+![The vendor page with one new order](./images/vendor.webp)
+
+1. **Accept** the order, or **Reject** it if you can't make it. Orders nobody accepts expire after their pickup time.
 2. Tap **Start preparing**, then **Mark ready** when it's done.
 3. When the student arrives, scan their QR code with your phone camera, or find their order number in the list.
-4. Take the payment, then tap **Mark collected**. This also records the order as paid. For UPI, first check that the money reached your own UPI app. A screenshot on the student's phone isn't proof.
+4. Take the payment, then tap **Mark collected**. This also records the order as paid.
 5. If nobody comes, tap **Not collected**.
 
-**Ran out of something?** Open **Manage menu** and switch it to **Sold out**. Students still see it, marked as sold out. Tap a price to change it.
+::: warning Check UPI payments in your own app
+Make sure the money reached your own UPI app before you hand over the food. A screenshot on the student's phone isn't proof.
+:::
 
-**Mark every item** as **Veg**, **Egg** or **Non-veg**. Students see the mark on the menu. Items you haven't marked show nothing.
+## When something changes
 
-**Stopped selling something?** Tap **Delete**. Past orders keep its name and price.
+| What happened | What to do |
+|---|---|
+| You ran out of an item | **Manage menu**, then switch it off. Students see it as sold out. |
+| You ran out after accepting an order | Tap **Can't make it** on the order. The student sees that they don't need to pay. |
+| It's too busy | Tap **Pause new orders**. Orders you already have stay. |
+| It's calm again | Tap **Resume orders**. A pause doesn't end by itself. |
+| You forgot to close an order | It closes by itself 12 hours after its pickup time, but isn't recorded as paid. |
+| You're on holiday | Ask the admin to turn off **Accepting orders** for your outlet. |
+| The page says **Not updating** | It lost its internet connection, and new orders won't show. Reconnect, or use another phone. |
 
-**Ran out after accepting?** Tap **Can't make it** on the order. The student sees that they don't need to pay.
+## Keep your menu right
 
-**Too busy?** Tap **Pause new orders** on the Vendor page. Orders you already have are not affected. This stops orders for every day, not only today, and stays on until you tap **Resume orders**.
+![The menu page with prices, food types and switches](./images/vendor-menu.webp)
 
-**Forgot to close an order?** It closes by itself 12 hours after its pickup time, but it won't be recorded as paid.
-
-**On holiday?** Ask the admin to turn off **Accepting orders** for your outlet.
+- Tap a **price** to change it. Orders already placed keep their old price.
+- Mark every item as **Veg**, **Egg** or **Non-veg**. Items you haven't marked show nothing.
+- **Delete** items you no longer sell. Past orders keep the name and price.
+- The **preparation time** decides the earliest pickup a student can choose, so don't set it too low.

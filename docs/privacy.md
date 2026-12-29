@@ -1,6 +1,10 @@
 # Privacy
 
-Nomu is a student project. This page says what it stores and who can see it.
+::: warning Draft
+Nomu is getting ready for a small trial. Someone qualified should review this page before a public launch.
+:::
+
+Nomu is a student project at SRM AP. This page says what it stores and who can see it.
 
 ## What is stored
 
@@ -8,7 +12,7 @@ Nomu is a student project. This page says what it stores and who can see it.
 - **Your orders:** what you ordered, the outlet, the price, the pickup time and the status.
 - **On your device:** your cart, and what keeps you signed in.
 
-There are no ads and no analytics.
+There are no ads, no analytics, and no tracking cookies. Nomu doesn't sell or rent your data.
 
 ## Who can see it
 
@@ -19,7 +23,7 @@ There are no ads and no analytics.
 
 ## Where it is kept
 
-Data is stored with [Supabase](https://supabase.com/privacy). Sign-in is handled by [Google](https://policies.google.com/privacy). Backup copies may be kept by the people running the project.
+Data is stored with [Supabase](https://supabase.com/privacy), in its Mumbai region. Sign-in is handled by [Google](https://policies.google.com/privacy). Backup copies may be kept by the people running the project.
 
 ## How long it is kept
 
@@ -27,4 +31,4 @@ Orders and profiles are kept until they are deleted. Nothing is deleted automati
 
 ## See or delete your data
 
-Ask through the [contact page](./contact.md).
+Ask through the [contact page](./contact.md). Deleting your account also deletes your orders, and can't be undone.

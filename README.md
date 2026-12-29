@@ -2,7 +2,7 @@
 
 Food pre-ordering for the SRM AP campus. Students order ahead and choose a pickup time, outlets cook to schedule, and orders are collected with a QR code.
 
-> **Status:** ready for a first trial with one outlet. It has not yet run against a hosted Supabase project.
+> **Status:** ready for a first trial with one outlet. The database is set up on Supabase. Google sign-in and real phones are still to be tested.
 
 ## What it does
 
@@ -38,7 +38,7 @@ The browser is never trusted. Prices, slot capacity, order limits and status cha
 
 It is built to run on free plans. Only vendor pages hold a live connection. Student order pages check for updates every 30 seconds, which keeps the app within Supabase's limit of 200 connections.
 
-[How it works](docs/how-it-works.md) covers the rules in detail.
+The [architecture](docs/architecture.md) and [security model](docs/security-model.md) pages cover this in detail.
 
 | Layer | Technology |
 |---|---|
@@ -86,16 +86,18 @@ To change the database, add a new numbered migration. Don't edit one that has al
 
 ## Documentation
 
-| Guide | For |
+| Page | For |
 |---|---|
+| [Quick start](docs/quick-start.md) | Everyone, in one minute |
 | [Student guide](docs/student-guide.md) | Ordering, tracking and collecting |
 | [Vendor guide](docs/vendor-guide.md) | Running an outlet day to day |
 | [Admin guide](docs/admin-guide.md) | Outlets, hours and vendors |
 | [Set up and deploy](docs/setup.md) | Database, sign-in, hosting and backups |
-| [How it works](docs/how-it-works.md) | Order rules, security and limits |
-| [Privacy](docs/privacy.md) | What is stored and who can see it |
+| [Launch checklist](docs/launch-checklist.md) | What to finish before real students order |
+| [Architecture](docs/architecture.md) | How the parts fit together |
+| [Contributing](docs/contributing.md) | Changing the code |
 
-To preview the docs website, run `npm install` and `npm run dev` inside `docs/`.
+`npm run build:site` builds the app with these docs at `/docs`.
 
 ## Not included
 
@@ -103,7 +105,7 @@ Online payment, notifications and feedback are not built. Orders are paid at pic
 
 ## Questions and problems
 
-[Open an issue](https://github.com/ashmi27928/NOMU/issues). Issues are public, so leave out personal details. If you find a security problem, say only that you found one and we'll arrange a private way to share it.
+[Open an issue](https://github.com/ashmi27928/NOMU/issues). Issues are public, so leave out personal details. For a security problem, follow [SECURITY.md](SECURITY.md).
 
 ## License
 

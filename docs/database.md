@@ -1,0 +1,25 @@
+# Database
+
+The files in `supabase/migrations/` are the source of truth. All money is stored in **paise**, so ₹25 is `2500`.
+
+| Table | What it holds | Who can read it |
+|---|---|---|
+| `profiles` | Name, email and role of each person | The person, and admins |
+| `outlets` | Name, hours, capacity, and whether it's open or paused | Everyone |
+| `menu_categories`, `menu_items` | The menus | Everyone |
+| `pickup_slots` | How many orders each booked time has | Nobody directly |
+| `orders`, `order_items` | Orders, with the name and price at that moment | The student, and that outlet's vendors |
+| `vendor_invites` | Emails that become vendors at their first login | Admins |
+| `feedback` | Not used yet | The student who wrote it |
+| `payments`, `pickup_tokens`, `notifications` | Not used yet | Nobody, or only their owner |
+
+## Details worth knowing
+
+- `orders.request_id` stops a repeated request from creating a second order.
+- `order_items` copies the name and price, so changing a menu never changes an old order.
+- `outlets.is_active` belongs to the admin, and `is_paused` to the vendor. A vendor can't reopen an outlet the admin closed.
+- `profiles.is_active` is `false` for a blocked person.
+
+## Change it
+
+Add a new numbered file in `supabase/migrations/`. Don't edit one that has already been run. Write it so that running it twice is safe, because the tests run every file twice.

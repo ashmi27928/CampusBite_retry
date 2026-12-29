@@ -7,17 +7,13 @@ const contacts: { label: string; href: string }[] = [
   { label: 'GitHub', href: REPO_URL },
 ]
 
+const docs = (links: [string, string][]) => links.map(([label, page]) => ({ label, href: docsUrl(page) }))
+
 const columns = [
-  {
-    title: 'Nomu',
-    links: [
-      { label: 'How it works', href: docsUrl('how-it-works') },
-      { label: 'Photo credits', href: docsUrl('photo-credits') },
-    ],
-  },
-  { title: 'For outlets', links: [{ label: 'Vendor guide', href: docsUrl('vendor-guide') }] },
-  { title: 'Help', links: [{ label: 'Student guide', href: docsUrl('student-guide') }] },
-  { title: 'Legal', links: [{ label: 'Privacy', href: docsUrl('privacy') }] },
+  { title: 'Nomu', links: docs([['What is Nomu?', 'what-is-nomu'], ['Quick start', 'quick-start'], ['Photo credits', 'photo-credits']]) },
+  { title: 'For outlets', links: docs([['Join Nomu', 'contact'], ['Vendor guide', 'vendor-guide']]) },
+  { title: 'Help', links: docs([['Student guide', 'student-guide'], ['Common questions', 'faq'], ['Troubleshooting', 'troubleshooting']]) },
+  { title: 'Legal', links: docs([['Terms', 'terms'], ['Privacy', 'privacy'], ['Refunds', 'refunds'], ['Security', 'security']]) },
   { title: 'Contact', links: contacts },
 ]
 
