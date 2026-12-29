@@ -1,4 +1,3 @@
-@import '@fontsource-variable/anybody/wdth.css';
 @import '@fontsource-variable/figtree';
 
 @tailwind base;
@@ -17,8 +16,7 @@
   }
   h1,
   h2 {
-    @apply font-display font-extrabold leading-none tracking-tight;
-    font-stretch: 112%;
+    @apply font-bold leading-tight tracking-tight;
     text-wrap: balance;
   }
   a,
@@ -46,57 +44,52 @@
 
 @layer components {
   .page {
-    @apply mx-auto max-w-6xl px-4 py-6 md:py-10;
+    @apply mx-auto max-w-6xl px-4 py-5 md:py-8;
   }
   .btn-primary,
   .btn-accent,
   .btn-outline,
   .btn-ghost {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 py-2 text-center font-semibold duration-150 disabled:opacity-60 motion-safe:active:scale-[0.97];
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-center font-semibold duration-150 disabled:opacity-60 motion-safe:active:scale-[0.97];
     transition-property: color, background-color, border-color, transform;
     transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   }
   .btn-primary {
-    @apply bg-primary text-white hover:bg-primary-dark active:brightness-90;
+    @apply bg-primary text-white hover:bg-primary-dark;
   }
-  /* The main action on a blue or dark ground */
+  /* The main action on an orange ground */
   .btn-accent {
-    @apply bg-white text-ink hover:bg-primary-pale active:brightness-95;
+    @apply bg-white text-primary-dark hover:bg-primary-pale;
   }
   .btn-outline {
-    @apply border-2 border-ink bg-white text-ink hover:bg-steel active:brightness-95;
+    @apply border border-line bg-white text-ink hover:border-ink-soft active:bg-wash;
   }
   .btn-ghost {
-    @apply text-ink-soft hover:bg-ink/5 hover:text-ink active:bg-ink/10;
+    @apply text-ink-soft hover:bg-wash hover:text-ink active:bg-line;
   }
   /* A radio button drawn as a tile */
   .choice {
-    @apply relative flex cursor-pointer items-center justify-center rounded-md border-2 border-line bg-white transition-colors hover:border-ink active:brightness-95 has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink;
+    @apply relative flex cursor-pointer items-center justify-center rounded-xl border border-line bg-white transition-colors hover:border-ink-soft active:bg-wash has-[:checked]:border-primary has-[:checked]:bg-primary-pale has-[:checked]:font-semibold has-[:checked]:text-primary-dark has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink;
   }
   .card {
-    @apply rounded-md border-2 border-line bg-white p-4;
+    @apply rounded-2xl border border-line/70 bg-white p-4 shadow-card;
   }
   .input {
-    @apply min-h-12 w-full rounded-md border-2 border-ink/60 bg-white px-4 py-2 text-base text-ink placeholder:text-ink-soft focus:border-primary;
+    @apply min-h-12 w-full rounded-xl border border-ink/50 bg-white px-4 py-2 text-base text-ink placeholder:text-ink-soft focus:border-primary;
   }
   .switch {
-    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary checked:before:translate-x-5 disabled:opacity-60;
+    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-ready checked:before:translate-x-5 disabled:opacity-60;
   }
   .rows {
-    @apply divide-y divide-line border-y-2 border-ink;
+    @apply divide-y divide-line;
   }
   .rule {
-    @apply my-5 border-t border-line;
+    @apply my-4 border-t border-dashed border-line;
   }
-  /* The pickup time, the biggest thing wherever it appears */
-  .clock {
-    @apply font-display font-black tabular-nums leading-none tracking-tight;
-    font-stretch: 125%;
-  }
-  /* Stays in reach while scrolling; on phones it sits on top of the tab bar */
+  /* Floats above the tab bar on phones, so the next step is always in reach */
   .action-bar {
-    @apply sticky z-30 -mx-4 flex items-center justify-between gap-4 bg-primary px-4 py-3 text-white md:mx-0 md:rounded-md;
-    bottom: calc(4rem + env(safe-area-inset-bottom));
+    @apply sticky z-30 flex items-center justify-between gap-4 rounded-2xl bg-primary px-4 py-2.5 text-white shadow-card;
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
     transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   @media (min-width: 768px) {
@@ -111,38 +104,10 @@
     opacity: 0;
   }
 }
-
-.flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-.digits {
-  transition: transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
-}
 @media (prefers-reduced-motion: no-preference) {
   @starting-style {
     .action-bar {
       transform: translateY(1rem);
     }
-  }
-  /* The gas catches from one jet to the next */
-  .flame {
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
-    transition-delay: calc(var(--i) * 2ms);
-  }
-  /* Only while the kitchen is really cooking the order */
-  .cooking .flame {
-    animation: flicker 900ms ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * -370ms);
-  }
-  @keyframes flicker {
-    to {
-      transform: scaleY(0.78);
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .digits {
-    transition: none;
   }
 }

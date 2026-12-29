@@ -34,12 +34,12 @@ export function CartPage() {
         <p role="status" className="card mb-4">Not available right now, so left out: {missing.join(', ')}</p>
       )}
 
-      <ul className="rows">
+      <ul className="card rows py-1">
         {cart.items.map((item) => (
-          <li key={item.menu_item_id} className="flex items-center gap-4 py-4">
+          <li key={item.menu_item_id} className="flex items-center gap-3 py-3">
             <div className="min-w-0 flex-1">
-              <p className="break-words text-lg font-semibold leading-snug">{item.item_name_snapshot}</p>
-              <p className="tabular-nums text-ink-soft">{formatPrice(item.unit_price_snapshot)}</p>
+              <p className="break-words font-medium leading-snug">{item.item_name_snapshot}</p>
+              <p className="text-sm tabular-nums text-ink-soft">{formatPrice(item.unit_price_snapshot)}</p>
             </div>
             <Stepper
               name={item.item_name_snapshot}
@@ -47,7 +47,7 @@ export function CartPage() {
               onAdd={() => increaseQuantity(item.menu_item_id)}
               onRemove={() => decreaseQuantity(item.menu_item_id)}
             />
-            <p className="w-16 text-right font-semibold tabular-nums">{formatPrice(item.unit_price_snapshot * item.quantity)}</p>
+            <p className="w-14 text-right font-semibold tabular-nums">{formatPrice(item.unit_price_snapshot * item.quantity)}</p>
           </li>
         ))}
       </ul>
@@ -66,7 +66,7 @@ export function CartPage() {
       <div className="on-dark action-bar">
         <p>
           <span className="block text-sm">Total</span>
-          <span className="block text-2xl font-bold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
+          <span className="block text-lg font-bold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
         </p>
         <Button asChild variant="accent">
           <Link to={`/checkout?outlet=${cart.outlet_id}`}>Choose pickup time</Link>

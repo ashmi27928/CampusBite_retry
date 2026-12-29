@@ -4,24 +4,39 @@ import type { Order } from '@/types/database'
 
 type Status = Order['order_status']
 
-export const steps: { status: Status; label: string }[] = [
+const steps: { status: Status; label: string }[] = [
   { status: 'PLACED', label: 'Placed' },
   { status: 'ACCEPTED', label: 'Accepted' },
   { status: 'PREPARING', label: 'Preparing' },
   { status: 'READY', label: 'Ready' },
-  { status: 'COLLECTED', label: 'Collected' },
 ]
 
-/** Used wherever an order is shown. */
-export function OrderCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-md border-2 border-ink bg-white p-5', className)}>{children}</div>
+/** How far an order has got. */
+export function OrderSteps({ status, className }: { status: Status; className?: string }) {
+  const current = steps.findIndex((s) => s.status === status)
+  if (current < 0) return null
+  return (
+    <ol className={cn('flex gap-1.5', className)}>
+      {steps.map((step, i) => (
+        <li key={step.status} aria-current={i === current ? 'step' : undefined} className={cn('flex-1 text-xs min-[360px]:text-sm', i === current ? 'font-semibold' : 'text-ink-soft')}>
+          <span className={cn('mb-1.5 block h-1.5 rounded-full transition-colors', i > current ? 'bg-ink/15' : status === 'READY' ? 'bg-ready' : 'bg-primary-bright')} />
+          {step.label}
+        </li>
+      ))}
+    </ol>
+  )
 }
 
 export function PickupTime({ time, period, day }: ReturnType<typeof pickupParts>) {
   return (
-    <p className="flex flex-wrap items-end gap-x-2">
-      <span className="clock text-5xl">{time}</span>
-      <span className="font-semibold leading-tight">{period}<br />{day}</span>
+    <p className="flex items-baseline gap-x-2">
+      <span className="text-3xl font-bold tabular-nums leading-none tracking-tight">{time}</span>
+      <span className="font-medium">{period}, {day}</span>
     </p>
   )
+}
+
+/** Used wherever an order is shown. */
+export function OrderCard({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn('card', className)}>{children}</div>
 }

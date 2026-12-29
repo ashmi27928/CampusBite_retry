@@ -46,9 +46,9 @@ function VendorOrderCard({ order }: { order: Order }) {
           <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
           <OrderStatusBadge status={order.order_status} />
         </div>
-        <p className="mt-2 tabular-nums text-ink-soft">{order.order_number}</p>
+        <p className="mt-1.5 text-sm tabular-nums text-ink-soft">{order.order_number}</p>
         <div className="rule" />
-        <ul className="space-y-1 text-xl">
+        <ul className="space-y-1 text-lg">
           {order.order_items.map((i) => (
             <li key={i.id} className="flex gap-3">
               <span className="w-7 shrink-0 text-right font-semibold tabular-nums">{i.quantity}</span>
@@ -69,7 +69,7 @@ function VendorOrderCard({ order }: { order: Order }) {
               <Button
                 key={a.status}
                 variant={i === 0 ? 'primary' : 'outline'}
-                className={i === 0 ? 'min-h-14 flex-[2] text-lg' : 'min-h-14 flex-1 px-2'}
+                className={i === 0 ? 'flex-[2]' : 'flex-1 px-2'}
                 disabled={update.isPending}
                 onClick={() => {
                   const question = confirmText[a.status]?.(order.order_number)
@@ -132,8 +132,8 @@ function PauseButton({ outletId }: { outletId: string }) {
   if (!outlet) return null
 
   return (
-    <div className="card mb-8 flex flex-wrap items-center justify-between gap-3">
-      <span role="status" className={outlet.is_paused ? 'text-lg font-semibold text-red-700' : 'text-lg font-semibold text-primary'}>
+    <div className="card mb-6 flex flex-wrap items-center justify-between gap-3">
+      <span role="status" className={outlet.is_paused ? 'font-semibold text-red-700' : 'font-semibold text-ready'}>
         {outlet.is_paused ? 'Paused. Students cannot place new orders' : 'Taking new orders'}
       </span>
       <Button variant={outlet.is_paused ? 'primary' : 'outline'} disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
@@ -177,12 +177,12 @@ export function VendorOrders() {
             {columns.map(({ title, statuses }) => {
               const orders = active.filter((o) => statuses.includes(o.order_status))
               return (
-                <section key={title} className={cn('space-y-4', orders.length === 0 && 'max-lg:hidden')}>
-                  <h2 className="flex items-center justify-between text-2xl">
+                <section key={title} className={cn('space-y-3', orders.length === 0 && 'max-lg:hidden')}>
+                  <h2 className="flex items-center gap-2 text-lg">
                     {title}
-                    <span className="min-w-10 rounded bg-ink px-2.5 py-1.5 text-center text-2xl leading-none text-white">{orders.length}</span>
+                    <span className="min-w-7 rounded-full bg-primary-pale px-2 py-1 text-center text-base leading-none text-primary-dark">{orders.length}</span>
                   </h2>
-                  {orders.length === 0 && <p className="rounded-md border-2 border-dashed border-ink/30 p-5 text-ink-soft">No orders here</p>}
+                  {orders.length === 0 && <p className="rounded-2xl border border-dashed border-ink/20 p-5 text-ink-soft">No orders here</p>}
                   {orders.map((o) => <VendorOrderCard key={o.id} order={o} />)}
                 </section>
               )
@@ -191,7 +191,7 @@ export function VendorOrders() {
         )}
       {finished.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-3 text-3xl">Recently finished</h2>
+          <h2 className="mb-2 text-lg">Recently finished</h2>
           <ul className="rows">
             {finished.map((o) => {
               const { time, period, day } = pickupParts(o.scheduled_pickup_at)

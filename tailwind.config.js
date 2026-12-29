@@ -8,25 +8,30 @@ export default {
   ],
   theme: {
     extend: {
-      // The colours of a gas stove. Ember is only for food that is ready.
       colors: {
         page: '#FFFFFF',
-        steel: '#E8ECF2',
-        line: '#C6CEDA',
-        ember: '#FF6A1A',
+        wash: '#F6F6F8',
+        line: '#E5E5EA',
         ink: {
-          DEFAULT: '#121829',
-          soft: '#4C566C',
+          DEFAULT: '#1D1D24',
+          soft: '#5C5D69',
         },
+        // Dark enough for white text on it. Use primary-dark for text on primary-pale,
+        // and primary-bright only for the logo and shapes.
         primary: {
-          DEFAULT: '#1F3FE0',
-          dark: '#1730B4',
-          pale: '#C3D1FF',
+          DEFAULT: '#CC4209',
+          dark: '#A93506',
+          pale: '#FFF2EA',
+          bright: '#F2590D',
         },
+        // Open, and ready to collect
+        ready: '#15803D',
       },
       fontFamily: {
         sans: ['"Figtree Variable"', 'sans-serif'],
-        display: ['"Anybody Variable"', 'sans-serif'],
+      },
+      boxShadow: {
+        card: '0 1px 2px rgb(29 29 36 / 0.05), 0 6px 20px rgb(29 29 36 / 0.07)',
       },
       transitionDuration: {
         DEFAULT: '200ms',

@@ -1,14 +1,14 @@
 -- Real SRM AP outlets and menus, copied from finditsrm.in on 29 December 2026. Not confirmed by the outlets.
 -- They start paused with no opening hours, so students can read the menus but not order.
--- Prices are in rupees here. Preparation times are the default 15 minutes.
+-- The photos are examples, see docs/photo-credits.md. Prices are in rupees here. Preparation times are the default 15 minutes.
 -- Safe to run again: it never changes an outlet or menu that is already there.
 begin;
 
-insert into public.outlets (id, name, description, location, is_paused) values
-  ('5a000000-0000-4000-8000-000000000001', 'Slice of Life', 'Snacks, chaat, sandwiches and juices', 'SR Block Cafeteria', true),
-  ('5a000000-0000-4000-8000-000000000002', 'Nescafé', 'Coffee, Maggi, shakes and snacks', null, true),
-  ('5a000000-0000-4000-8000-000000000003', 'US Pizza', 'Pizza, burgers, rolls and pasta', null, true),
-  ('5a000000-0000-4000-8000-000000000004', 'Paradise Biryani', 'Biryani, starters and Chinese', 'Kiosk 2, SRM Food Court', true)
+insert into public.outlets (id, name, description, location, image_url, is_paused) values
+  ('5a000000-0000-4000-8000-000000000001', 'Slice of Life', 'Snacks, chaat, sandwiches and juices', 'SR Block Cafeteria', '/food/samosa-cover.webp', true),
+  ('5a000000-0000-4000-8000-000000000002', 'Nescafé', 'Coffee, Maggi, shakes and snacks', null, '/food/coffee-cover.webp', true),
+  ('5a000000-0000-4000-8000-000000000003', 'US Pizza', 'Pizza, burgers, rolls and pasta', null, '/food/pizza-cover.webp', true),
+  ('5a000000-0000-4000-8000-000000000004', 'Paradise Biryani', 'Biryani, starters and Chinese', 'Kiosk 2, SRM Food Court', '/food/biryani-cover.webp', true)
 on conflict (id) do nothing;
 
 create temp table campus_menu (outlet text, sort integer, category text, name text, diet text, rupees integer, description text) on commit drop;

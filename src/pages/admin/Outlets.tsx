@@ -67,7 +67,7 @@ export function AdminOutlets() {
       <div className="page max-w-3xl">
 
       <details className="card mb-6" open={outlets.length === 0}>
-        <summary className="cursor-pointer py-1 text-lg font-semibold">Add an outlet</summary>
+        <summary className="cursor-pointer py-1 font-semibold">Add an outlet</summary>
         <form onSubmit={handleAdd} autoComplete="off" className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="font-medium">Outlet name
           <input name="name" required pattern=".*\S.*" className="input mt-1 font-normal" />
@@ -95,7 +95,7 @@ export function AdminOutlets() {
           <li key={o.id} className="card space-y-5 md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-3xl">{o.name}</h2>
+                <h2 className="text-xl">{o.name}</h2>
                 <p className="text-ink-soft">
                   {o.location ?? 'No location'}, {formatTime(o.opening_time)} to {formatTime(o.closing_time)}
                 </p>

@@ -3,9 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useCart } from '@/contexts/CartContext'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { getMenuItems } from '@/services/outlets'
-import { flamesForStatus } from '@/lib/burner'
-import { cn, dayInText, errorText, formatPrice, pickupParts } from '@/lib/utils'
-import { Burner } from '@/components/Burner'
+import { cn, errorText, formatPrice, pickupParts } from '@/lib/utils'
+import { OrderSteps, PickupTime } from '@/components/OrderCard'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -59,7 +58,7 @@ function OrderAgain({ order, outletName }: { order: Order; outletName: string })
 
   return (
     <>
-      <Button className="mt-6 w-full" disabled={orderAgain.isPending} onClick={() => orderAgain.mutate()}>Order again</Button>
+      <Button className="w-full" disabled={orderAgain.isPending} onClick={() => orderAgain.mutate()}>Order again</Button>
       {(nothingLeft || orderAgain.error) && (
         <p role="alert" className="mt-3 text-red-700">
           {orderAgain.error ? errorText(orderAgain.error) : 'Nothing from this order is available right now.'}
@@ -87,48 +86,38 @@ export function OrderDetailPage() {
   }
 
   const { title, text } = messages[order.order_status]
-  const { time, period, day } = pickupParts(order.scheduled_pickup_at)
   const ready = order.order_status === 'READY'
   const active = ACTIVE_STATUSES.includes(order.order_status)
 
   return (
     <>
-      <section className={cn('transition-colors duration-300', ready ? 'bg-ember text-ink' : active ? 'on-dark bg-primary text-white' : 'bg-steel')}>
-        <div className="mx-auto max-w-md px-4 pb-8 pt-5">
+      <section className={cn('transition-colors', ready ? 'on-dark bg-ready text-white' : active ? 'bg-primary-pale' : 'bg-wash')}>
+        <div className="mx-auto max-w-md px-4 pb-24 pt-5">
           <BackLink to="/student/orders">My orders</BackLink>
           <div role="status">
-            <h1 className="text-4xl">{title}</h1>
-            <p className="mt-2 text-lg">{text}</p>
+            <h1 className="text-2xl">{title}</h1>
+            <p className="mt-1">{text}</p>
           </div>
-          <Burner
-            lit={flamesForStatus(order.order_status)}
-            cooking={order.order_status === 'PREPARING'}
-            className={cn('-mx-3 mt-3 w-[calc(100%+1.5rem)]', ready ? 'text-white' : 'text-primary-pale')}
-          >
-            {ready ? (
-              // A link, so any phone camera opens the vendor's collect page
-              <div className="w-[74%] rounded-md bg-white p-1"><QRCodeComponent value={`${window.location.origin}/vendor/orders/${order.id}`} /></div>
-            ) : (
-              <p>
-                <span className="block text-lg">Pickup</span>
-                <span className="clock my-1 block text-[min(16.5vw,4.25rem)]">{time}</span>
-                <span className="block text-lg font-semibold">{period}, {dayInText(day)}</span>
-              </p>
-            )}
-          </Burner>
-          {ready && (
-            <p className="mt-2 flex flex-wrap items-end justify-between gap-x-4">
-              <span className="font-display text-2xl font-black [font-stretch:112%]">{order.order_number}</span>
-              <span className="text-lg font-semibold">{time} {period}, {dayInText(day)}</span>
-            </p>
-          )}
         </div>
       </section>
-      <div className="page max-w-md md:pt-6">
+      <div className="mx-auto -mt-20 max-w-md space-y-4 px-4 pb-8">
       <StaleNotice query={query} />
 
-      <div>
-        <h2 className="mb-4 text-2xl">{order.outlets?.name ?? 'Outlet'}</h2>
+      <div className="card">
+        {ready && (
+          <>
+            {/* A link, so any phone camera opens the vendor's collect page */}
+            <div className="mx-auto max-w-[17rem]"><QRCodeComponent value={`${window.location.origin}/vendor/orders/${order.id}`} /></div>
+            <p className="mb-4 text-center text-xl font-bold tabular-nums tracking-wide">{order.order_number}</p>
+          </>
+        )}
+        <p className="mb-1 text-sm text-ink-soft">Pickup time</p>
+        <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
+        <OrderSteps status={order.order_status} className="mt-4" />
+      </div>
+
+      <div className="card">
+        <h2 className="mb-3 text-lg">{order.outlets?.name ?? 'Outlet'}</h2>
         <ul className="space-y-1">
           {order.order_items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4">
@@ -139,10 +128,10 @@ export function OrderDetailPage() {
         </ul>
         <div className="rule" />
 
-        <p className="flex justify-between text-xl font-semibold">
+        <p className="flex justify-between font-bold">
           <span>Total</span><span className="tabular-nums">{formatPrice(order.total_amount)}</span>
         </p>
-        <p className="mt-1 flex justify-between gap-4 text-ink-soft">
+        <p className="mt-1 flex justify-between gap-4 text-sm text-ink-soft">
           <span>
             {order.payment_status === 'PAID' ? 'Paid' : active ? 'Pay at the counter' : 'Not paid'}
           </span>
@@ -155,7 +144,7 @@ export function OrderDetailPage() {
       {order.order_status === 'PLACED' && (
         <Button
           variant="outline"
-          className="mt-6 w-full"
+          className="w-full"
           disabled={updateStatus.isPending}
           onClick={() => {
             if (window.confirm('Cancel this order?')) updateStatus.mutate({ id: order.id, status: 'CANCELLED' })
@@ -165,7 +154,7 @@ export function OrderDetailPage() {
         </Button>
       )}
       {updateStatus.error && <p role="alert" className="mt-3 text-red-700">{errorText(updateStatus.error)}</p>}
-      <Button variant="ghost" className="mt-4 w-full" onClick={() => refetch()} disabled={isFetching}>
+      <Button variant="ghost" className="w-full" onClick={() => refetch()} disabled={isFetching}>
         {isFetching ? 'Refreshing…' : 'Refresh'}
       </Button>
       </div>

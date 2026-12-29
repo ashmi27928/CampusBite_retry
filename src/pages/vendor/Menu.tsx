@@ -68,7 +68,7 @@ export function VendorMenu() {
       <div className="page max-w-3xl">
 
       <details className="card mb-6" open={items.length === 0}>
-        <summary className="cursor-pointer py-1 text-lg font-semibold">Add an item</summary>
+        <summary className="cursor-pointer py-1 font-semibold">Add an item</summary>
         <form onSubmit={handleAdd} autoComplete="off" className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="font-medium">Item name
           <input name="name" required pattern=".*\S.*" className="input mt-1 font-normal" />
@@ -100,11 +100,11 @@ export function VendorMenu() {
 
       {items.length > 8 && <SearchField label="Search your menu" className="mb-4" value={search} onChange={(e) => setSearch(e.target.value)} />}
 
-      <ul className="rows empty:hidden">
+      <ul className="card rows py-1 empty:hidden">
         {items.filter((item) => matchesSearch(item, search.trim())).map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-4 py-3">
             <div className="min-w-0">
-              <p className="break-words text-lg font-semibold leading-snug">{item.name}</p>
+              <p className="break-words font-semibold leading-snug">{item.name}</p>
               <p className="text-ink-soft">
                 {item.menu_categories?.name ?? 'Other'}, {item.preparation_minutes} min
               </p>

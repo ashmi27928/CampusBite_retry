@@ -35,6 +35,7 @@ export default defineConfig({
         items: [
           { text: 'Privacy', link: '/privacy' },
           { text: 'Contact', link: '/contact' },
+          { text: 'Photo credits', link: '/photo-credits' },
         ],
       },
     ],

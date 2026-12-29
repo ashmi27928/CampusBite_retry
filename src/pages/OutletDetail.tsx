@@ -6,8 +6,8 @@ import { useCart } from '@/contexts/CartContext'
 import { groupOptions, matchesSearch } from '@/lib/menu'
 import { cn, formatPrice, isOpenNow, openingStatus } from '@/lib/utils'
 import { DietMark } from '@/components/DietMark'
-import { Burner } from '@/components/Burner'
-import { PageHead } from '@/components/PageHead'
+import { OutletPhoto } from '@/components/OutletCard'
+import { BackLink } from '@/components/ui/BackLink'
 import { SearchField } from '@/components/SearchField'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -40,11 +40,11 @@ function DishRow({ dish, paused, onAdd }: { dish: Dish; paused: boolean; onAdd: 
     >
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="break-words text-lg font-semibold leading-snug">{dish.name}</h3>
-          {item.description && <p className="text-ink-soft">{item.description}</p>}
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-ink-soft">
-            <span className="text-lg font-semibold tabular-nums text-ink">{formatPrice(item.price)}</span>
-            <DietMark diet={item.diet} />
+          <p className="text-sm text-ink-soft"><DietMark diet={item.diet} /></p>
+          <h3 className="break-words font-semibold leading-snug">{dish.name}</h3>
+          {item.description && <p className="text-sm text-ink-soft">{item.description}</p>}
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
+            <span className="text-base font-medium tabular-nums text-ink">{formatPrice(item.price)}</span>
             {!!item.preparation_minutes && <span>{item.preparation_minutes} min</span>}
             {!item.is_available && quantity > 0 && <span>Sold out</span>}
           </p>
@@ -59,14 +59,14 @@ function DishRow({ dish, paused, onAdd }: { dish: Dish; paused: boolean; onAdd: 
         ) : !item.is_available ? (
           <span className="shrink-0 text-ink-soft">Sold out</span>
         ) : !paused && (
-          <button onClick={() => onAdd(item)} aria-label={`Add ${item.name}`} className="btn-outline shrink-0">Add</button>
+          <button onClick={() => onAdd(item)} aria-label={`Add ${item.name}`} className="btn-outline min-h-11 w-[6.5rem] shrink-0 font-bold text-primary shadow-card hover:bg-primary-pale">Add</button>
         )}
       </div>
       {dish.options.length > 1 && (
         <fieldset className="mt-2 flex flex-wrap gap-2">
           <legend className="sr-only">Options for {dish.name}</legend>
           {dish.options.map(({ label, item: option }) => (
-            <label key={option.id} className="choice min-h-11 px-4">
+            <label key={option.id} className="choice min-h-11 px-3.5 text-sm">
               <input
                 type="radio"
                 name={`option-${dish.options[0].item.id}`}
@@ -144,20 +144,23 @@ export default function OutletDetail() {
 
   return (
     <>
-      <PageHead
-        title={outlet.name}
-        back={{ to: '/outlets', label: 'All outlets' }}
-        className="max-w-3xl"
-        aside={<Burner lit={paused ? 0 : 60} jets={20} className="hidden w-24 text-primary sm:block" />}
-      >
-        {outlet.location && <p>{outlet.location}</p>}
-        <p className="font-semibold text-ink">
-          {openingStatus(outlet)}{paused ? '. You can still read the menu.' : outlet.opening_time && !isOpenNow(outlet) && '. You can still order for later.'}
-        </p>
-      </PageHead>
+      <div className="mx-auto max-w-3xl px-4 pt-5 md:pt-8">
+        <BackLink to="/outlets">All outlets</BackLink>
+        <div className="card flex items-center justify-between gap-4 md:p-5">
+          <div className="min-w-0">
+            <h1 className="break-words text-2xl md:text-3xl">{outlet.name}</h1>
+            {outlet.description && <p className="text-ink-soft">{outlet.description}</p>}
+            {outlet.location && <p className="text-sm text-ink-soft">{outlet.location}</p>}
+            <p className={cn('mt-1.5 text-sm font-semibold', isOpenNow(outlet) && 'text-ready')}>
+              {openingStatus(outlet)}{paused ? '. You can still read the menu.' : outlet.opening_time && !isOpenNow(outlet) && '. You can still order for later.'}
+            </p>
+          </div>
+          <OutletPhoto outlet={outlet} className="h-24 w-24 shrink-0 md:h-28 md:w-40" />
+        </div>
+      </div>
 
       {menuItems.length > 0 && (
-        <div className="sticky top-0 z-20 mt-5 border-b-2 border-ink bg-white md:top-16">
+        <div className="sticky top-0 z-20 mt-4 border-b border-line bg-white md:top-16">
           <div className="mx-auto max-w-3xl px-4 pt-3">
             <div className="flex gap-2">
               <SearchField
@@ -169,15 +172,17 @@ export default function OutletDetail() {
               <button
                 aria-pressed={vegOnly}
                 onClick={() => setVegOnly(!vegOnly)}
-                className={cn('btn-outline shrink-0 px-4', vegOnly && 'bg-ink text-white hover:bg-ink')}
+                className={cn('btn-outline shrink-0 px-4', 'border-ink/50', vegOnly && 'border-ready bg-ready text-white hover:border-ready')}
               >
                 Veg only
               </button>
             </div>
             {names.length > 1 ? (
-              <nav aria-label="Menu sections" className="-mx-4 flex overflow-x-auto px-2 [scrollbar-width:none] md:[scrollbar-width:thin]">
+              <nav aria-label="Menu sections" className="-mx-4 flex overflow-x-auto px-3 [scrollbar-width:none] md:[scrollbar-width:thin]">
                 {names.map((name, i) => (
-                  <a key={name} href={`#section-${i}`} className="flex min-h-12 shrink-0 items-center px-2.5 font-semibold hover:underline">{name}</a>
+                  <a key={name} href={`#section-${i}`} className="group flex min-h-14 shrink-0 items-center px-1">
+                    <span className="rounded-full border border-line px-3.5 py-1.5 text-sm font-medium group-hover:border-ink-soft group-active:bg-wash">{name}</span>
+                  </a>
                 ))}
               </nav>
             ) : <div className="h-3" />}
@@ -193,9 +198,9 @@ export default function OutletDetail() {
       )}
 
       {Object.entries(categories).map(([categoryName, items], i) => (
-        <section key={categoryName} id={`section-${i}`} className="mb-10 scroll-mt-[6.25rem] md:scroll-mt-[10.25rem]">
+        <section key={categoryName} id={`section-${i}`} className="mb-6 scroll-mt-[7rem] md:scroll-mt-[11rem]">
           {/* Stays under the search bar, so a long menu always says where you are */}
-          <h2 className="sticky top-[7.25rem] z-10 -mx-4 truncate border-b-2 border-ink bg-white px-4 pb-2 pt-4 text-3xl leading-tight md:top-[11.25rem] md:mx-0 md:px-0 md:text-4xl">{categoryName}</h2>
+          <h2 className="sticky top-[7.25rem] z-10 -mx-4 truncate bg-white px-4 pb-2 pt-4 text-lg md:top-[11.25rem] md:mx-0 md:px-0 md:text-xl">{categoryName}</h2>
           <ul className="divide-y divide-line">
             {groupOptions(items).map((dish) => <DishRow key={dish.name} dish={dish} paused={paused} onAdd={handleAddItem} />)}
           </ul>
@@ -205,7 +210,7 @@ export default function OutletDetail() {
       {itemCount > 0 && (
         <div className="on-dark action-bar">
           <p className="min-w-0">
-            <span className="block text-2xl font-bold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
+            <span className="block text-lg font-bold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
             <span className="block truncate text-sm">
               {itemCount} {itemCount === 1 ? 'item' : 'items'}{cart.outlet_id !== outlet.id && ` from ${cart.outlet_name}`}
             </span>

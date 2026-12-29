@@ -1,5 +1,5 @@
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`rounded-md bg-ink/10 motion-safe:animate-pulse ${className}`} />
+  return <div className={`rounded-2xl bg-ink/[0.07] motion-safe:animate-pulse ${className}`} />
 }
 
 export function PageSkeleton() {
