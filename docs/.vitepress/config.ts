@@ -4,7 +4,7 @@ const repo = 'https://github.com/ashmi27928/CampusBite_retry'
 
 export default defineConfig({
   title: 'CampusBite Docs',
-  description: 'How to order, run an outlet, and host CampusBite',
+  description: 'Guides for ordering, running an outlet and managing CampusBite',
   lang: 'en-IN',
   cleanUrls: true,
   themeConfig: {

@@ -164,11 +164,6 @@ export function Checkout() {
                 <span className="text-brown-700 font-medium">Pay at pickup</span>
                 <span className="ml-auto text-sm text-brown-500">Pay {formatPrice(subtotal)} at the counter</span>
               </label>
-              <label className="flex items-center gap-3 p-3 border border-brown-600/20 rounded-lg opacity-60">
-                <input type="radio" name="payment" disabled />
-                <span className="text-brown-700 font-medium">Pay online (Razorpay)</span>
-                <span className="ml-auto text-sm text-brown-500">Coming soon</span>
-              </label>
             </div>
           </div>
 

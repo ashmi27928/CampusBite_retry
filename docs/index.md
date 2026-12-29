@@ -16,7 +16,7 @@ features:
     details: Add outlets, set hours and capacity, and invite vendors.
     link: /admin-guide
   - title: Set up and deploy
-    details: Put your own copy online using free plans.
+    details: Database, Google sign-in, hosting and backups.
     link: /setup
   - title: How it works
     details: The order flow, the security rules and the limits.
