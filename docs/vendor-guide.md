@@ -4,7 +4,7 @@
 
 **At the start of each shift**
 1. Open **Vendor** from the menu bar and keep the page open.
-2. Tap **Turn on sound**. You need to do this again whenever the page is reloaded.
+2. Tap **Turn on sound**. It only plays while this page is open, and you need to turn it on again after a reload.
 
 **For each order**
 1. **Accept** it, or **Reject** it if you can't make it. Orders nobody accepts expire after their pickup time.

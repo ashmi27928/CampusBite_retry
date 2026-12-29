@@ -74,6 +74,7 @@ test('bad orders are refused', async () => {
   await expect(place(ALICE, dosa, 1)).rejects.toThrow(/prices have changed/)
   await expect(place(ALICE, [{ menu_item_id: DOSA, quantity: -1 }], -6000)).rejects.toThrow(/Quantity/)
   await expect(place(ALICE, [{ menu_item_id: BURGER, quantity: 1 }], 8000)).rejects.toThrow(/no longer available/)
+  await expect(place(ALICE, [...dosa, ...dosa], 12000)).rejects.toThrow(/duplicate key/)
   await expect(place(ALICE, dosa, 6000, '2020-01-01T05:00:00Z')).rejects.toThrow(/slot is no longer/)
 })
 

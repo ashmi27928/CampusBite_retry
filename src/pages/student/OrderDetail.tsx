@@ -8,7 +8,7 @@ import { QRCodeComponent } from '@/components/ui/QRCode'
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>()
 
-  const { data: order, isLoading, error, refetch } = useOrder(orderId!)
+  const { data: order, isLoading, refetch } = useOrder(orderId!)
   const updateStatus = useUpdateOrderStatus()
 
   if (isLoading) {
@@ -19,7 +19,7 @@ export function OrderDetailPage() {
     )
   }
 
-  if (error || !order) {
+  if (!order) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center pt-16">
         <h2 className="text-red-600 font-bold text-lg mb-2">Order not found</h2>
