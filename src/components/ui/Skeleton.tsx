@@ -1,7 +1,12 @@
 export function Skeleton({ className = '' }: { className?: string }) {
+  return <div className={`rounded-xl bg-ink/10 motion-safe:animate-pulse ${className}`} />
+}
+
+export function PageSkeleton() {
   return (
-    <div
-      className={`animate-pulse rounded-md bg-brown-600/10 ${className}`}
-    />
+    <div role="status" aria-label="Loading" className="page space-y-6">
+      <Skeleton className="h-10 w-48" />
+      <Skeleton className="h-64" />
+    </div>
   )
 }

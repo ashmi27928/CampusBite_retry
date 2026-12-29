@@ -29,19 +29,15 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-cream-50 px-4 py-12">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-sm border border-brown-600/10 text-center">
-        <h1 className="font-display text-2xl font-bold text-charcoal-900">Sign in to order</h1>
-        <p className="text-brown-500 mt-2 mb-8">Use your college Google account. No password needed.</p>
-        {error && (
-          <div role="alert" className="mb-4 rounded-lg bg-red-500/10 p-3 text-red-600 text-sm border border-red-500/20">
-            {error}
-          </div>
-        )}
-        <button onClick={handleSignIn} disabled={loading || redirecting} className="w-full btn-primary disabled:opacity-70">
-          {redirecting ? 'Opening Google...' : 'Continue with Google'}
-        </button>
+    <div className="page flex max-w-sm flex-col gap-6 pt-16 md:pt-24">
+      <div>
+        <h1 className="text-4xl">Sign in to order</h1>
+        <p className="mt-2 text-lg text-ink-soft">Use your college Google account. No password needed.</p>
       </div>
+      {error && <p role="alert" className="card text-red-700">{error}</p>}
+      <button onClick={handleSignIn} disabled={loading || redirecting} className="btn-primary min-h-12 text-lg">
+        {redirecting ? 'Opening Google…' : 'Continue with Google'}
+      </button>
     </div>
   )
 }

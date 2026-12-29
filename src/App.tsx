@@ -25,8 +25,10 @@ export default function App() {
       <AuthProvider>
         <CartProvider>
           <BrowserRouter>
-            <div className="min-h-screen bg-cream-50">
+            <div className="min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+              <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
               <Navbar />
+              <main id="main">
               <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/login" element={<Login />} />
@@ -40,8 +42,9 @@ export default function App() {
                 <Route path="/vendor/menu" element={<RequireAuth role="vendor"><VendorMenu /></RequireAuth>} />
                 <Route path="/vendor/orders/:orderId" element={<RequireAuth role="vendor"><VendorOrderPage /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth role="admin"><AdminOutlets /></RequireAuth>} />
-                <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu above." />} />
+                <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu." />} />
               </Routes>
+              </main>
             </div>
           </BrowserRouter>
         </CartProvider>

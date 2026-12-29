@@ -10,7 +10,7 @@ export function formatPrice(paise: number | null) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    minimumFractionDigits: 2,
+    minimumFractionDigits: (paise ?? 0) % 100 ? 2 : 0,
   }).format((paise ?? 0) / 100)
 }
 
@@ -18,27 +18,40 @@ export function formatTime(timeString: string | null) {
   if (!timeString) return '--'
   const [hours, minutes] = timeString.split(':')
   const h = parseInt(hours, 10)
-  const ampm = h >= 12 ? 'PM' : 'AM'
+  const ampm = h >= 12 ? 'pm' : 'am'
   const displayHour = h % 12 === 0 ? 12 : h % 12
-  return `${displayHour}:${minutes} ${ampm}`
+  return `${displayHour}:${minutes}\u00a0${ampm}`
 }
 
 export const CAMPUS_TIME_ZONE = 'Asia/Kolkata'
 
-export function formatDateTime(iso: string | null) {
-  if (!iso) return '--'
-  return new Date(iso).toLocaleString('en-IN', {
-    timeZone: CAMPUS_TIME_ZONE,
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
-
 /** Campus-local date as YYYY-MM-DD, `days` from now. */
 export function campusDate(days = 0) {
   return new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', { timeZone: CAMPUS_TIME_ZONE })
+}
+
+/** "Today", "Tomorrow" or "Thu 31 Dec" for a YYYY-MM-DD campus date. */
+export function dayLabel(date: string) {
+  if (date === campusDate()) return 'Today'
+  if (date === campusDate(1)) return 'Tomorrow'
+  return new Date(`${date}T00:00:00Z`)
+    .toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
+    .replace(',', '')
+}
+
+/** A pickup moment split for display: clock time, am or pm, and the day. */
+export function pickupParts(iso: string | null) {
+  if (!iso) return { time: '--', period: '', day: 'No time' }
+  const at = new Date(iso)
+  const [time, period] = at
+    .toLocaleTimeString('en-US', { timeZone: CAMPUS_TIME_ZONE, hour: 'numeric', minute: '2-digit' })
+    .split(/\s/)
+  return { time, period: period.toLowerCase(), day: dayLabel(at.toLocaleDateString('en-CA', { timeZone: CAMPUS_TIME_ZONE })) }
+}
+
+/** Campus-local hour, 0 to 23. */
+export function campusHour(iso: string) {
+  return Number(new Date(iso).toLocaleTimeString('en-GB', { timeZone: CAMPUS_TIME_ZONE }).slice(0, 2))
 }
 
 /** Whether an outlet is inside its opening hours right now, campus time. Closing before opening means past midnight. */
@@ -52,4 +65,10 @@ export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'open
 /** Link to a docs page. Once the docs site is online, return `https://YOUR-DOCS-SITE/${page}` instead. */
 export function docsUrl(page: string) {
   return `https://github.com/ashmi27928/CampusBite_retry/blob/main/docs/${page}.md`
+}
+
+/** What a student needs to know about an outlet right now. */
+export function openingStatus(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'opening_time' | 'closing_time'>) {
+  if (outlet.is_paused) return 'Not taking new orders right now'
+  return isOpenNow(outlet) ? `Open until ${formatTime(outlet.closing_time)}` : `Closed, opens ${formatTime(outlet.opening_time)}`
 }

@@ -5,8 +5,23 @@ import { useCart } from '@/contexts/CartContext'
 import { useSlots } from '@/hooks/useSlots'
 import { supabase } from '@/lib/supabase'
 import { getOutlet } from '@/services/outlets'
-import { campusDate, formatDateTime, formatPrice } from '@/lib/utils'
+import { campusDate, campusHour, cn, dayLabel, formatPrice, pickupParts } from '@/lib/utils'
+import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Skeleton } from '@/components/ui/Skeleton'
+
+const dayParts = [
+  { label: 'After midnight', from: 0, to: 5 },
+  { label: 'Morning', from: 5, to: 12 },
+  { label: 'Afternoon', from: 12, to: 17 },
+  { label: 'Evening', from: 17, to: 24 },
+]
+
+const choice =
+  'relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-ink/20 bg-white transition-colors hover:border-ink/60 ' +
+  'has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white ' +
+  'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
 
 export function Checkout() {
   const [searchParams] = useSearchParams()
@@ -26,22 +41,22 @@ export function Checkout() {
 
   if (!outletId || cart.outlet_id !== outletId || cart.items.length === 0) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center pt-16">
-        <h2 className="text-red-600 font-bold text-lg mb-4">Your cart has no items from this outlet.</h2>
-        <Button asChild>
-          <Link to="/outlets">Back to outlets</Link>
-        </Button>
-      </div>
+      <EmptyState title="Your cart has no items from this outlet" hint="Add something from its menu first.">
+        <Button asChild><Link to="/outlets">See outlets</Link></Button>
+      </EmptyState>
     )
   }
 
   // Items cook in parallel; place_order applies the same rule
   const prepMinutes = Math.max(...cart.items.map((i) => i.preparation_minutes_snapshot ?? 15))
-  const openSlots = slots.filter(
-    (s) => s.remaining > 0 && new Date(s.slot_start).getTime() >= Date.now() + prepMinutes * 60_000
-  )
+  const slotTimes = slots
+    .filter((s) => new Date(s.slot_start).getTime() >= Date.now() + prepMinutes * 60_000)
+    .map((s) => ({ ...s, ...pickupParts(s.slot_start), hour: campusHour(s.slot_start) }))
+  const hasOpenSlot = slotTimes.some((s) => s.remaining > 0)
+  const chosen = slotTimes.find((s) => s.slot_start === slotStart)
 
   const handlePlaceOrder = async () => {
+    if (!slotStart) return setError('Choose a pickup time first')
     setLoading(true)
     setError('')
     const { data: orderId, error: orderError } = await supabase.rpc('place_order', {
@@ -62,125 +77,120 @@ export function Checkout() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-bold text-charcoal-900">Checkout</h1>
-        <Link to="/cart" className="text-sm text-brown-500 hover:text-orange-500">
-          ← Back to cart
-        </Link>
-      </div>
+    <div className="page max-w-2xl">
+      <BackLink to="/cart">Back to cart</BackLink>
+      <h1 className="text-4xl">When will you collect it?</h1>
+      <p className="mt-1 text-ink-soft">From {cart.outlet_name}. This order needs about {prepMinutes} minutes to prepare.</p>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Order Summary */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="card p-6 sticky top-6">
-            <h2 className="font-display font-bold text-lg text-charcoal-900 mb-4">Order Summary</h2>
-            <div className="space-y-3 mb-6">
-              {cart.items.map((item) => (
-                <div key={item.menu_item_id} className="flex justify-between items-start text-sm">
-                  <div>
-                    <p className="font-medium text-brown-900">{item.item_name_snapshot}</p>
-                    <p className="text-xs text-brown-500">×{item.quantity}</p>
+      <fieldset className="mt-6 min-w-0">
+        <legend className="mb-2 text-lg font-semibold">Day</legend>
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+          {[0, 1, 2, 3, 4, 5, 6].map(campusDate).map((day) => (
+            <label key={day} className={cn(choice, 'shrink-0 px-4')}>
+              <input
+                type="radio"
+                name="pickup-day"
+                className="sr-only"
+                checked={date === day}
+                onChange={() => {
+                  setDate(day)
+                  setSlotStart('')
+                }}
+              />
+              {dayLabel(day)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="mt-6 min-w-0">
+        <legend className="mb-2 text-lg font-semibold">Time</legend>
+        {slotsLoading ? (
+          <div role="status" aria-label="Loading times"><Skeleton className="h-48" /></div>
+        ) : slotsError ? (
+          <p role="alert" className="card text-red-700">
+            Could not load times.{' '}
+            <button className="py-2 font-medium underline" onClick={() => refetch()}>Try again</button>
+          </p>
+        ) : !hasOpenSlot ? (
+          <p className="card text-ink-soft">
+            {outlet?.is_paused ? 'Not taking new orders right now' : 'No times left on this day. Try another day.'}
+          </p>
+        ) : (
+          <div className="space-y-5">
+            {dayParts.map(({ label, from, to }) => {
+              const times = slotTimes.filter((s) => s.hour >= from && s.hour < to)
+              if (times.length === 0) return null
+              return (
+                <div key={label} role="group" aria-label={label}>
+                  <p className="mb-2 text-ink-soft">{label}</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {times.map((s, i) => (
+                      <label
+                        key={s.slot_start}
+                        // Four quarters per row, so each row is one hour
+                        style={i === 0 ? { gridColumnStart: Math.floor(Number(s.time.split(':')[1]) / 15) + 1 } : undefined}
+                        className={cn(choice, 'flex-col', s.remaining <= 0 && 'cursor-not-allowed border-transparent bg-transparent text-ink-muted hover:border-transparent')}
+                      >
+                        <input
+                          type="radio"
+                          name="pickup-slot"
+                          className="sr-only"
+                          disabled={s.remaining <= 0}
+                          checked={slotStart === s.slot_start}
+                          onChange={() => {
+                            setSlotStart(s.slot_start)
+                            setError('')
+                          }}
+                        />
+                        <span className="text-lg font-medium tabular-nums leading-tight">
+                          {s.time}<span className="sr-only"> {s.period}</span>
+                        </span>
+                        {s.remaining <= 5 && <span className="text-xs">{s.remaining > 0 ? `${s.remaining} left` : 'Full'}</span>}
+                      </label>
+                    ))}
                   </div>
-                  <p className="font-medium text-brown-900">
-                    {formatPrice(item.unit_price_snapshot * item.quantity)}
-                  </p>
                 </div>
-              ))}
-            </div>
-            <div className="border-t border-brown-600/20 pt-3 space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-brown-600">Subtotal</span>
-                <span className="text-brown-900">{formatPrice(subtotal)}</span>
-              </div>
-              <div className="flex justify-between text-sm font-bold">
-                <span className="text-brown-600">Total</span>
-                <span className="text-orange-500">{formatPrice(subtotal)}</span>
-              </div>
-            </div>
-            <p className="text-xs text-brown-400 mt-3">
-              Estimated prep: ~{prepMinutes} min
-            </p>
+              )
+            })}
           </div>
+        )}
+      </fieldset>
+
+      <section className="mt-8">
+        <h2 className="mb-2 text-lg">Your order</h2>
+        <div className="card">
+          <ul className="space-y-1">
+            {cart.items.map((item) => (
+              <li key={item.menu_item_id} className="flex justify-between gap-4">
+                <span className="min-w-0 break-words">{item.quantity} {item.item_name_snapshot}</span>
+                <span className="tabular-nums">{formatPrice(item.unit_price_snapshot * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 flex justify-between border-t border-ink/10 pt-3 text-lg font-semibold">
+            <span>Total</span><span className="tabular-nums">{formatPrice(subtotal)}</span>
+          </p>
+          <p className="mt-1 text-ink-soft">Pay at the counter when you collect</p>
         </div>
+      </section>
 
-        {/* Checkout Form */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="card p-6">
-            <h2 className="font-display font-bold text-lg text-charcoal-900 mb-1">Pickup details</h2>
-            <p className="text-brown-500 text-sm mb-4">
-              Your order will be prepared for collection at {cart.outlet_name}.
+      <div className="action-bar mt-6">
+        <div className="min-w-0" role="status">
+          {error ? (
+            <p className="font-medium">{error}</p>
+          ) : chosen ? (
+            <p>
+              <span className="block text-lg font-semibold leading-tight">{chosen.time} {chosen.period}</span>
+              <span className="block text-sm text-white/80">{dayLabel(date)}</span>
             </p>
-
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="pickup-date" className="block text-sm font-medium text-brown-700 mb-1">Pickup date</label>
-                <input
-                  id="pickup-date"
-                  type="date"
-                  className="input"
-                  min={campusDate()}
-                  max={campusDate(6)}
-                  value={date}
-                  onChange={(e) => {
-                    setDate(e.target.value)
-                    setSlotStart('')
-                  }}
-                />
-              </div>
-              <div>
-                <label htmlFor="pickup-slot" className="block text-sm font-medium text-brown-700 mb-1">Pickup time slot</label>
-                <select
-                  id="pickup-slot"
-                  className="input"
-                  value={slotStart}
-                  onChange={(e) => setSlotStart(e.target.value)}
-                  disabled={openSlots.length === 0}
-                >
-                  <option value="">
-                    {slotsLoading ? 'Loading slots...' : openSlots.length ? 'Choose a time' : outlet?.is_paused ? 'Not taking new orders right now' : 'No slots left on this date'}
-                  </option>
-                  {openSlots.map((s) => (
-                    <option key={s.slot_start} value={s.slot_start}>
-                      {formatDateTime(s.slot_start)} ({s.remaining} left)
-                    </option>
-                  ))}
-                </select>
-                {slotsError && (
-                  <p role="alert" className="mt-1 text-sm text-red-600">
-                    Could not load slots.{' '}
-                    <button className="underline" onClick={() => refetch()}>Try again</button>
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="card p-6">
-            <h2 className="font-display font-bold text-lg text-charcoal-900 mb-1">Payment method</h2>
-            <div className="space-y-3">
-              <label className="flex items-center gap-3 p-3 border border-brown-600/20 rounded-lg cursor-pointer hover:bg-brown-50">
-                <input type="radio" name="payment" defaultChecked className="accent-orange-500" />
-                <span className="text-brown-700 font-medium">Pay at pickup</span>
-                <span className="ml-auto text-sm text-brown-500">Pay {formatPrice(subtotal)} at the counter</span>
-              </label>
-            </div>
-          </div>
-
-          {error && (
-            <div role="alert" className="rounded-lg bg-red-500/10 p-3 text-red-600 text-sm border border-red-500/20">
-              {error}
-            </div>
+          ) : (
+            <p className="text-white/80">No time chosen yet</p>
           )}
-
-          <Button
-            className="w-full btn-primary"
-            onClick={handlePlaceOrder}
-            disabled={loading || !slotStart}
-          >
-            {loading ? 'Placing order...' : 'Place Order — Pay at Pickup'}
-          </Button>
         </div>
+        <Button className="shrink-0" onClick={handlePlaceOrder} disabled={loading}>
+          {loading ? 'Placing order…' : 'Place order'}
+        </Button>
       </div>
     </div>
   )

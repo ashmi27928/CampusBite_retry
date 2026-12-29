@@ -3,16 +3,16 @@
 ## Place an order
 
 1. Open **Outlets**, pick one, and add items from its menu. A cart holds items from one outlet at a time.
-2. Open **Cart**, then **Proceed to Checkout**.
+2. Open **Cart**, then **Choose pickup time**.
 3. Sign in with your `@srmap.edu.in` Google account.
-4. Choose a pickup date, up to 6 days ahead, and a time. Times too soon for the kitchen are not shown.
-5. Tap **Place Order**. You pay at the counter when you collect.
+4. Choose a day, up to 6 days ahead, and a time. Times too soon for the kitchen are not shown.
+5. Tap **Place order**. You pay at the counter when you collect.
 
 You can have 2 upcoming orders at a time.
 
 ## Follow your order
 
-Open **My Orders** and choose the order. The page updates by itself, up to 30 seconds after the outlet changes something.
+Open **My orders** and choose the order. The page updates by itself, up to 30 seconds after the outlet changes something.
 
 | Status | Meaning |
 |---|---|
@@ -33,5 +33,5 @@ When the order is **Ready**, its page shows a QR code. Show it at the counter, o
 
 - **Can't sign in:** choose your college account, not a personal Gmail.
 - **"Menu prices have changed":** clear your cart and add the items again.
-- **No times to choose:** the outlet may be closed, full or paused. Try another date.
+- **No times to choose:** the outlet may be closed, full or paused. Try another day.
 - **Anything else:** see [Contact](./contact.md).

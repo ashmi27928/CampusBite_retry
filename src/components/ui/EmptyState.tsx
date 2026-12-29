@@ -1,9 +1,9 @@
-export function EmptyState({ title, hint }: { title: string; hint?: string }) {
+export function EmptyState({ title, hint, children }: { title: string; hint?: string; children?: React.ReactNode }) {
   return (
-    <div className="text-center py-20">
-      <div className="text-brown-600/50 text-6xl mb-4">📭</div>
-      <h3 className="font-display font-bold text-lg text-charcoal-900 mb-2">{title}</h3>
-      {hint && <p className="text-brown-500 text-sm">{hint}</p>}
+    <div className="mx-auto max-w-md px-4 py-16 text-center">
+      <h2 className="text-2xl">{title}</h2>
+      {hint && <p className="mt-2 text-ink-soft">{hint}</p>}
+      {children && <div className="mt-6">{children}</div>}
     </div>
   )
 }

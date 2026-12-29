@@ -7,34 +7,27 @@ export default {
   theme: {
     extend: {
       colors: {
+        page: '#E8EBED',
+        ink: {
+          DEFAULT: '#1B2226',
+          soft: '#465056',
+          muted: '#5C676D',
+        },
+        // 500 is the brand colour and takes ink text; 700 is for orange text on light surfaces
         orange: {
           500: '#F47B38',
-        },
-        charcoal: {
-          900: '#252525',
-        },
-        cream: {
-          50: '#FFF8F0',
-        },
-        brown: {
-          50: '#FDF6F0',
-          100: '#F3E5D8',
-          400: '#8D6E63',
-          500: '#856558',
-          600: '#795548',
-          700: '#5D4037',
-          900: '#3E2723',
+          600: '#E66A26',
+          700: '#A8460C',
         },
         green: {
-          500: '#239B72',
+          700: '#17694A',
         },
         red: {
-          500: '#DC4545',
+          700: '#A92B2B',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'sans-serif'],
+        sans: ['Anek Latin Variable', 'sans-serif'],
       },
     },
   },

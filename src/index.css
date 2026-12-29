@@ -1,30 +1,92 @@
+@import '@fontsource-variable/anek-latin/standard.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    color-scheme: light;
+    /* Keeps focused fields clear of the sticky header and bottom bars */
+    scroll-padding: 5rem 0 10rem;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply text-charcoal-900 antialiased bg-cream-50;
+    @apply bg-page text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-semibold leading-tight;
+    font-stretch: 85%;
+    text-wrap: balance;
+  }
+  a,
+  button,
+  input,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ink;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
 @layer components {
+  .page {
+    @apply mx-auto max-w-5xl px-4 py-6 md:py-10;
+  }
+  .btn-primary,
+  .btn-outline,
+  .btn-ghost {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2 text-center font-medium transition-colors disabled:opacity-60;
+  }
   .btn-primary {
-    @apply bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-lg transition-colors;
+    @apply bg-orange-500 text-ink hover:bg-orange-600;
   }
   .btn-outline {
-    @apply border border-brown-600 hover:bg-brown-600 hover:text-white text-brown-600 font-medium py-3 px-6 rounded-lg transition-colors;
+    @apply border border-ink/25 bg-white text-ink hover:border-ink/60;
   }
   .btn-ghost {
-    @apply bg-transparent hover:bg-brown-50 text-brown-600 font-medium py-3 px-6 rounded-lg transition-colors;
+    @apply text-ink-soft hover:bg-ink/5 hover:text-ink;
   }
   .card {
-    @apply bg-white border border-brown-600/20 rounded-xl p-4 hover:shadow-md transition-shadow;
+    @apply rounded-xl bg-white p-4;
   }
   .input {
-    @apply w-full px-4 py-2 border border-brown-600/30 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none;
+    @apply min-h-11 w-full rounded-lg border border-ink/30 bg-white px-3 py-2 text-base text-ink placeholder:text-ink-muted;
+  }
+  .switch {
+    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/30 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-green-700 checked:before:translate-x-5 disabled:opacity-60;
+  }
+  /* A canteen slip: paper with a torn bottom edge. The shadow sits outside the mask, or it would be cut off. */
+  .slip {
+    filter: drop-shadow(0 1px 1px rgb(27 34 38 / 0.12)) drop-shadow(0 8px 16px rgb(27 34 38 / 0.08));
+  }
+  .slip-paper {
+    @apply rounded-t bg-white px-5 pb-8 pt-5;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+  }
+  .tear {
+    @apply -mx-5 my-5 border-t-2 border-dashed border-ink/20;
+  }
+  .pickup-time {
+    @apply font-semibold tabular-nums leading-none;
+    font-stretch: 75%;
+  }
+  /* Stays in reach while scrolling; on phones it sits above the tab bar */
+  .action-bar {
+    @apply sticky z-30 flex items-center justify-between gap-4 rounded-xl bg-ink p-3 pl-4 text-white;
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 768px) {
+    .action-bar {
+      bottom: 1rem;
+    }
   }
 }

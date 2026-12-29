@@ -1,14 +1,20 @@
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { getOutlet } from '@/services/outlets'
-import { getMenuItems } from '@/services/outlets'
+import { getMenuItems, getOutlet } from '@/services/outlets'
 import { useCart } from '@/contexts/CartContext'
-import { formatPrice, formatTime, isOpenNow } from '@/lib/utils'
+import { cn, formatPrice, isOpenNow, openingStatus } from '@/lib/utils'
+import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { ErrorState } from '@/components/ui/ErrorState'
+import { PageSkeleton } from '@/components/ui/Skeleton'
+import { Stepper } from '@/components/ui/Stepper'
+
+type MenuItem = Awaited<ReturnType<typeof getMenuItems>>[number]
 
 export default function OutletDetail() {
   const { outletId } = useParams()
-  const { addItem, switchOutletConfirmation, cart } = useCart()
+  const { addItem, increaseQuantity, decreaseQuantity, switchOutletConfirmation, cart, itemCount, subtotal } = useCart()
 
   const { data: outlet, isLoading: outletLoading } = useQuery({
     queryKey: ['outlet', outletId],
@@ -16,29 +22,23 @@ export default function OutletDetail() {
     enabled: !!outletId,
   })
 
-  const { data: menuItems = [], isLoading: menuLoading } = useQuery({
+  const { data: menuItems = [], isLoading: menuLoading, isLoadingError: menuFailed, refetch } = useQuery({
     queryKey: ['menu-items', outletId],
     queryFn: () => getMenuItems(outletId!),
     enabled: !!outletId,
   })
 
-  if (outletLoading || menuLoading) {
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center pt-16">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
-      </div>
-    )
-  }
+  if (outletLoading || menuLoading) return <PageSkeleton />
 
   if (!outlet) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center pt-16">
-        <h2 className="text-red-600 font-bold text-lg">Outlet not found</h2>
-      </div>
+      <EmptyState title="Outlet not found" hint="It may have closed, or the link is wrong.">
+        <Button asChild><Link to="/outlets">See outlets</Link></Button>
+      </EmptyState>
     )
   }
 
-  const handleAddItem = (item: any) => {
+  const handleAddItem = (item: MenuItem) => {
     // If cart has items from another outlet, ask for confirmation
     if (cart.outlet_id && cart.outlet_id !== outlet.id && cart.items.length > 0) {
       if (!switchOutletConfirmation(outlet.name)) return
@@ -56,7 +56,7 @@ export default function OutletDetail() {
   }
 
   // Group menu items by category
-  const categories: Record<string, any[]> = {}
+  const categories: Record<string, MenuItem[]> = {}
   menuItems.forEach((item) => {
     const cat = item.menu_categories?.name || 'Other'
     if (!categories[cat]) categories[cat] = []
@@ -64,94 +64,60 @@ export default function OutletDetail() {
   })
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <nav className="mb-6">
-        <Link to="/outlets" className="text-sm text-brown-500 hover:text-orange-500">
-          ← Back to outlets
-        </Link>
-      </nav>
+    <div className="page max-w-3xl">
+      <BackLink to="/outlets">All outlets</BackLink>
+      {outlet.banner_url && (
+        <img src={outlet.banner_url} alt="" width={736} height={192} className="mb-4 h-48 w-full rounded-xl object-cover" />
+      )}
+      <h1 className="text-4xl">{outlet.name}</h1>
+      {outlet.location && <p className="mt-1 text-lg text-ink-soft">{outlet.location}</p>}
+      <p className={cn('mt-1 font-medium', isOpenNow(outlet) ? 'text-green-700' : 'text-ink-soft')}>
+        {openingStatus(outlet)}{!isOpenNow(outlet) && !outlet.is_paused && '. You can still order for later.'}
+      </p>
 
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* Outlet header */}
-        <div className="lg:w-1/3">
-          {outlet.banner_url ? (
-            <img src={outlet.banner_url} alt={outlet.name} className="w-full h-48 object-cover rounded-xl mb-4" />
-          ) : (
-            <div className="w-full h-48 bg-brown-600/10 rounded-xl mb-4 flex items-center justify-center">
-              <span className="text-brown-600 text-4xl">🏪</span>
-            </div>
-          )}
-          <h1 className="font-display text-2xl font-bold text-charcoal-900 mb-1">{outlet.name}</h1>
-          <p className="text-brown-600 mb-2">{outlet.location || 'Campus location'}</p>
-          <p className="text-sm text-brown-500 mb-4">
-            {formatTime(outlet.opening_time)} – {formatTime(outlet.closing_time)}
-          </p>
-          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border ${
-            isOpenNow(outlet)
-              ? 'bg-green-500/10 text-green-600 border-green-500/20'
-              : 'bg-red-500/10 text-red-600 border-red-500/20'
-          }`}>
-            {isOpenNow(outlet)
-              ? 'Open now'
-              : outlet.is_paused
-                ? 'Not taking new orders right now'
-                : 'Closed now. You can still order for later.'}
-          </span>
-        </div>
+      {menuFailed && <ErrorState message="The menu did not load. Check your connection." onRetry={() => refetch()} />}
+      {!menuFailed && menuItems.length === 0 && <EmptyState title="Nothing on the menu right now" hint="Check back later, or try another outlet." />}
 
-        {/* Menu */}
-        <div className="lg:w-2/3 space-y-6">
-          <h2 className="font-display text-xl font-bold text-charcoal-900">Menu</h2>
-          {Object.entries(categories).map(([categoryName, items]) => (
-            <div key={categoryName} className="space-y-3">
-              <h3 className="font-display font-semibold text-brown-700 border-b border-brown-600/20 pb-2">
-                {categoryName}
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {items.map((item) => (
-                  <div key={item.id} className="card p-4">
-                    <div className="flex items-start justify-between mb-2">
-                      <h3 className="font-bold text-brown-900">{item.name}</h3>
-                      <span className="font-medium text-orange-600">{formatPrice(item.price)}</span>
-                    </div>
-                    {item.description && (
-                      <p className="text-sm text-brown-500 mb-3">{item.description}</p>
-                    )}
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`text-xs font-medium rounded-full px-2 py-0.5 ${
-                          item.is_available
-                            ? 'bg-green-500/10 text-green-600'
-                            : 'bg-red-500/10 text-red-600'
-                        }`}
-                      >
-                        {item.is_available ? 'Available' : 'Unavailable'}
-                      </span>
-                      <button
-                        onClick={() => handleAddItem(item)}
-                        disabled={!item.is_available}
-                        className="ml-2 btn-primary text-xs py-2 px-3 disabled:opacity-50"
-                      >
-                        Add
-                      </button>
-                    </div>
+      {Object.entries(categories).map(([categoryName, items]) => (
+        <section key={categoryName} className="mt-8">
+          <h2 className="mb-3 text-2xl">{categoryName}</h2>
+          <ul className="divide-y divide-ink/10 rounded-xl bg-white px-4">
+            {items.map((item) => {
+              const quantity = cart.items.find((i) => i.menu_item_id === item.id)?.quantity ?? 0
+              return (
+                <li key={item.id} className="flex items-center justify-between gap-4 py-4">
+                  <div className="min-w-0">
+                    <h3 className="break-words text-lg font-medium leading-snug">{item.name}</h3>
+                    {item.description && <p className="text-ink-soft">{item.description}</p>}
+                    <p className="tabular-nums text-ink-soft">{formatPrice(item.price)}</p>
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+                  {quantity > 0 ? (
+                    <Stepper
+                      name={item.name}
+                      quantity={quantity}
+                      onAdd={() => increaseQuantity(item.id)}
+                      onRemove={() => decreaseQuantity(item.id)}
+                    />
+                  ) : (
+                    <button onClick={() => handleAddItem(item)} aria-label={`Add ${item.name}`} className="btn-outline shrink-0">Add</button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
 
-      {/* Cart drawer hint */}
-      {cart.items.length > 0 && (
-        <div className="mt-8 card p-4 flex items-center justify-between bg-brown-50">
-          <div>
-            <p className="text-brown-600 text-sm mb-1">Cart: {cart.items.reduce((s, i) => s + i.quantity, 0)} items</p>
-            <p className="font-bold text-brown-900">{formatPrice(cart.items.reduce((s, i) => s + i.unit_price_snapshot * i.quantity, 0))}</p>
-          </div>
-          <Button asChild>
-            <Link to="/cart">View Cart</Link>
+      {itemCount > 0 && (
+        <div className="action-bar mt-8">
+          <p className="min-w-0">
+            <span className="block text-lg font-semibold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
+            <span className="block truncate text-sm text-white/80">
+              {itemCount} {itemCount === 1 ? 'item' : 'items'}{cart.outlet_id !== outlet.id && ` from ${cart.outlet_name}`}
+            </span>
+          </p>
+          <Button asChild className="shrink-0">
+            <Link to="/cart">View cart</Link>
           </Button>
         </div>
       )}

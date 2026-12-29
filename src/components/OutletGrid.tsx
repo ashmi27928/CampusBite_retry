@@ -10,9 +10,9 @@ export function OutletGrid({ limit }: { limit?: number }) {
 
   if (isLoading) {
     return (
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-80" />
+          <Skeleton key={i} className="h-28" />
         ))}
       </div>
     )
@@ -29,7 +29,7 @@ export function OutletGrid({ limit }: { limit?: number }) {
   }
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2">
       {display.map((outlet) => (
         <OutletCard key={outlet.id} outlet={outlet} />
       ))}

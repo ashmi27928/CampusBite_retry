@@ -1,10 +1,10 @@
 # Admin guide
 
-Admins see an **Admin** link in the menu bar. The first admin is created during [setup](./setup.md#make-yourself-the-first-admin).
+Admins see an **Admin** link in the menu. The first admin is created during [setup](./setup.md#make-yourself-the-first-admin).
 
 ## Add an outlet
 
-Fill in the form at the top of the page. If the outlet closes after midnight, enter the real closing time, such as 02:00.
+Open **Add an outlet** at the top of the page and fill in the form. If the outlet closes after midnight, enter the real closing time, such as 02:00.
 
 ## Hours and capacity
 
@@ -29,4 +29,4 @@ Tap **Remove** next to their email. They keep their account as a normal customer
 
 ## Close an outlet
 
-Untick **Accepting orders**. The outlet disappears from the site for students. Its vendors can still finish the orders they have. For a short break, vendors can use **Pause new orders** themselves.
+Switch off **Accepting orders**. The outlet disappears from the site for students. Its vendors can still finish the orders they have. For a short break, vendors can use **Pause new orders** themselves.

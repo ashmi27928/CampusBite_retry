@@ -1,137 +1,92 @@
-import { OutletGrid } from '@/components/OutletGrid'
 import { Link } from 'react-router-dom'
-import { CalendarClock, ChefHat, QrCode, Timer, Wallet, Zap } from 'lucide-react'
+import { QrCode } from 'lucide-react'
+import { OutletGrid } from '@/components/OutletGrid'
+import { OrderSteps, PickupTime, Slip } from '@/components/Slip'
 import { Button } from '@/components/ui/Button'
 import { docsUrl } from '@/lib/utils'
 
-const features = [
-  {
-    icon: CalendarClock,
-    title: 'Pick your pickup time',
-    text: 'Choose a slot that fits your timetable.',
-  },
-  {
-    icon: ChefHat,
-    title: 'Cooked to arrive fresh',
-    text: 'Kitchens start each order based on prep time.',
-  },
-  {
-    icon: QrCode,
-    title: 'Scan and go',
-    text: 'Show your pickup QR at the counter.',
-  },
+const howItWorks = [
+  { title: 'Choose a pickup time', text: 'Pick an outlet, add food, and take a 15-minute slot between classes.' },
+  { title: 'Follow your order', text: 'See when the kitchen accepts it, starts cooking and has it ready.' },
+  { title: 'Show your QR code and pay', text: 'Skip the ordering queue, pay at the counter and take your food.' },
 ]
 
-const benefits = [
-  { icon: Timer, title: 'Less waiting', text: 'Your order is planned before you arrive.' },
-  { icon: Wallet, title: 'Pay at pickup', text: 'Pay the outlet when you collect.' },
-  { icon: Zap, title: 'Live status', text: 'Watch accepted, preparing and ready updates.' },
-]
-
-function HeroIllustration() {
-  const steps = ['Placed', 'Accepted', 'Preparing', 'Ready']
+function ExampleSlip() {
   return (
-    <div className="relative mx-auto w-full max-w-sm" role="img" aria-label="Order flow illustration">
-      <div className="rounded-2xl border border-brown-600/20 bg-white p-6 shadow-lg">
-        <div className="flex items-center justify-between mb-2">
-          <span className="font-display font-bold">Night Canteen</span>
-          <span className="rounded-full bg-cream-50 px-2 py-0.5 text-xs text-brown-600">Example</span>
-        </div>
-        <p className="mt-1 text-sm text-brown-600">Pickup today · 1:15 PM</p>
-        <ul className="mt-4 space-y-1 text-sm">
-          <li><b>2×</b> Veg Burger</li>
-          <li><b>1×</b> Cold Coffee</li>
+    <figure className="mx-auto w-full max-w-sm">
+      <Slip>
+        <p className="mb-3 text-lg font-medium">Main Canteen</p>
+        <PickupTime time="1:15" period="pm" day="Today" />
+        <div className="mt-6"><OrderSteps status="PREPARING" /></div>
+        <div className="tear" />
+        <ul className="space-y-1">
+          <li className="flex justify-between"><span>2 Masala Dosa</span><span className="tabular-nums">₹120</span></li>
+          <li className="flex justify-between"><span>1 Veg Thali</span><span className="tabular-nums">₹90</span></li>
         </ul>
-        <ol className="mt-5 grid grid-cols-4 gap-1">
-          {steps.map((l, i) => (
-            <li key={l} className="text-center text-[11px]">
-              <div className={`mx-auto mb-1 h-1.5 rounded-full ${i < 3 ? 'bg-orange-500' : 'bg-brown-600/20'}`} />
-              {l}
-            </li>
-          ))}
-        </ol>
-        <div className="mt-5 flex items-center gap-3 rounded-xl bg-cream-50 p-3">
-          <QrCode className="h-9 w-9 text-brown-600/40" />
-          <p className="text-xs text-brown-600">Your QR appears here when ready.</p>
-        </div>
-      </div>
-    </div>
+        <div className="tear" />
+        <p className="flex items-center gap-3 text-ink-soft">
+          <QrCode size={40} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden />
+          Your QR code appears here when the food is ready
+        </p>
+      </Slip>
+      <figcaption className="mt-4 text-center text-sm text-ink-muted">Example order</figcaption>
+    </figure>
   )
 }
 
 export default function Landing() {
   return (
     <>
-      <section className="overflow-x-clip bg-cream-50">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:py-20">
-          <div>
-            <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl text-charcoal-900">
-              Your Campus Cravings, Without the Queues.
-            </h1>
-            <p className="mt-4 max-w-md text-lg text-brown-600">
-              Order ahead, choose your pickup time, and enjoy freshly prepared food across your campus.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/outlets">Explore Food Outlets</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href="#how-it-works">How It Works</a>
-              </Button>
-            </div>
+      <section className="mx-auto grid max-w-5xl items-center gap-12 px-4 py-12 md:min-h-[calc(100vh-8rem)] md:grid-cols-2 md:py-16">
+        <div>
+          <h1 className="text-5xl leading-none md:text-7xl md:leading-none">Lunch at 1:15, not a queue at 1:15</h1>
+          <p className="mt-5 max-w-md text-xl text-ink-soft">
+            Order from campus outlets on your phone, choose when to collect, and pay at the counter.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild className="min-h-12 px-6 text-lg">
+              <Link to="/outlets">See outlets</Link>
+            </Button>
+            <Button asChild variant="ghost" className="min-h-12 text-lg">
+              <a href="#how-it-works">How it works</a>
+            </Button>
           </div>
-          <HeroIllustration />
         </div>
+        <ExampleSlip />
       </section>
 
-      <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-16">
-        <h2 className="font-display text-2xl font-bold text-charcoal-900 mb-8">Built around when you eat</h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          {features.map((f) => (
-            <div key={f.title} className="card">
-              <f.icon className="h-6 w-6 text-orange-500 mb-3" aria-hidden />
-              <h3 className="font-display font-semibold text-brown-600 mb-2">{f.title}</h3>
-              <p className="text-brown-500 text-sm">{f.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-white py-16 border-t border-brown-600/10">
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="mb-8 flex items-end justify-between">
-            <h2 className="font-display text-2xl font-bold text-charcoal-900">Participating outlets</h2>
-            <Link to="/outlets" className="text-sm font-medium text-orange-500 hover:text-orange-600">
-              View all
-            </Link>
-          </div>
-          <OutletGrid limit={3} />
-        </div>
-      </section>
-
-      <section className="bg-cream-50 py-16">
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="grid gap-6 md:grid-cols-3">
-            {benefits.map((b) => (
-              <div key={b.title} className="flex gap-4">
-                <b.icon className="mt-1 h-6 w-6 shrink-0 text-orange-500" aria-hidden />
+      <section id="how-it-works" className="bg-white py-14 md:py-20">
+        <div className="mx-auto max-w-5xl px-4">
+          <h2 className="mb-8 text-3xl">How it works</h2>
+          <ol className="grid gap-8 md:grid-cols-3">
+            {howItWorks.map((s, i) => (
+              <li key={s.title} className="flex gap-4">
+                <span className="pickup-time w-7 shrink-0 text-5xl text-orange-700" aria-hidden>{i + 1}</span>
                 <div>
-                  <h3 className="font-display font-semibold text-brown-600">{b.title}</h3>
-                  <p className="text-brown-500 text-sm">{b.text}</p>
+                  <h3 className="text-lg font-semibold">{s.title}</h3>
+                  <p className="mt-1 text-ink-soft">{s.text}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      <footer className="border-t border-brown-600/10 py-8">
-        <div className="mx-auto max-w-7xl px-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <span className="text-brown-500 text-sm">CampusBite. Built for campus life.</span>
-          <div className="flex gap-4 text-sm text-brown-500">
-            <a href={docsUrl('student-guide')} className="hover:text-orange-500">Help</a>
-            <a href={docsUrl('privacy')} className="hover:text-orange-500">Privacy</a>
-            <a href={docsUrl('contact')} className="hover:text-orange-500">Contact</a>
+      <section className="mx-auto max-w-5xl px-4 py-14 md:py-20">
+        <div className="mb-6 flex items-end justify-between">
+          <h2 className="text-3xl">Outlets</h2>
+          <Link to="/outlets" className="py-2 font-medium underline underline-offset-4">View all</Link>
+        </div>
+        <OutletGrid limit={4} />
+      </section>
+
+      <footer className="border-t border-ink/10">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 px-4 py-6 text-ink-soft">
+          <span>CampusBite, for SRM AP</span>
+          <div className="flex gap-6">
+            <a href={docsUrl('student-guide')} className="py-3 hover:text-ink hover:underline">Help</a>
+            <a href={docsUrl('privacy')} className="py-3 hover:text-ink hover:underline">Privacy</a>
+            <a href={docsUrl('contact')} className="py-3 hover:text-ink hover:underline">Contact</a>
           </div>
         </div>
       </footer>

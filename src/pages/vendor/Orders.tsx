@@ -4,12 +4,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOrder, useOutletOrders, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { getOutlet, setOutletPaused } from '@/services/outlets'
-import { formatDateTime, formatPrice } from '@/lib/utils'
+import { formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
+import { PickupTime, Slip } from '@/components/Slip'
+import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import type { Order } from '@/types/database'
 
 type Status = Order['order_status']
@@ -26,41 +28,50 @@ function VendorOrderCard({ order }: { order: Order }) {
   const update = useUpdateOrderStatus()
 
   return (
-    <article className="card">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <h2 className="font-bold text-brown-900">{order.order_number}</h2>
-          <p className="text-sm text-brown-500">Pickup {formatDateTime(order.scheduled_pickup_at)}</p>
+    <article>
+      <Slip>
+        <div className="flex items-start justify-between gap-3">
+          <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
+          <OrderStatusBadge status={order.order_status} />
         </div>
-        <OrderStatusBadge status={order.order_status} />
-      </div>
-      <ul className="mb-3 space-y-1 text-sm text-brown-900">
-        {order.order_items.map((i) => (
-          <li key={i.id}><b>{i.quantity}×</b> {i.item_name_snapshot}</li>
-        ))}
-      </ul>
-      <p className="mb-3 text-sm text-brown-600">
-        {formatPrice(order.total_amount)}
-        {order.payment_status === 'PAID' ? ' · Paid' : actions[order.order_status] && ' · Collect payment at pickup'}
-      </p>
-      <div className="flex gap-2">
-        {actions[order.order_status]?.map((a, i) => (
-          <Button
-            key={a.status}
-            size="sm"
-            variant={i === 0 ? 'primary' : 'outline'}
-            disabled={update.isPending}
-            onClick={() => {
-              if (i === 0 || window.confirm(`${a.label}: ${order.order_number}?`)) {
-                update.mutate({ id: order.id, status: a.status })
-              }
-            }}
-          >
-            {a.label}
-          </Button>
-        ))}
-      </div>
-      {update.error && <p role="alert" className="mt-3 text-sm text-red-600">{update.error.message}</p>}
+        <p className="mt-2 tabular-nums text-ink-soft">{order.order_number}</p>
+        <div className="tear" />
+        <ul className="space-y-1 text-xl">
+          {order.order_items.map((i) => (
+            <li key={i.id} className="flex gap-3">
+              <span className="w-7 shrink-0 text-right font-semibold tabular-nums">{i.quantity}</span>
+              <span className="min-w-0 break-words">{i.item_name_snapshot}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="tear" />
+        <p className="flex justify-between">
+          <span className="text-ink-soft">
+            {order.payment_status === 'PAID' ? 'Paid' : actions[order.order_status] ? 'Collect payment at pickup' : 'Not paid'}
+          </span>
+          <span className="font-semibold tabular-nums">{formatPrice(order.total_amount)}</span>
+        </p>
+        {actions[order.order_status] && (
+          <div className="mt-5 flex gap-2">
+            {actions[order.order_status]?.map((a, i) => (
+              <Button
+                key={a.status}
+                variant={i === 0 ? 'primary' : 'outline'}
+                className={i === 0 ? 'min-h-14 flex-[2] text-lg' : 'min-h-14 flex-1 px-2'}
+                disabled={update.isPending}
+                onClick={() => {
+                  if (i === 0 || window.confirm(`${a.label}: ${order.order_number}?`)) {
+                    update.mutate({ id: order.id, status: a.status })
+                  }
+                }}
+              >
+                {a.label}
+              </Button>
+            ))}
+          </div>
+        )}
+        {update.error && <p role="alert" className="mt-3 text-red-700">{update.error.message}</p>}
+      </Slip>
     </article>
   )
 }
@@ -108,12 +119,14 @@ function PauseButton({ outletId }: { outletId: string }) {
   if (!outlet) return null
 
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-brown-700">
-      <Button size="sm" variant="outline" disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
+    <div className="card mb-6 flex flex-wrap items-center justify-between gap-3">
+      <span role="status" className={outlet.is_paused ? 'font-medium text-red-700' : 'font-medium text-green-700'}>
+        {outlet.is_paused ? 'Paused. Students cannot place new orders' : 'Taking new orders'}
+      </span>
+      <Button variant={outlet.is_paused ? 'primary' : 'outline'} disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
         {outlet.is_paused ? 'Resume orders' : 'Pause new orders'}
       </Button>
-      <span role="status">{outlet.is_paused ? 'Paused: students cannot place new orders.' : 'Taking new orders.'}</span>
-      {pause.error && <span role="alert" className="text-red-600">{pause.error.message}</span>}
+      {pause.error && <span role="alert" className="w-full text-red-700">{pause.error.message}</span>}
     </div>
   )
 }
@@ -124,29 +137,44 @@ export function VendorOrders() {
   const { soundOn, turnOnSound } = useNewOrderSound(data?.active)
 
   if (!outletId) return <EmptyState title="No outlet assigned" hint="Ask the campus admin to assign you to an outlet." />
-  if (isLoading) return <div className="max-w-5xl mx-auto px-4 py-8"><Skeleton className="h-64" /></div>
+  if (isLoading) return <PageSkeleton />
   if (isLoadingError) return <ErrorState message={error.message} onRetry={() => refetch()} />
 
   const { active = [], finished = [] } = data ?? {}
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-bold text-charcoal-900">Outlet orders</h1>
+    <div className="page">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl">Orders</h1>
         <div className="flex gap-2">
-          <Button size="sm" onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
-          <Button asChild size="sm" variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
+          <Button variant="outline" onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
+          <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
         </div>
       </div>
       <PauseButton outletId={outletId} />
       {active.length === 0
         ? <EmptyState title="No active orders" hint="New orders appear here on their own." />
-        : <div className="grid gap-4 md:grid-cols-2">{active.map((o) => <VendorOrderCard key={o.id} order={o} />)}</div>}
+        : <div className="grid items-start gap-4 md:grid-cols-2">{active.map((o) => <VendorOrderCard key={o.id} order={o} />)}</div>}
       {finished.length > 0 && (
-        <>
-          <h2 className="font-display text-lg font-bold text-charcoal-900 mt-10 mb-4">Recently finished</h2>
-          <div className="grid gap-4 md:grid-cols-2">{finished.map((o) => <VendorOrderCard key={o.id} order={o} />)}</div>
-        </>
+        <section className="mt-10">
+          <h2 className="mb-3 text-2xl">Recently finished</h2>
+          <ul className="divide-y divide-ink/10 rounded-xl bg-white px-4">
+            {finished.map((o) => {
+              const { time, period, day } = pickupParts(o.scheduled_pickup_at)
+              return (
+                <li key={o.id}>
+                  <Link to={`/vendor/orders/${o.id}`} className="flex items-center justify-between gap-4 py-3 hover:underline">
+                    <span className="min-w-0">
+                      <span className="block font-medium tabular-nums">{o.order_number}, {formatPrice(o.total_amount)}</span>
+                      <span className="block text-ink-muted">{day}, {time} {period}</span>
+                    </span>
+                    <OrderStatusBadge status={o.order_status} />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       )}
     </div>
   )
@@ -157,10 +185,12 @@ export function VendorOrderPage() {
   const { orderId } = useParams()
   const { data: order, isLoading, isLoadingError, refetch } = useOrder(orderId!)
 
+  if (isLoading) return <PageSkeleton />
+
   return (
-    <div className="max-w-xl mx-auto px-4 py-8">
-      <Link to="/vendor" className="block mb-6 text-sm text-brown-500 hover:text-orange-500">← All orders</Link>
-      {isLoading && <Skeleton className="h-48" />}
+    <div className="page max-w-md">
+      <h1 className="sr-only">Order</h1>
+      <BackLink to="/vendor">All orders</BackLink>
       {isLoadingError && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
       {order && <VendorOrderCard order={order} />}
     </div>
