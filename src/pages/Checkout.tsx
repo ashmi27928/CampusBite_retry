@@ -5,7 +5,7 @@ import { useCart } from '@/contexts/CartContext'
 import { useSlots } from '@/hooks/useSlots'
 import { supabase } from '@/lib/supabase'
 import { getOutlet } from '@/services/outlets'
-import { campusDate, campusHour, cn, dayLabel, formatPrice, pickupParts } from '@/lib/utils'
+import { campusDate, campusHour, cn, dayLabel, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -71,7 +71,9 @@ export function Checkout() {
     })
     setLoading(false)
     if (orderError) {
-      setError(orderError.message)
+      // A lost reply does not mean a lost order, so don't suggest ordering again
+      const message = errorText(orderError)
+      setError(message === orderError.message ? message : 'No connection. Check My orders before you try again.')
       setSlotStart('')
       void refetch()
       return

@@ -10,7 +10,7 @@ export function RequireAuth({ role, children }: { role?: Role; children: React.R
   const { pathname, search } = useLocation()
 
   if (!loading && !user) return <Navigate to="/login" replace state={{ from: pathname + search }} />
-  if (profileError) return <ErrorState message="Could not load your profile." onRetry={retryProfile} />
+  if (profileError) return <ErrorState message="Check your connection and try again." onRetry={retryProfile} />
   if (loading || !profile) return <PageSkeleton />
   if (role && profile.role !== role) return <Navigate to="/" replace />
   return <>{children}</>

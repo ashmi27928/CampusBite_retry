@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
+import { errorText } from '@/lib/utils'
 
 // Google sends sign-in errors back in the URL; read them before supabase-js cleans it up
 const returnedWithError = /[?#&]error=/.test(window.location.search + window.location.hash)
@@ -23,7 +24,7 @@ export function Login() {
     if (from || !returnedWithError) sessionStorage.setItem(NEXT_KEY, from ?? '/outlets')
     const { error: err } = await signIn()
     if (err) {
-      setError(err.message)
+      setError(errorText(err))
       setRedirecting(false)
     }
   }

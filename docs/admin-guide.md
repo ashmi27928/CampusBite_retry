@@ -8,7 +8,7 @@ Open **Add an outlet** at the top of the page and fill in the form. If the outle
 
 ## Hours and capacity
 
-Change them under the outlet and tap **Save hours**. **Orders per slot** is how many orders the kitchen can take for each 15-minute pickup time. Existing orders are not changed.
+Change them under the outlet and tap **Save changes**. **Orders per slot** is how many orders the kitchen can take for each 15-minute pickup time. Existing orders are not changed.
 
 ## Add a vendor
 

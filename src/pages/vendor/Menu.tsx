@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { addMenuItem, getMenuItems, updateMenuItem } from '@/services/outlets'
-import { formatPrice } from '@/lib/utils'
+import { errorText, formatPrice } from '@/lib/utils'
 import { BackLink } from '@/components/ui/BackLink'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -21,7 +21,7 @@ export function VendorMenu() {
   const save = useMutation({
     mutationFn: (run: () => Promise<void>) => run(),
     onMutate: () => setMessage(''),
-    onError: (e) => setMessage(e.message),
+    onError: (e) => setMessage(errorText(e)),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['menu-items', outletId] }),
   })
 
@@ -82,7 +82,7 @@ export function VendorMenu() {
         </form>
       </details>
 
-      {message && <p role="alert" className="mb-4 text-red-700">{message}</p>}
+      {message && <p role="alert" className="card sticky top-20 z-20 mb-4 text-red-700">{message}</p>}
 
       <ul className="rows">
         {items.map((item) => (

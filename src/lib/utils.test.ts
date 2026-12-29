@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { formatPrice, isOpenNow, pickupParts } from './utils'
+import { errorText, formatPrice, isOpenNow, pickupParts } from './utils'
 
 const at = (time: string) => new Date(`2026-01-10T${time}:00+05:30`)
 const day = { is_active: true, is_paused: false, opening_time: '08:00:00', closing_time: '20:00:00' }
@@ -23,4 +23,11 @@ test('pickupParts names the campus day, not the UTC day', () => {
 
 test('formatPrice shows paise only when there are some', () => {
   expect([formatPrice(6000), formatPrice(6050)]).toEqual(['₹60', '₹60.50'])
+})
+
+test('errorText explains lost connections and keeps real messages', () => {
+  for (const message of ['TypeError: Failed to fetch', 'TypeError: Load failed', 'NetworkError when attempting to fetch resource.']) {
+    expect(errorText({ message })).toMatch(/^No connection/)
+  }
+  expect(errorText({ message: 'This time is full' })).toBe('This time is full')
 })

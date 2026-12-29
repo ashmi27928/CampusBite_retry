@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addOutlet, assignVendor, cancelInvite, getOutlets, getVendors, removeVendor, updateOutlet } from '@/services/outlets'
-import { formatTime } from '@/lib/utils'
+import { errorText, formatTime } from '@/lib/utils'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { PageSkeleton } from '@/components/ui/Skeleton'
 
@@ -17,7 +17,7 @@ export function AdminOutlets() {
   const save = useMutation({
     mutationFn: (run: () => Promise<void>) => run(),
     onMutate: () => setMessage(''),
-    onError: (e) => setMessage(e.message),
+    onError: (e) => setMessage(errorText(e)),
     onSuccess: () => {
       setMessage('Saved')
       return qc.invalidateQueries({ queryKey: ['outlets'] })
@@ -86,12 +86,12 @@ export function AdminOutlets() {
         </form>
       </details>
 
-      {message && <p role="status" className="card mb-4 font-medium">{message}</p>}
+      {message && <p role="status" className="card sticky top-20 z-20 mb-4 font-medium">{message}</p>}
 
       <ul className="space-y-4">
         {outlets.map((o) => (
           <li key={o.id} className="card space-y-5 md:p-6">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-2xl">{o.name}</h2>
                 <p className="text-ink-soft">
@@ -99,7 +99,7 @@ export function AdminOutlets() {
                 </p>
               </div>
               <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-3">
-                <span className="max-w-24 text-right leading-tight sm:max-w-none">Accepting orders</span>
+                Accepting orders
                 <input
                   type="checkbox"
                   role="switch"
@@ -114,7 +114,7 @@ export function AdminOutlets() {
                 />
               </label>
             </div>
-            <form onSubmit={(e) => handleHours(e, o.id)} className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
+            <form onSubmit={(e) => handleHours(e, o.id)} className="grid grid-cols-2 items-end gap-3 max-[359px]:grid-cols-1 sm:grid-cols-4">
               <label>Opens
                 <input name="opening" type="time" required defaultValue={o.opening_time?.slice(0, 5)} className="input mt-1 font-normal" />
               </label>
@@ -124,7 +124,7 @@ export function AdminOutlets() {
               <label>Orders per slot
                 <input name="capacity" type="number" min="1" required defaultValue={o.max_orders_per_slot ?? 20} className="input mt-1 font-normal" />
               </label>
-              <button className="btn-outline" disabled={save.isPending}>Save hours</button>
+              <button className="btn-outline" disabled={save.isPending}>Save changes</button>
             </form>
             <ul>
               {staff?.vendors.filter((v) => v.outlet_id === o.id).map((v) => (
@@ -151,7 +151,7 @@ export function AdminOutlets() {
                     disabled={save.isPending}
                     onClick={() => save.mutate(() => cancelInvite(i.email))}
                   >
-                    Cancel
+                    Cancel invite
                   </button>
                 </li>
               ))}

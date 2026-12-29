@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOrder, useOutletOrders, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { getOutlet, setOutletPaused } from '@/services/outlets'
-import { formatPrice, pickupParts } from '@/lib/utils'
+import { errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { PickupTime, OrderCard } from '@/components/OrderCard'
 import { BackLink } from '@/components/ui/BackLink'
@@ -17,6 +17,11 @@ import type { Order } from '@/types/database'
 type Status = Order['order_status']
 
 // Mirrors the transitions allowed by update_order_status in the database
+const confirmText: Partial<Record<Status, (orderNumber: string) => string>> = {
+  REJECTED: (n) => `Reject order ${n}? The student will see that you can’t make it.`,
+  UNCOLLECTED: (n) => `Mark order ${n} as not collected?`,
+}
+
 const actions: Partial<Record<Status, { status: Status; label: string }[]>> = {
   PLACED: [{ status: 'ACCEPTED', label: 'Accept' }, { status: 'REJECTED', label: 'Reject' }],
   ACCEPTED: [{ status: 'PREPARING', label: 'Start preparing' }, { status: 'REJECTED', label: "Can't make it" }],
@@ -60,7 +65,8 @@ function VendorOrderCard({ order }: { order: Order }) {
                 className={i === 0 ? 'min-h-14 flex-[2] text-lg' : 'min-h-14 flex-1 px-2'}
                 disabled={update.isPending}
                 onClick={() => {
-                  if (i === 0 || window.confirm(`${a.label}: ${order.order_number}?`)) {
+                  const question = confirmText[a.status]?.(order.order_number)
+                  if (!question || window.confirm(question)) {
                     update.mutate({ id: order.id, status: a.status })
                   }
                 }}
@@ -70,7 +76,7 @@ function VendorOrderCard({ order }: { order: Order }) {
             ))}
           </div>
         )}
-        {update.error && <p role="alert" className="mt-3 text-red-700">{update.error.message}</p>}
+        {update.error && <p role="alert" className="mt-3 text-red-700">{errorText(update.error)}</p>}
       </OrderCard>
     </article>
   )
@@ -126,7 +132,7 @@ function PauseButton({ outletId }: { outletId: string }) {
       <Button variant={outlet.is_paused ? 'primary' : 'outline'} disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
         {outlet.is_paused ? 'Resume orders' : 'Pause new orders'}
       </Button>
-      {pause.error && <span role="alert" className="w-full text-red-700">{pause.error.message}</span>}
+      {pause.error && <span role="alert" className="w-full text-red-700">{errorText(pause.error)}</span>}
     </div>
   )
 }

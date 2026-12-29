@@ -15,7 +15,7 @@ const steps: { status: Status; label: string }[] = [
 /** Used wherever an order is shown. */
 export function OrderCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('rounded-lg border-2 border-t-8 border-line border-t-primary bg-white p-5', className)}>{children}</div>
+    <div className={cn('rounded-lg border-2 border-primary bg-white p-5', className)}>{children}</div>
   )
 }
 

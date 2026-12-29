@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
-import { formatPrice, pickupParts } from '@/lib/utils'
+import { errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
@@ -103,7 +103,7 @@ export function OrderDetailPage() {
           Cancel order
         </Button>
       )}
-      {updateStatus.error && <p role="alert" className="mt-3 text-red-700">{updateStatus.error.message}</p>}
+      {updateStatus.error && <p role="alert" className="mt-3 text-red-700">{errorText(updateStatus.error)}</p>}
     </div>
   )
 }

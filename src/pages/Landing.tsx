@@ -70,7 +70,7 @@ export default function Landing() {
     <>
       <section className="grid bg-ink text-white md:min-h-[calc(100vh-4rem)] md:grid-cols-2">
         <div className="flex flex-col justify-center px-4 py-14 md:py-20 md:pl-[max(1rem,calc(50vw-31rem))] md:pr-12">
-          <h1 className="text-5xl leading-none md:text-6xl md:leading-none lg:text-7xl lg:leading-none">Lunch at 1:15, not a queue at 1:15</h1>
+          <h1 className="text-5xl leading-none lg:text-6xl lg:leading-none 2xl:text-7xl 2xl:leading-none">Lunch at 1:15, not a queue at 1:15</h1>
           <p className="mt-6 max-w-md text-xl text-white/90">
             Order from campus outlets on your phone, choose when to collect, and pay at the counter.
           </p>

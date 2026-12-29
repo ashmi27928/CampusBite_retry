@@ -72,3 +72,8 @@ export function openingStatus(outlet: Pick<Outlet, 'is_active' | 'is_paused' | '
   if (outlet.is_paused) return 'Not taking new orders right now'
   return isOpenNow(outlet) ? `Open until ${formatTime(outlet.closing_time)}` : `Closed, opens ${formatTime(outlet.opening_time)}`
 }
+
+/** Error text for people. Browsers word a failed request differently, and none of them help. */
+export function errorText({ message }: { message: string }) {
+  return /fetch|network|load failed/i.test(message) ? 'No connection. Check your internet and try again.' : message
+}

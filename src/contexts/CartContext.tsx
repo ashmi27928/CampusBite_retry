@@ -133,7 +133,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     // Returns true if switch is allowed (cart empty or user confirms)
     if (cart.items.length === 0) return true
     return window.confirm(
-      `Your cart contains items from ${cart.outlet_name}. Switching to ${newOutletName} will clear your cart. Continue?`
+      `Your cart has items from ${cart.outlet_name}. Empty it and start an order from ${newOutletName}?`
     )
   }, [cart])
 
