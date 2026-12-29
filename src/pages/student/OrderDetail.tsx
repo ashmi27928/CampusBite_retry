@@ -1,5 +1,8 @@
-import { Link, useParams } from 'react-router-dom'
+import { useMutation } from '@tanstack/react-query'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useCart } from '@/contexts/CartContext'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
+import { getMenuItems } from '@/services/outlets'
 import { errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
 import { Plate, platePortions } from '@/components/Plate'
@@ -15,12 +18,55 @@ const messages: Record<Order['order_status'], { title: string; text: string }> =
   PLACED: { title: 'Waiting for the outlet', text: 'You can cancel until they accept it.' },
   ACCEPTED: { title: 'Order accepted', text: 'The kitchen will start preparing it.' },
   PREPARING: { title: 'Being prepared', text: 'Your QR code appears here when the food is ready.' },
-  READY: { title: 'Ready to collect', text: 'Show this code at the counter.' },
+  READY: { title: 'Ready to collect', text: 'Show this code at the counter, then pay.' },
   COLLECTED: { title: 'Collected', text: 'This order is complete.' },
   REJECTED: { title: 'The outlet can’t make this order', text: 'You don’t need to pay. Try another time or outlet.' },
   CANCELLED: { title: 'Order cancelled', text: 'You don’t need to pay.' },
   EXPIRED: { title: 'Order expired', text: 'It was closed because its pickup time passed.' },
   UNCOLLECTED: { title: 'Not collected', text: 'The outlet marked this order as not collected.' },
+}
+
+/** Fills the cart with a past order, at today's prices. */
+function OrderAgain({ order, outletName }: { order: Order; outletName: string }) {
+  const { addItem, clearCart, isEmpty } = useCart()
+  const navigate = useNavigate()
+  const orderAgain = useMutation({
+    mutationFn: () => getMenuItems(order.outlet_id),
+    onSuccess: (menu) => {
+      const lines = order.order_items.map((line) => ({
+        line,
+        item: menu.find((m) => m.id === line.menu_item_id && m.is_available),
+      }))
+      if (!lines.some(({ item }) => item)) return
+      if (!isEmpty && !window.confirm('Replace what’s in your cart with this order?')) return
+      clearCart()
+      for (const { line, item } of lines) {
+        if (!item) continue
+        addItem({
+          menu_item_id: item.id,
+          item_name_snapshot: item.name,
+          unit_price_snapshot: item.price,
+          quantity: line.quantity,
+          preparation_minutes_snapshot: item.preparation_minutes,
+          outlet_id: order.outlet_id,
+          outlet_name: outletName,
+        })
+      }
+      navigate('/cart', { state: { missing: lines.filter(({ item }) => !item).map(({ line }) => line.item_name_snapshot) } })
+    },
+  })
+  const nothingLeft = orderAgain.data && !orderAgain.data.some((m) => m.is_available && order.order_items.some((i) => i.menu_item_id === m.id))
+
+  return (
+    <>
+      <Button className="mt-6 w-full" disabled={orderAgain.isPending} onClick={() => orderAgain.mutate()}>Order again</Button>
+      {(nothingLeft || orderAgain.error) && (
+        <p role="alert" className="mt-3 text-red-700">
+          {orderAgain.error ? errorText(orderAgain.error) : 'Nothing from this order is available right now.'}
+        </p>
+      )}
+    </>
+  )
 }
 
 export function OrderDetailPage() {
@@ -98,6 +144,8 @@ export function OrderDetailPage() {
           {order.order_status !== 'READY' && <span className="tabular-nums">{order.order_number}</span>}
         </p>
       </OrderCard>
+
+      {!ACTIVE_STATUSES.includes(order.order_status) && order.outlets && <OrderAgain order={order} outletName={order.outlets.name} />}
 
       {order.order_status === 'PLACED' && (
         <Button

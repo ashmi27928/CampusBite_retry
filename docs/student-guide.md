@@ -2,11 +2,11 @@
 
 ## Place an order
 
-1. Open **Outlets**, pick one, and add items from its menu. A cart holds items from one outlet at a time.
+1. Open **Outlets**. Each one shows its first free pickup time. Pick one, and add items from its menu. A cart holds items from one outlet at a time.
 2. Open **Cart**, then **Choose pickup time**.
 3. Sign in with your `@srmap.edu.in` Google account.
 4. Choose a day, up to 6 days ahead, and a time. Times too soon for the kitchen are not shown.
-5. Tap **Place order**. You pay at the counter when you collect.
+5. Tap **Place order**. You pay at the counter when you collect, in cash or with the outlet's UPI QR. Online payment is coming soon.
 
 You can have 2 upcoming orders at a time, and place up to 10 in an hour.
 
@@ -28,6 +28,10 @@ Open **My orders** and choose the order. The page updates by itself, up to 30 se
 ## Collect it
 
 When the order is **Ready**, its page shows a QR code. Show it at the counter, or read out the order number, and pay.
+
+## Order it again
+
+Open a finished order and tap **Order again**. It fills your cart at today's prices and tells you if something is no longer available. Then choose a new pickup time.
 
 ## Something not working?
 

@@ -19,7 +19,7 @@ const stepText: Partial<Record<Status, string>> = {
 
 const questions = [
   { q: 'Who can order?', a: 'Anyone with an @srmap.edu.in Google account.' },
-  { q: 'How do I pay?', a: 'At the counter, when you collect. You don’t pay in the app.' },
+  { q: 'How do I pay?', a: 'At the counter when you collect, in cash or with the outlet’s UPI QR. Online payment is coming soon.' },
   { q: 'Can I cancel?', a: 'Yes, until the outlet accepts your order.' },
   { q: 'How far ahead can I order?', a: 'For today or the next six days, if the outlet has times left.' },
   { q: 'How many orders can I have?', a: 'Two upcoming orders at a time.' },

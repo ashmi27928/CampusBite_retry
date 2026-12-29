@@ -13,6 +13,7 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 5. `005_launch.sql`
 6. `006_order_exceptions.sql`
 7. `007_order_safety.sql`
+8. `008_first_slots.sql`
 
 If you ever rerun one of these files, rerun every later one too. Later files replace rules from earlier ones.
 

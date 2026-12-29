@@ -12,7 +12,7 @@
 1. **Accept** it, or **Reject** it if you can't make it. Orders nobody accepts expire after their pickup time.
 2. Tap **Start preparing**, then **Mark ready** when it's done.
 3. When the student arrives, scan their QR code with your phone camera, or find their order number in the list.
-4. Take the payment, then tap **Mark collected**. This also records the order as paid.
+4. Take the payment, then tap **Mark collected**. This also records the order as paid. For UPI, first check that the money reached your own UPI app. A screenshot on the student's phone isn't proof.
 5. If nobody comes, tap **Not collected**.
 
 **Ran out of something?** Open **Manage menu** and switch it to **Sold out**. Students still see it, marked as sold out. Tap a price to change it.

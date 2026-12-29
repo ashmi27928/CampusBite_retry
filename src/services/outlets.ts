@@ -9,6 +9,13 @@ export async function getOutlets(includeInactive = false): Promise<Outlet[]> {
   return (data ?? []) as Outlet[]
 }
 
+/** Outlet id to its first pickup time today or tomorrow. Outlets with none are left out. */
+export async function getFirstSlots(): Promise<Record<string, string>> {
+  const { data, error } = await supabase.rpc('first_slots')
+  if (error) throw error
+  return Object.fromEntries((data as { outlet_id: string; slot_start: string }[]).map((s) => [s.outlet_id, s.slot_start]))
+}
+
 export async function getOutlet(id: string): Promise<Outlet> {
   const { data, error } = await supabase
     .from('outlets')

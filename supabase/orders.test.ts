@@ -222,3 +222,31 @@ test('placing and cancelling over and over is stopped', async () => {
   await expect(place(FAY, idli, 3000, later)).rejects.toThrow(/10 orders in the last hour/)
   expect(await as(FAY, 'select 1 from pickup_slots')).toEqual([])
 })
+
+test('the outlet list gets the first pickup time that is really free', async () => {
+  const id = '00000000-0000-4000-8000-0000000000aa'
+  const first = async () => (await as(null, 'select slot_start from first_slots() where outlet_id = $1', [id]))[0]?.slot_start?.getTime()
+  // Every slot of the next 2 days, from the same function checkout uses
+  const slots = async () => (await as(null, `select slot_start from generate_series(0, 1) d,
+    available_slots($1, (now() at time zone 'Asia/Kolkata')::date + d) order by 1`, [id])).map((r) => r.slot_start.getTime())
+  const set = (sql: string) => db.query(`update outlets set ${sql} where id = $1`, [id])
+
+  await db.query(`insert into outlets (id, name, opening_time, closing_time) values ($1, 'All Day', '00:00', '00:00')`, [id])
+  expect(await first()).toBeUndefined() // nothing on sale
+  await db.query(`insert into menu_items (outlet_id, name, price, preparation_minutes) values ($1, 'Slow', 100, 60), ($1, 'Quick', 100, 20)`, [id])
+  const possible = (await slots()).filter((t) => t >= Date.now() + 20 * 60_000)
+  expect(await first()).toBe(possible[0])
+
+  await db.query(`insert into pickup_slots (outlet_id, slot_start, slot_end, max_orders, reserved_orders)
+    select id, $2::timestamptz, $2::timestamptz + interval '15 minutes', max_orders_per_slot, max_orders_per_slot from outlets where id = $1`,
+    [id, new Date(possible[0]).toISOString()])
+  expect(await first()).toBe(possible[1]) // the first one is full
+
+  // Closed for today: opened and closed again just after midnight
+  await set(`opening_time = '00:00', closing_time = '00:15'`)
+  const [last] = (await slots()).slice(-1)
+  expect(await first()).toBe(last)
+
+  await set('is_paused = true')
+  expect(await first()).toBeUndefined()
+})

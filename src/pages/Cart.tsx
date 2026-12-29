@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '@/contexts/CartContext'
 import { formatPrice } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Stepper } from '@/components/ui/Stepper'
 
 export function CartPage() {
+  const missing: string[] = useLocation().state?.missing ?? [] // set by Order again
   const { cart, increaseQuantity, decreaseQuantity, clearCart, subtotal, isEmpty } = useCart()
 
   if (isEmpty) {
@@ -22,6 +23,10 @@ export function CartPage() {
       <p className="mb-6 mt-1 text-ink-soft">
         From <Link to={`/outlets/${cart.outlet_id}`} className="font-medium text-ink underline underline-offset-4">{cart.outlet_name}</Link>
       </p>
+
+      {missing.length > 0 && (
+        <p role="status" className="card mb-4">Not available right now, so left out: {missing.join(', ')}</p>
+      )}
 
       <ul className="rows">
         {cart.items.map((item) => (

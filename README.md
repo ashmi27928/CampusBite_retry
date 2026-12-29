@@ -6,7 +6,7 @@ Food pre-ordering for the SRM AP campus. Students order ahead and choose a picku
 
 ## What it does
 
-**Students** sign in with their college Google account, order from an outlet's menu, choose a pickup slot, and follow the order until it's ready. They pay at the counter.
+**Students** sign in with their college Google account, order from an outlet's menu, choose a pickup slot, and follow the order until it's ready. They pay at the counter, in cash or with the outlet's UPI QR. Online payment is planned.
 
 **Vendors** accept and prepare orders as they arrive, manage their menu, pause new orders during a rush, and scan a QR code to hand food over.
 

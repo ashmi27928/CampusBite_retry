@@ -2,10 +2,11 @@ import { OutletCard } from '@/components/OutletCard'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
-import { useOutlets } from '@/hooks/useOutlets'
+import { useFirstSlots, useOutlets } from '@/hooks/useOutlets'
 
 export function OutletGrid({ limit }: { limit?: number }) {
   const { data, isLoading, isLoadingError, error, refetch } = useOutlets()
+  const { data: firstSlots } = useFirstSlots()
   const outlets = data ?? []
 
   if (isLoading) {
@@ -31,7 +32,7 @@ export function OutletGrid({ limit }: { limit?: number }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {display.map((outlet) => (
-        <OutletCard key={outlet.id} outlet={outlet} />
+        <OutletCard key={outlet.id} outlet={outlet} firstSlot={firstSlots?.[outlet.id]} />
       ))}
     </div>
   )

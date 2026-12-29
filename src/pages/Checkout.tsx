@@ -183,7 +183,8 @@ export function Checkout() {
           <p className="mt-3 flex justify-between border-t border-line pt-3 text-lg font-semibold">
             <span>Total</span><span className="tabular-nums">{formatPrice(subtotal)}</span>
           </p>
-          <p className="mt-1 text-ink-soft">Pay at the counter when you collect</p>
+          <p className="mt-1 text-ink-soft">Pay at the counter when you collect, in cash or with the outlet’s UPI QR.</p>
+          <p className="text-ink-soft">Online payment: coming soon</p>
         </div>
       </section>
 
