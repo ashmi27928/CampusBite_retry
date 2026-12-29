@@ -6,7 +6,7 @@ import { useSlots } from '@/hooks/useSlots'
 import { supabase } from '@/lib/supabase'
 import { getMenuItems, getOutlet } from '@/services/outlets'
 import { campusDate, campusHour, cn, dayLabel, errorText, formatPrice, pickupParts } from '@/lib/utils'
-import { BackLink } from '@/components/ui/BackLink'
+import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -17,11 +17,6 @@ const dayParts = [
   { label: 'Afternoon', from: 12, to: 17 },
   { label: 'Evening', from: 17, to: 24 },
 ]
-
-const choice =
-  'relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-white transition-colors hover:border-primary active:brightness-90 ' +
-  'has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white ' +
-  'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
 
 export function Checkout() {
   const [searchParams] = useSearchParams()
@@ -89,16 +84,17 @@ export function Checkout() {
   }
 
   return (
-    <div className="page max-w-2xl">
-      <BackLink to="/cart">Back to cart</BackLink>
-      <h1 className="text-4xl">When will you collect it?</h1>
-      <p className="mt-1 text-ink-soft">From {cart.outlet_name}. This order needs about {prepMinutes} minutes to prepare.</p>
-
-      <fieldset className="mt-6 min-w-0">
-        <legend className="mb-2 text-lg font-semibold">Day</legend>
+    <>
+      <PageHead title="When will you collect it?" back={{ to: '/cart', label: 'Back to cart' }}>
+        From {cart.outlet_name}. This order needs about {prepMinutes} minutes to prepare.
+      </PageHead>
+      <div className="page lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-x-12">
+      <div className="min-w-0">
+      <fieldset className="min-w-0">
+        <legend className="mb-2 font-display text-2xl font-bold leading-none">Day</legend>
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1">
           {[0, 1, 2, 3, 4, 5, 6].map(campusDate).map((day) => (
-            <label key={day} className={cn(choice, 'shrink-0 snap-start px-4')}>
+            <label key={day} className="choice min-h-12 shrink-0 snap-start rounded-full px-5">
               <input
                 type="radio"
                 name="pickup-day"
@@ -116,7 +112,7 @@ export function Checkout() {
       </fieldset>
 
       <fieldset className="mt-6 min-w-0">
-        <legend className="mb-2 text-lg font-semibold">Time</legend>
+        <legend className="mb-2 font-display text-2xl font-bold leading-none">Time</legend>
         {slotsLoading ? (
           <div role="status" aria-label="Loading times"><Skeleton className="h-48" /></div>
         ) : slotsError ? (
@@ -142,7 +138,7 @@ export function Checkout() {
                         key={s.slot_start}
                         // Four quarters per row, so each row is one hour
                         style={i === 0 ? { gridColumnStart: Math.floor(Number(s.time.split(':')[1]) / 15) + 1 } : undefined}
-                        className={cn(choice, 'flex-col', s.remaining <= 0 && 'cursor-not-allowed border-transparent bg-transparent text-ink-soft hover:border-transparent')}
+                        className={cn('choice min-h-14 flex-col rounded-xl', s.remaining <= 0 && 'cursor-not-allowed border-transparent bg-transparent text-ink-soft hover:border-transparent')}
                       >
                         <input
                           type="radio"
@@ -155,7 +151,7 @@ export function Checkout() {
                             setError('')
                           }}
                         />
-                        <span className="text-lg font-medium tabular-nums leading-tight">
+                        <span className="text-lg font-semibold tabular-nums leading-tight">
                           {s.time}<span className="sr-only"> {s.period}</span>
                         </span>
                         {s.remaining <= 5 && <span className="text-xs">{s.remaining > 0 ? `${s.remaining} left` : 'Full'}</span>}
@@ -168,9 +164,10 @@ export function Checkout() {
           </div>
         )}
       </fieldset>
+      </div>
 
-      <section className="mt-8">
-        <h2 className="mb-2 text-lg">Your order</h2>
+      <section className="mt-8 lg:mt-0">
+        <h2 className="mb-2 text-2xl">Your order</h2>
         <div className="card">
           <ul className="space-y-1">
             {cart.items.map((item) => (
@@ -188,23 +185,24 @@ export function Checkout() {
         </div>
       </section>
 
-      <div className="action-bar mt-6">
+      <div className="on-dark action-bar mt-6 lg:col-span-2">
         <div className="min-w-0" role="status">
           {error ? (
-            <p className="font-medium text-red-700">{error}</p>
+            <p className="font-semibold text-tint-pink">{error}</p>
           ) : chosen ? (
             <p>
               <span className="block text-lg font-semibold leading-tight">{chosen.time} {chosen.period}</span>
-              <span className="block text-sm text-ink-soft">{dayLabel(date)}</span>
+              <span className="block text-sm">{dayLabel(date)}</span>
             </p>
           ) : (
-            <p className="text-ink-soft">No time chosen yet</p>
+            <p>No time chosen yet</p>
           )}
         </div>
-        <Button className="shrink-0" onClick={handlePlaceOrder} disabled={loading}>
+        <Button variant="accent" className="shrink-0" onClick={handlePlaceOrder} disabled={loading}>
           {loading ? 'Placing order…' : 'Place order'}
         </Button>
       </div>
-    </div>
+      </div>
+    </>
   )
 }

@@ -70,6 +70,7 @@ export function docsUrl(page: string) {
 /** What a student needs to know about an outlet right now. */
 export function openingStatus(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'opening_time' | 'closing_time'>) {
   if (outlet.is_paused) return 'Not taking new orders right now'
+  if (!outlet.opening_time || !outlet.closing_time) return 'Opening hours not set yet'
   return isOpenNow(outlet) ? `Open until ${formatTime(outlet.closing_time)}` : `Closed, opens ${formatTime(outlet.opening_time)}`
 }
 

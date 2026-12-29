@@ -4,12 +4,12 @@ import { cn } from '@/lib/utils'
 export function Button({ children, className = '', variant = 'primary', asChild = false, disabled = false, onClick }: {
   children: React.ReactNode
   className?: string
-  variant?: 'primary' | 'outline' | 'ghost'
+  variant?: 'primary' | 'accent' | 'outline' | 'ghost'
   asChild?: boolean
   disabled?: boolean
   onClick?: () => void
 }) {
-  const classes = cn({ primary: 'btn-primary', outline: 'btn-outline', ghost: 'btn-ghost' }[variant], className)
+  const classes = cn({ primary: 'btn-primary', accent: 'btn-accent', outline: 'btn-outline', ghost: 'btn-ghost' }[variant], className)
 
   if (asChild && isValidElement<{ className?: string }>(children)) {
     return cloneElement(children, { className: cn(classes, children.props.className) })

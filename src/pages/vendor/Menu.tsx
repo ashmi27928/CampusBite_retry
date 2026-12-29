@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { addMenuItem, deleteMenuItem, getMenuItems, updateMenuItem } from '@/services/outlets'
+import { matchesSearch } from '@/lib/menu'
 import { errorText, formatPrice } from '@/lib/utils'
 import type { MenuItem } from '@/types/database'
 import { dietLabels } from '@/components/DietMark'
-import { BackLink } from '@/components/ui/BackLink'
+import { PageHead } from '@/components/PageHead'
+import { SearchField } from '@/components/SearchField'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { PageSkeleton } from '@/components/ui/Skeleton'
@@ -16,6 +18,7 @@ export function VendorMenu() {
   const outletId = useAuth().profile?.outlet_id
   const qc = useQueryClient()
   const [message, setMessage] = useState('')
+  const [search, setSearch] = useState('')
 
   const { data: items = [], isLoading, isLoadingError, error, refetch } = useQuery({
     queryKey: ['menu-items', outletId],
@@ -60,12 +63,12 @@ export function VendorMenu() {
   const categories = [...new Set(items.map((i) => i.menu_categories?.name).filter(Boolean))]
 
   return (
-    <div className="page max-w-3xl">
-      <BackLink to="/vendor">Back to orders</BackLink>
-      <h1 className="mb-6 text-4xl">Menu</h1>
+    <>
+      <PageHead title="Menu" back={{ to: '/vendor', label: 'Back to orders' }} tone="plum" className="max-w-3xl" />
+      <div className="page max-w-3xl">
 
       <details className="card mb-6" open={items.length === 0}>
-        <summary className="cursor-pointer py-1 text-lg font-medium">Add an item</summary>
+        <summary className="cursor-pointer py-1 text-lg font-semibold">Add an item</summary>
         <form onSubmit={handleAdd} autoComplete="off" className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="font-medium">Item name
           <input name="name" required pattern=".*\S.*" className="input mt-1 font-normal" />
@@ -95,11 +98,13 @@ export function VendorMenu() {
 
       {message && <p role="alert" className="card sticky top-20 z-20 mb-4 text-red-700">{message}</p>}
 
-      <ul className="rows">
-        {items.map((item) => (
+      {items.length > 8 && <SearchField label="Search your menu" className="mb-4" value={search} onChange={(e) => setSearch(e.target.value)} />}
+
+      <ul className="rows empty:hidden">
+        {items.filter((item) => matchesSearch(item, search.trim())).map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-4 py-3">
             <div className="min-w-0">
-              <p className="break-words text-lg font-medium leading-snug">{item.name}</p>
+              <p className="break-words text-lg font-semibold leading-snug">{item.name}</p>
               <p className="text-ink-soft">
                 {item.menu_categories?.name ?? 'Other'}, {item.preparation_minutes} min
               </p>
@@ -154,6 +159,7 @@ export function VendorMenu() {
           </li>
         ))}
       </ul>
-    </div>
+      </div>
+    </>
   )
 }

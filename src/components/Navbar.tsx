@@ -18,8 +18,8 @@ export function Navbar() {
 
   return (
       <header className="sticky top-0 z-40 border-b border-line bg-white">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 md:h-16">
-          <Link to="/" translate="no" className="flex min-h-11 items-center gap-2 font-display text-xl font-semibold">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 md:h-16">
+          <Link to="/" translate="no" className="flex min-h-11 items-center gap-2 font-display text-2xl font-bold">
             <img src="/favicon.svg" alt="" width={28} height={28} />
             CampusBite
           </Link>
@@ -41,14 +41,14 @@ export function Navbar() {
                 key={to}
                 to={to}
                 className={({ isActive }) => cn(
-                  'relative flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors active:bg-ink/10 md:h-11 md:flex-none md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-base',
-                  isActive ? 'font-semibold text-primary md:bg-page' : 'text-ink-soft hover:text-ink'
+                  'relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors active:bg-ink/10 md:h-11 md:flex-none md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base',
+                  isActive ? 'font-semibold text-primary md:bg-mango [&>svg]:bg-mango' : 'text-ink-soft hover:text-ink'
                 )}
               >
-                <Icon size={20} strokeWidth={1.75} aria-hidden />
+                <Icon size={20} strokeWidth={1.75} className="box-content rounded-full px-4 py-1 transition-colors md:p-0" aria-hidden />
                 {label}
                 {to === '/cart' && itemCount > 0 && (
-                  <span className="absolute left-1/2 top-1.5 ml-1.5 min-w-5 rounded-full bg-primary px-1 text-center text-xs font-semibold leading-5 text-white md:static md:ml-0">
+                  <span className="absolute left-1/2 top-1 ml-2 min-w-5 rounded-full bg-primary px-1 text-center text-xs font-semibold leading-5 text-white md:static md:ml-0">
                     {itemCount}<span className="sr-only"> items</span>
                   </span>
                 )}

@@ -9,6 +9,8 @@
 2. Tap **Turn on sound**. It only plays while this page is open, and you need to turn it on again after a reload.
 
 **For each order**
+The Vendor page groups orders into **New**, **In the kitchen** and **Ready to collect**.
+
 1. **Accept** it, or **Reject** it if you can't make it. Orders nobody accepts expire after their pickup time.
 2. Tap **Start preparing**, then **Mark ready** when it's done.
 3. When the student arrives, scan their QR code with your phone camera, or find their order number in the list.

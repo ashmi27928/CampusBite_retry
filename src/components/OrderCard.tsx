@@ -15,15 +15,15 @@ export const steps: { status: Status; label: string }[] = [
 /** Used wherever an order is shown. */
 export function OrderCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('rounded-xl border border-line bg-white p-5', className)}>{children}</div>
+    <div className={cn('rounded-2xl border border-line bg-white p-5', className)}>{children}</div>
   )
 }
 
 export function PickupTime({ time, period, day }: ReturnType<typeof pickupParts>) {
   return (
-    <p className="flex items-baseline gap-2">
-      <span className="pickup-time text-6xl">{time}</span>
-      <span className="text-lg text-ink-soft">{period}, {/^To/.test(day) ? day.toLowerCase() : day}</span>
+    <p className="flex items-center gap-2">
+      <span className="pickup-time text-6xl min-[360px]:text-7xl">{time}</span>
+      <span className="font-semibold leading-tight">{period}<br />{day}</span>
     </p>
   )
 }
@@ -40,7 +40,7 @@ export function OrderSteps({ status, compact = false }: { status: Status; compac
           aria-current={i === current ? 'step' : undefined}
           className={cn('text-xs sm:text-sm', i === current ? 'font-semibold text-ink' : 'text-ink-soft')}
         >
-          <div className={cn('mb-2 h-1.5', 'rounded-full', i <= current ? 'bg-primary' : 'bg-line')} />
+          <div className={cn('mb-2 h-2 rounded-full', i <= current ? 'bg-primary' : 'bg-line')} />
           {compact ? <span className="sr-only">{s.label}</span> : s.label}
         </li>
       ))}

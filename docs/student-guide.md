@@ -2,7 +2,7 @@
 
 ## Place an order
 
-1. Open **Outlets**. Each one shows its first free pickup time. Pick one, and add items from its menu. A cart holds items from one outlet at a time.
+1. Open **Outlets**. Each one shows its first free pickup time. You can also search for a dish across all outlets. Pick one, and add items from its menu. Long menus have a search box and a **Veg only** button, and dishes with sizes let you choose one. A cart holds items from one outlet at a time.
 2. Open **Cart**, then **Choose pickup time**.
 3. Sign in with your `@srmap.edu.in` Google account.
 4. Choose a day, up to 6 days ahead, and a time. Times too soon for the kitchen are not shown.

@@ -39,6 +39,18 @@ export async function getMenuItems(outletId: string): Promise<MenuItemWithCatego
   return (data ?? []).sort((a, b) => position(a) - position(b))
 }
 
+/** Everything on sale, for searching across outlets. */
+export async function getAllMenuItems() {
+  // shortcut: Supabase returns at most 1,000 rows, search in the database once the menus pass that
+  const { data, error } = await supabase
+    .from('menu_items')
+    .select('id, name, price, outlet_id, menu_categories(name)')
+    .eq('is_available', true)
+    .order('name')
+  if (error) throw error
+  return data as unknown as (Pick<MenuItem, 'id' | 'name' | 'price' | 'outlet_id'> & { menu_categories: { name: string } | null })[]
+}
+
 export async function updateMenuItem(id: string, changes: Partial<Pick<MenuItem, 'price' | 'is_available' | 'diet'>>) {
   const { error } = await supabase.from('menu_items').update(changes).eq('id', id)
   if (error) throw error

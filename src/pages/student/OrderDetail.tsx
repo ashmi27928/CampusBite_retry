@@ -5,8 +5,8 @@ import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrde
 import { getMenuItems } from '@/services/outlets'
 import { errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
-import { Plate, platePortions } from '@/components/Plate'
-import { BackLink } from '@/components/ui/BackLink'
+import { FoodTile, foodFor } from '@/components/Food'
+import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { QRCodeComponent } from '@/components/ui/QRCode'
@@ -89,19 +89,18 @@ export function OrderDetailPage() {
   const { title, text } = messages[order.order_status]
 
   return (
-    <div className="page max-w-md">
-      <div className="flex items-center justify-between">
-        <BackLink to="/student/orders">My orders</BackLink>
-        <Button variant="ghost" className="-mr-3 -mt-3 px-3" onClick={() => refetch()} disabled={isFetching}>
-          {isFetching ? 'Refreshing…' : 'Refresh'}
-        </Button>
-      </div>
-
+    <>
+      <PageHead
+        title={title}
+        live
+        back={{ to: '/student/orders', label: 'My orders' }}
+        tone={order.order_status === 'READY' ? 'leaf' : ACTIVE_STATUSES.includes(order.order_status) ? 'mango' : 'plain'}
+        className="max-w-md"
+      >
+        {text}
+      </PageHead>
+      <div className="page max-w-md md:pt-6">
       <StaleNotice query={query} />
-      <div role="status" className="mb-5">
-        <h1 className="text-4xl">{title}</h1>
-        <p className="mt-1 text-lg text-ink-soft">{text}</p>
-      </div>
 
       <OrderCard>
         {order.order_status === 'READY' && (
@@ -110,17 +109,18 @@ export function OrderDetailPage() {
               {/* A link, so any phone camera opens the vendor's collect page */}
               <QRCodeComponent value={`${window.location.origin}/vendor/orders/${order.id}`} size={260} />
             </div>
-            <p className="text-center text-xl font-semibold tabular-nums">{order.order_number}</p>
+            <p className="text-center font-display text-3xl font-bold leading-none">{order.order_number}</p>
             <div className="rule" />
           </>
         )}
 
-        {['PLACED', 'ACCEPTED', 'PREPARING'].includes(order.order_status) && (
-          <Plate filled={platePortions(order.order_status)} className="mx-auto mb-6 w-52" />
-        )}
-
-        <p className="mb-3 text-lg font-medium">{order.outlets?.name ?? 'Outlet'}</p>
-        <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="mb-2 text-lg font-semibold">{order.outlets?.name ?? 'Outlet'}</p>
+            <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
+          </div>
+          <FoodTile kind={foodFor(`${order.order_items.map((i) => i.item_name_snapshot).join(' ')} ${order.outlets?.name}`)} className="h-20 w-20 max-[359px]:hidden" />
+        </div>
         <div className="mt-6 empty:hidden"><OrderSteps status={order.order_status} /></div>
 
         <div className="rule" />
@@ -160,6 +160,10 @@ export function OrderDetailPage() {
         </Button>
       )}
       {updateStatus.error && <p role="alert" className="mt-3 text-red-700">{errorText(updateStatus.error)}</p>}
-    </div>
+      <Button variant="ghost" className="mt-4 w-full" onClick={() => refetch()} disabled={isFetching}>
+        {isFetching ? 'Refreshing…' : 'Refresh'}
+      </Button>
+      </div>
+    </>
   )
 }

@@ -2,7 +2,7 @@ import type { MenuItem } from '@/types/database'
 
 export const dietLabels: Record<NonNullable<MenuItem['diet']>, string> = { veg: 'Veg', egg: 'Egg', nonveg: 'Non-veg' }
 
-const colors = { veg: '#1B5E34', egg: '#8A5A00', nonveg: '#8B2A16' }
+const colors = { veg: '#1E6B3A', egg: '#8A5A00', nonveg: '#8B2A16' }
 
 /** The square mark used on Indian menus: a dot for veg, a triangle for the rest. Always with the word. */
 export function DietMark({ diet }: { diet: MenuItem['diet'] }) {

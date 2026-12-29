@@ -8,22 +8,25 @@ export default {
   ],
   theme: {
     extend: {
-      // Steel, banana leaf and ink. Food colours stay inside the Plate drawing.
+      // Mango and plum carry the brand. Tints sit behind the food drawings.
       colors: {
-        page: '#F3F5F3',
-        line: '#DCE1DD',
+        page: '#F8F4F7',
+        line: '#E6DCE3',
+        mango: '#FFC72C',
+        leaf: '#1E6B3A',
+        tint: { pink: '#FFD3C9', blue: '#D3E5F7', green: '#CDE9D0' },
         ink: {
-          DEFAULT: '#18211C',
-          soft: '#55605A',
+          DEFAULT: '#2A0B20',
+          soft: '#6B4F62',
         },
         primary: {
-          DEFAULT: '#1B5E34',
-          dark: '#134526',
+          DEFAULT: '#4B1238',
+          dark: '#350A27',
         },
       },
       fontFamily: {
-        sans: ['Mukta', 'sans-serif'],
-        display: ['"Baloo 2 Variable"', 'sans-serif'],
+        sans: ['"Figtree Variable"', 'sans-serif'],
+        display: ['Khand', 'sans-serif'],
       },
       transitionDuration: {
         DEFAULT: '200ms',

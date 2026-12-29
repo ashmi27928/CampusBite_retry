@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { Plate } from '@/components/Plate'
+import { FoodTile } from '@/components/Food'
 import { errorText } from '@/lib/utils'
 
 // Google sends sign-in errors back in the URL; read them before supabase-js cleans it up
@@ -31,16 +31,22 @@ export function Login() {
   }
 
   return (
-    <div className="page flex max-w-sm flex-col gap-6 md:pt-16">
-      <Plate filled={4} className="w-40" />
+    <div className="grid min-h-[calc(100svh-7.5rem-env(safe-area-inset-bottom))] grid-rows-[1fr_auto] bg-mango text-primary md:min-h-[calc(100svh-4rem)] md:grid-cols-2 md:grid-rows-1">
+      <div className="mx-auto grid w-full max-w-md grid-cols-3 content-center gap-3 p-6" aria-hidden>
+        {(['samosa', 'coffee', 'pizza', 'momos', 'biryani', 'shake'] as const).map((kind) => (
+          <FoodTile key={kind} kind={kind} className="aspect-square w-full rounded-2xl" />
+        ))}
+      </div>
+      <div className="flex flex-col justify-center gap-6 bg-white px-6 py-10 text-ink max-md:rounded-t-3xl md:px-16">
       <div>
-        <h1 className="text-4xl">Sign in to order</h1>
+        <h1 className="text-5xl md:text-6xl">Sign in to order</h1>
         <p className="mt-2 text-lg text-ink-soft">Use your college Google account. No password needed.</p>
       </div>
       {error && <p role="alert" className="card text-red-700">{error}</p>}
-      <button onClick={handleSignIn} disabled={loading || redirecting} className="btn-primary min-h-12 text-lg">
+      <button onClick={handleSignIn} disabled={loading || redirecting} className="btn-primary min-h-14 max-w-sm text-lg">
         {redirecting ? 'Opening Google…' : 'Continue with Google'}
       </button>
+      </div>
     </div>
   )
 }

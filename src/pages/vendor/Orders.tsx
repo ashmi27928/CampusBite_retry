@@ -4,10 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOrder, useOutletOrders, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { getOutlet, setOutletPaused } from '@/services/outlets'
-import { errorText, formatPrice, pickupParts } from '@/lib/utils'
+import { cn, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { PickupTime, OrderCard } from '@/components/OrderCard'
-import { BackLink } from '@/components/ui/BackLink'
+import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -22,6 +22,12 @@ const confirmText: Partial<Record<Status, (orderNumber: string) => string>> = {
   REJECTED: (n) => `Reject order ${n}? The student will see that you can’t make it.`,
   UNCOLLECTED: (n) => `Mark order ${n} as not collected?`,
 }
+
+const columns: { title: string; statuses: Status[] }[] = [
+  { title: 'New', statuses: ['PLACED'] },
+  { title: 'In the kitchen', statuses: ['ACCEPTED', 'PREPARING'] },
+  { title: 'Ready to collect', statuses: ['READY'] },
+]
 
 const actions: Partial<Record<Status, { status: Status; label: string }[]>> = {
   PLACED: [{ status: 'ACCEPTED', label: 'Accept' }, { status: 'REJECTED', label: 'Reject' }],
@@ -126,8 +132,8 @@ function PauseButton({ outletId }: { outletId: string }) {
   if (!outlet) return null
 
   return (
-    <div className="card mb-6 flex flex-wrap items-center justify-between gap-3">
-      <span role="status" className={outlet.is_paused ? 'font-medium text-red-700' : 'font-medium text-primary'}>
+    <div className="card mb-8 flex flex-wrap items-center justify-between gap-3">
+      <span role="status" className={outlet.is_paused ? 'text-lg font-semibold text-red-700' : 'text-lg font-semibold text-leaf'}>
         {outlet.is_paused ? 'Paused. Students cannot place new orders' : 'Taking new orders'}
       </span>
       <Button variant={outlet.is_paused ? 'primary' : 'outline'} disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
@@ -151,22 +157,43 @@ export function VendorOrders() {
   const { active = [], finished = [] } = data ?? {}
 
   return (
-    <div className="page">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl">Orders</h1>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
-          <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
-        </div>
-      </div>
+    <>
+      <PageHead
+        title="Orders"
+        tone="plum"
+       
+        aside={
+          <div className="flex gap-2">
+            <Button variant="accent" onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
+            <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
+          </div>
+        }
+      />
+      <div className="page">
       <StaleNotice query={query} />
       <PauseButton outletId={outletId} />
       {active.length === 0
         ? <EmptyState title="No active orders" hint="New orders appear here on their own." />
-        : <div className="grid items-start gap-4 md:grid-cols-2">{active.map((o) => <VendorOrderCard key={o.id} order={o} />)}</div>}
+        : (
+          <div className="grid items-start gap-x-5 gap-y-8 lg:grid-cols-3">
+            {columns.map(({ title, statuses }) => {
+              const orders = active.filter((o) => statuses.includes(o.order_status))
+              return (
+                <section key={title} className={cn('space-y-4', orders.length === 0 && 'max-lg:hidden')}>
+                  <h2 className="flex items-center justify-between text-3xl">
+                    {title}
+                    <span className="min-w-9 rounded-full bg-primary px-2.5 py-1 text-center text-2xl leading-none text-white">{orders.length}</span>
+                  </h2>
+                  {orders.length === 0 && <p className="rounded-2xl border border-dashed border-ink/30 p-5 text-ink-soft">No orders here</p>}
+                  {orders.map((o) => <VendorOrderCard key={o.id} order={o} />)}
+                </section>
+              )
+            })}
+          </div>
+        )}
       {finished.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-3 text-2xl">Recently finished</h2>
+          <h2 className="mb-3 text-3xl">Recently finished</h2>
           <ul className="rows">
             {finished.map((o) => {
               const { time, period, day } = pickupParts(o.scheduled_pickup_at)
@@ -174,7 +201,7 @@ export function VendorOrders() {
                 <li key={o.id}>
                   <Link to={`/vendor/orders/${o.id}`} className="flex items-center justify-between gap-4 py-3 hover:underline">
                     <span className="min-w-0">
-                      <span className="block font-medium tabular-nums">{o.order_number}, {formatPrice(o.total_amount)}</span>
+                      <span className="block font-semibold tabular-nums">{o.order_number}, {formatPrice(o.total_amount)}</span>
                       <span className="block text-ink-soft">{day}, {time} {period}</span>
                     </span>
                     <OrderStatusBadge status={o.order_status} />
@@ -185,7 +212,8 @@ export function VendorOrders() {
           </ul>
         </section>
       )}
-    </div>
+      </div>
+    </>
   )
 }
 
@@ -197,11 +225,12 @@ export function VendorOrderPage() {
   if (isLoading) return <PageSkeleton />
 
   return (
-    <div className="page max-w-md">
-      <h1 className="sr-only">Order</h1>
-      <BackLink to="/vendor">All orders</BackLink>
+    <>
+      <PageHead title={order ? `Order ${order.order_number}` : 'Order'} back={{ to: '/vendor', label: 'All orders' }} tone="plum" className="max-w-md" />
+      <div className="page max-w-md">
       {isLoadingError && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
       {order && <VendorOrderCard order={order} />}
-    </div>
+      </div>
+    </>
   )
 }

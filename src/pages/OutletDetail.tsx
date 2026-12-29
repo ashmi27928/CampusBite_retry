@@ -1,10 +1,14 @@
-import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getMenuItems, getOutlet } from '@/services/outlets'
 import { useCart } from '@/contexts/CartContext'
+import { groupOptions, matchesSearch } from '@/lib/menu'
 import { cn, formatPrice, isOpenNow, openingStatus } from '@/lib/utils'
 import { DietMark } from '@/components/DietMark'
-import { BackLink } from '@/components/ui/BackLink'
+import { FoodTile, foodFor } from '@/components/Food'
+import { PageHead } from '@/components/PageHead'
+import { SearchField } from '@/components/SearchField'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -12,10 +16,80 @@ import { PageSkeleton } from '@/components/ui/Skeleton'
 import { Stepper } from '@/components/ui/Stepper'
 
 type MenuItem = Awaited<ReturnType<typeof getMenuItems>>[number]
+type Dish = ReturnType<typeof groupOptions<MenuItem>>[number]
+
+function DishRow({ dish, paused, onAdd }: { dish: Dish; paused: boolean; onAdd: (item: MenuItem) => void }) {
+  const { cart, increaseQuantity, decreaseQuantity } = useCart()
+  const quantityOf = (item: MenuItem) => cart.items.find((i) => i.menu_item_id === item.id)?.quantity ?? 0
+  const [chosenId, setChosenId] = useState(
+    () => (dish.options.find((o) => quantityOf(o.item) > 0) ?? dish.options.find((o) => o.item.is_available) ?? dish.options[0]).item.id
+  )
+  const { item } = dish.options.find((o) => o.item.id === chosenId) ?? dish.options[0]
+  const quantity = quantityOf(item)
+
+  return (
+    <li
+      className="py-4"
+      onClick={(e) => {
+        // "Add" and the stepper replace each other, which would drop keyboard focus
+        const row = e.currentTarget
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body) row.querySelector<HTMLElement>('button:last-of-type')?.focus()
+        })
+      }}
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h3 className="break-words text-lg font-semibold leading-snug">{dish.name}</h3>
+          {item.description && <p className="text-ink-soft">{item.description}</p>}
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-ink-soft">
+            <span className="text-lg font-semibold tabular-nums text-ink">{formatPrice(item.price)}</span>
+            <DietMark diet={item.diet} />
+            {!!item.preparation_minutes && <span>{item.preparation_minutes} min</span>}
+            {!item.is_available && quantity > 0 && <span>Sold out</span>}
+          </p>
+        </div>
+        {quantity > 0 ? (
+          <Stepper
+            name={item.name}
+            quantity={quantity}
+            onAdd={() => increaseQuantity(item.id)}
+            onRemove={() => decreaseQuantity(item.id)}
+          />
+        ) : !item.is_available ? (
+          <span className="shrink-0 text-ink-soft">Sold out</span>
+        ) : !paused && (
+          <button onClick={() => onAdd(item)} aria-label={`Add ${item.name}`} className="btn-outline shrink-0">Add</button>
+        )}
+      </div>
+      {dish.options.length > 1 && (
+        <fieldset className="mt-2 flex flex-wrap gap-2">
+          <legend className="sr-only">Options for {dish.name}</legend>
+          {dish.options.map(({ label, item: option }) => (
+            <label key={option.id} className="choice min-h-11 rounded-full px-4">
+              <input
+                type="radio"
+                name={`option-${dish.options[0].item.id}`}
+                className="sr-only"
+                checked={option.id === item.id}
+                onChange={() => setChosenId(option.id)}
+              />
+              {label || formatPrice(option.price)}
+              {quantityOf(option) > 0 && <span className="ml-1.5 tabular-nums">× {quantityOf(option)}</span>}
+            </label>
+          ))}
+        </fieldset>
+      )}
+    </li>
+  )
+}
 
 export default function OutletDetail() {
   const { outletId } = useParams()
-  const { addItem, increaseQuantity, decreaseQuantity, switchOutletConfirmation, cart, itemCount, subtotal } = useCart()
+  const { addItem, switchOutletConfirmation, cart, itemCount, subtotal } = useCart()
+  const [params, setParams] = useSearchParams()
+  const search = params.get('q') ?? ''
+  const [vegOnly, setVegOnly] = useState(false)
 
   const { data: outlet, isLoading: outletLoading } = useQuery({
     queryKey: ['outlet', outletId],
@@ -58,95 +132,92 @@ export default function OutletDetail() {
 
   // Group menu items by category
   const categories: Record<string, MenuItem[]> = {}
-  menuItems.forEach((item) => {
+  const shown = menuItems.filter((item) => (!vegOnly || item.diet === 'veg') && matchesSearch(item, search.trim()))
+  shown.forEach((item) => {
     const cat = item.menu_categories?.name || 'Other'
     if (!categories[cat]) categories[cat] = []
     categories[cat].push(item)
   })
 
-  return (
-    <div className="page max-w-3xl">
-      <BackLink to="/outlets">All outlets</BackLink>
-      {outlet.banner_url && (
-        <img src={outlet.banner_url} alt="" width={736} height={192} className="mb-4 h-48 w-full rounded-lg object-cover" />
-      )}
-      <h1 className="text-4xl">{outlet.name}</h1>
-      {outlet.location && <p className="mt-1 text-lg text-ink-soft">{outlet.location}</p>}
-      <p className={cn('mt-1 font-medium', isOpenNow(outlet) ? 'text-primary' : 'text-ink-soft')}>
-        {openingStatus(outlet)}{!isOpenNow(outlet) && !outlet.is_paused && '. You can still order for later.'}
-      </p>
+  const names = Object.keys(categories)
+  const paused = !!outlet.is_paused
 
+  return (
+    <>
+      <PageHead
+        title={outlet.name}
+        back={{ to: '/outlets', label: 'All outlets' }}
+        className="max-w-3xl"
+        aside={<FoodTile kind={foodFor(`${outlet.description ?? ''} ${outlet.name}`)} className="hidden h-28 w-28 sm:flex" />}
+      >
+        {outlet.location && <p>{outlet.location}</p>}
+        <p className="font-semibold">
+          {openingStatus(outlet)}{paused ? '. You can still read the menu.' : outlet.opening_time && !isOpenNow(outlet) && '. You can still order for later.'}
+        </p>
+      </PageHead>
+
+      {menuItems.length > 0 && (
+        <div className="sticky top-14 z-20 border-b border-line bg-white md:top-16">
+          <div className="mx-auto max-w-3xl px-4 pt-3">
+            <div className="flex gap-2">
+              <SearchField
+                label="Search this menu"
+                className="min-w-0 flex-1"
+                value={search}
+                onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
+              />
+              <button
+                aria-pressed={vegOnly}
+                onClick={() => setVegOnly(!vegOnly)}
+                className={cn('btn-outline shrink-0 px-4', vegOnly && 'border-leaf bg-leaf text-white hover:border-leaf')}
+              >
+                Veg only
+              </button>
+            </div>
+            {names.length > 1 ? (
+              <nav aria-label="Menu sections" className="-mx-4 flex overflow-x-auto px-2 [scrollbar-width:none] md:[scrollbar-width:thin]">
+                {names.map((name, i) => (
+                  <a key={name} href={`#section-${i}`} className="flex min-h-12 shrink-0 items-center px-2.5 font-semibold text-primary hover:underline">{name}</a>
+                ))}
+              </nav>
+            ) : <div className="h-3" />}
+          </div>
+        </div>
+      )}
+
+      <div className="page max-w-3xl md:pt-6">
       {menuFailed && <ErrorState message="The menu did not load. Check your connection." onRetry={() => refetch()} />}
       {!menuFailed && menuItems.length === 0 && <EmptyState title="Nothing on the menu right now" hint="Check back later, or try another outlet." />}
-
-      {Object.keys(categories).length > 3 && (
-        <nav aria-label="Menu sections" className="mt-6 flex flex-wrap gap-x-5">
-          {Object.keys(categories).map((name, i) => (
-            <a key={name} href={`#section-${i}`} className="py-2 font-medium text-primary underline underline-offset-4">{name}</a>
-          ))}
-        </nav>
+      {menuItems.length > 0 && shown.length === 0 && (
+        <EmptyState title="Nothing matches" hint={vegOnly ? 'Try a shorter word, or turn off Veg only.' : 'Try a shorter word.'} />
       )}
 
       {Object.entries(categories).map(([categoryName, items], i) => (
-        <section key={categoryName} id={`section-${i}`} className="mt-8">
-          <h2 className="mb-3 text-2xl">{categoryName}</h2>
+        <section key={categoryName} id={`section-${i}`} className="mb-8 scroll-mt-28">
+          <div className="mb-3 flex items-center gap-3">
+            <FoodTile kind={foodFor(`${categoryName} ${items[0].name}`)} className="h-14 w-14" />
+            <h2 className="min-w-0 text-3xl">{categoryName}</h2>
+          </div>
           <ul className="rows">
-            {items.map((item) => {
-              const quantity = cart.items.find((i) => i.menu_item_id === item.id)?.quantity ?? 0
-              return (
-                <li
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 py-4"
-                  onClick={(e) => {
-                    // "Add" and the stepper replace each other, which would drop keyboard focus
-                    const row = e.currentTarget
-                    requestAnimationFrame(() => {
-                      if (document.activeElement === document.body) row.querySelector<HTMLElement>('button:last-of-type')?.focus()
-                    })
-                  }}
-                >
-                  <div className="min-w-0">
-                    <h3 className="break-words text-lg font-medium leading-snug">{item.name}</h3>
-                    {item.description && <p className="text-ink-soft">{item.description}</p>}
-                    <p className="flex flex-wrap items-center gap-x-3 text-ink-soft">
-                      <span className="font-medium tabular-nums text-ink">{formatPrice(item.price)}</span>
-                      <DietMark diet={item.diet} />
-                      {!!item.preparation_minutes && <span>{item.preparation_minutes} min</span>}
-                      {!item.is_available && quantity > 0 && <span>Sold out</span>}
-                    </p>
-                  </div>
-                  {quantity > 0 ? (
-                    <Stepper
-                      name={item.name}
-                      quantity={quantity}
-                      onAdd={() => increaseQuantity(item.id)}
-                      onRemove={() => decreaseQuantity(item.id)}
-                    />
-                  ) : !item.is_available ? (
-                    <span className="shrink-0 text-ink-soft">Sold out</span>
-                  ) : (
-                    <button onClick={() => handleAddItem(item)} aria-label={`Add ${item.name}`} className="btn-outline shrink-0">Add</button>
-                  )}
-                </li>
-              )
-            })}
+            {groupOptions(items).map((dish) => <DishRow key={dish.name} dish={dish} paused={paused} onAdd={handleAddItem} />)}
           </ul>
         </section>
       ))}
 
       {itemCount > 0 && (
-        <div className="action-bar mt-8">
+        <div className="on-dark action-bar">
           <p className="min-w-0">
             <span className="block text-lg font-semibold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
-            <span className="block truncate text-sm text-ink-soft">
+            <span className="block truncate text-sm">
               {itemCount} {itemCount === 1 ? 'item' : 'items'}{cart.outlet_id !== outlet.id && ` from ${cart.outlet_name}`}
             </span>
           </p>
-          <Button asChild className="shrink-0">
+          <Button asChild variant="accent" className="shrink-0">
             <Link to="/cart">View cart</Link>
           </Button>
         </div>
       )}
-    </div>
+      </div>
+    </>
   )
 }
