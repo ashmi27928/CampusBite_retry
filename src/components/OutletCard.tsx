@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Outlet } from '@/types/database'
 import { cn } from '@/lib/utils'
 import { formatTime } from '@/lib/utils'
@@ -43,12 +44,9 @@ export function OutletCard({ outlet }: OutletCardProps) {
       <p className="text-xs text-brown-500 mb-3">
         {formatTime(outlet.opening_time)} – {formatTime(outlet.closing_time)}
       </p>
-      <button
-        className="w-full btn-primary"
-        disabled={!open}
-      >
-        {open ? 'View Menu' : 'Closed'}
-      </button>
+      <Link to={`/outlets/${outlet.id}`} className="block w-full text-center btn-primary">
+        View Menu
+      </Link>
     </article>
   )
 }

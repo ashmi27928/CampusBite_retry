@@ -1,13 +1,27 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
 
-interface NavbarProps {}
-
 export function Navbar() {
-  const { user, signOut } = useAuth()
+  const { user, role, signOut } = useAuth()
   const { itemCount } = useCart()
   const navigate = useNavigate()
+
+  const links = (
+    <>
+      <Link to="/" className="hover:text-orange-500 transition">Home</Link>
+      <Link to="/outlets" className="hover:text-orange-500 transition">Outlets</Link>
+      {user && <Link to="/student/orders" className="hover:text-orange-500 transition">My Orders</Link>}
+      {role === 'vendor' && <Link to="/vendor" className="hover:text-orange-500 transition">Vendor</Link>}
+      {role === 'admin' && <Link to="/admin" className="hover:text-orange-500 transition">Admin</Link>}
+      <Link to="/cart" className="hover:text-orange-500 transition">
+        Cart
+        {itemCount > 0 && (
+          <span className="ml-1 bg-orange-500 text-white text-xs px-1.5 py-0.5 rounded-full">{itemCount}</span>
+        )}
+      </Link>
+    </>
+  )
 
   return (
     <nav className="sticky top-0 z-50 bg-white border-b border-brown-600/20">
@@ -23,37 +37,7 @@ export function Navbar() {
             <span className="font-display font-bold text-xl text-charcoal-900 tracking-tight">CampusBite</span>
           </button>
 
-          <div className="hidden md:flex gap-6 text-sm font-medium text-charcoal-900">
-            <button
-              onClick={() => navigate('/')}
-              className="hover:text-orange-500 transition"
-            >
-              Home
-            </button>
-            <button
-              onClick={() => navigate('/outlets')}
-              className="hover:text-orange-500 transition"
-            >
-              Explore Outlets
-            </button>
-            {user && (
-              <button
-                onClick={() => navigate('/student/orders')}
-                className="hover:text-orange-500 transition"
-              >
-                My Orders
-              </button>
-            )}
-            <button
-              onClick={() => navigate('/cart')}
-              className="hover:text-orange-500 transition relative"
-            >
-              Cart
-              <span className="absolute -top-1 -right-1 bg-orange-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-                {itemCount}
-              </span>
-            </button>
-          </div>
+          <div className="hidden md:flex gap-6 text-sm font-medium text-charcoal-900">{links}</div>
 
           <div className="flex items-center gap-3">
             {user ? (
@@ -84,6 +68,7 @@ export function Navbar() {
             )}
           </div>
         </div>
+        <div className="flex md:hidden justify-between gap-3 pb-3 text-sm font-medium text-charcoal-900">{links}</div>
       </div>
     </nav>
   )

@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { supabase } from '@/lib/supabase'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { cn } from '@/lib/utils'
 
 export function Login() {
   const [email, setEmail] = useState('')
@@ -11,6 +9,7 @@ export function Login() {
   const [loading, setLoading] = useState(false)
   const { signIn } = useAuth()
   const navigate = useNavigate()
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/outlets'
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -23,7 +22,7 @@ export function Login() {
     if (err) {
       setError(err.message)
     } else {
-      navigate('/outlets')
+      navigate(from, { replace: true })
     }
   }
 

@@ -1,10 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from '@/lib/supabase'
 import { getOutlet } from '@/services/outlets'
 import { getMenuItems } from '@/services/outlets'
 import { useCart } from '@/contexts/CartContext'
-import { formatPrice } from '@/lib/utils'
+import { formatPrice, formatTime } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 
 export default function OutletDetail() {
@@ -42,7 +41,7 @@ export default function OutletDetail() {
   const handleAddItem = (item: any) => {
     // If cart has items from another outlet, ask for confirmation
     if (cart.outlet_id && cart.outlet_id !== outlet.id && cart.items.length > 0) {
-      if (!switchOutletConfirmation(item.outlet_id ?? outlet.id, outlet.name)) return
+      if (!switchOutletConfirmation(outlet.name)) return
     }
 
     addItem({
@@ -154,13 +153,4 @@ export default function OutletDetail() {
       )}
     </div>
   )
-}
-
-function formatTime(timeString: string | null) {
-  if (!timeString) return '--'
-  const [hours, minutes] = timeString.split(':')
-  const h = parseInt(hours, 10)
-  const ampm = h >= 12 ? 'PM' : 'AM'
-  const displayHour = h % 12 === 0 ? 12 : h % 12
-  return `${displayHour}:${minutes} ${ampm}`
 }

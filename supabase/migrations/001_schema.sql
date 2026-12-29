@@ -181,39 +181,48 @@ create index if not exists idx_notifications_user_id on public.notifications(use
 -- RLS Policies
 
 -- Profiles: users can read their own profile
-create policy if not exists profiles_self_select on public.profiles
+drop policy if exists profiles_self_select on public.profiles;
+create policy profiles_self_select on public.profiles
   for select using (auth.uid() = id);
 
 -- Outlets: public read of active outlets
-create policy if not exists outlets_public_read on public.outlets
+drop policy if exists outlets_public_read on public.outlets;
+create policy outlets_public_read on public.outlets
   for select using (is_active = true);
 
 -- Menu categories: public read
-create policy if not exists menu_categories_public_read on public.menu_categories
+drop policy if exists menu_categories_public_read on public.menu_categories;
+create policy menu_categories_public_read on public.menu_categories
   for select using (true);
 
 -- Menu items: public read of available items
-create policy if not exists menu_items_public_read on public.menu_items
+drop policy if exists menu_items_public_read on public.menu_items;
+create policy menu_items_public_read on public.menu_items
   for select using (is_available = true);
 
 -- Pickup slots: public read
-create policy if not exists pickup_slots_public_read on public.pickup_slots
+drop policy if exists pickup_slots_public_read on public.pickup_slots;
+create policy pickup_slots_public_read on public.pickup_slots
   for select using (true);
 
 -- Orders: students read their own orders
-create policy if not exists orders_student_select on public.orders
+drop policy if exists orders_student_select on public.orders;
+create policy orders_student_select on public.orders
   for select using (auth.uid() = student_id);
 
 -- Order items: readable via order access
-create policy if not exists order_items_student_select on public.order_items
+drop policy if exists order_items_student_select on public.order_items;
+create policy order_items_student_select on public.order_items
   for select using (
     exists (select 1 from public.orders where orders.id = order_items.order_id and orders.student_id = auth.uid())
   );
 
 -- Notifications: users read their own
-create policy if not exists notifications_self_select on public.notifications
+drop policy if exists notifications_self_select on public.notifications;
+create policy notifications_self_select on public.notifications
   for select using (auth.uid() = user_id);
 
 -- Feedback: students read their own
-create policy if not exists feedback_student_select on public.feedback
+drop policy if exists feedback_student_select on public.feedback;
+create policy feedback_student_select on public.feedback
   for select using (auth.uid() = student_id);

@@ -4,10 +4,10 @@ import { formatPrice } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 
 export function CartPage() {
-  const { cart, increaseQuantity, decreaseQuantity, removeItem, clearCart, subtotal, itemCount } = useCart()
+  const { cart, increaseQuantity, decreaseQuantity, removeItem, clearCart, subtotal, itemCount, isEmpty } = useCart()
   const navigate = useNavigate()
 
-  if (cart.isEmpty) {
+  if (isEmpty) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center pt-16">
         <div className="text-brown-600/50 text-6xl mb-4">🛒</div>
@@ -40,6 +40,7 @@ export function CartPage() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => decreaseQuantity(item.menu_item_id)}
+                aria-label={`Remove one ${item.item_name_snapshot}`}
                 className="p-2 border border-brown-600/20 rounded-lg hover:bg-brown-50 text-brown-600"
               >
                 −
@@ -47,6 +48,7 @@ export function CartPage() {
               <span className="w-8 text-center font-medium">{item.quantity}</span>
               <button
                 onClick={() => increaseQuantity(item.menu_item_id)}
+                aria-label={`Add one ${item.item_name_snapshot}`}
                 className="p-2 border border-brown-600/20 rounded-lg hover:bg-brown-50 text-brown-600"
               >
                 +
