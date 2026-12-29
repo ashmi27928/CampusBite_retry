@@ -157,17 +157,10 @@ export function AdminOutlets() {
               ))}
               {staffError && <li role="alert" className="text-red-700">Could not load vendors.</li>}
             </ul>
-            <form onSubmit={(e) => handleAssign(e, o.id)} className="flex flex-wrap gap-2">
-              <input
-                name="email"
-                type="email"
-                required
-                aria-label={`Vendor email for ${o.name}`}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="Vendor’s Google email"
-                className="input flex-1 basis-56"
-              />
+            <form onSubmit={(e) => handleAssign(e, o.id)} className="flex flex-wrap items-end gap-2">
+              <label className="flex-1 basis-56">Vendor’s Google email
+                <input name="email" type="email" required autoComplete="off" spellCheck={false} className="input mt-1" />
+              </label>
               <button className="btn-outline whitespace-nowrap" disabled={save.isPending}>Make vendor</button>
             </form>
           </li>

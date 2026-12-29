@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import { Navbar } from '@/components/Navbar'
 import Landing from '@/pages/Landing'
 import { Login } from '@/pages/Login'
@@ -19,12 +20,23 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const queryClient = new QueryClient()
 
+/** Opens each new page at the top. Going back keeps the browser's own scroll position. */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  const type = useNavigationType()
+  useLayoutEffect(() => {
+    if (type !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, type])
+  return null
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <CartProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <div className="min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
               <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
               <Navbar />

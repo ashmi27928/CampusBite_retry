@@ -10,7 +10,7 @@ export function OutletGrid({ limit }: { limit?: number }) {
 
   if (isLoading) {
     return (
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div role="status" aria-label="Loading outlets" className="grid gap-3 sm:grid-cols-2">
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-28" />
         ))}

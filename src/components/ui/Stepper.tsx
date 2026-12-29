@@ -6,7 +6,7 @@ export function Stepper({ name, quantity, onAdd, onRemove }: {
   onAdd: () => void
   onRemove: () => void
 }) {
-  const button = 'flex h-11 w-11 items-center justify-center rounded-lg hover:bg-ink/5'
+  const button = 'flex h-11 w-11 items-center justify-center rounded-lg hover:bg-ink/5 active:bg-ink/10'
   return (
     <div className="flex shrink-0 items-center rounded-lg border border-ink/25 bg-white">
       <button className={button} onClick={onRemove} aria-label={`Remove one ${name}`}><Minus size={18} aria-hidden /></button>

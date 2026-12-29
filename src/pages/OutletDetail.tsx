@@ -32,7 +32,7 @@ export default function OutletDetail() {
 
   if (!outlet) {
     return (
-      <EmptyState title="Outlet not found" hint="It may have closed, or the link is wrong.">
+      <EmptyState title="Could not open this outlet" hint="Check your connection, or pick an outlet from the list.">
         <Button asChild><Link to="/outlets">See outlets</Link></Button>
       </EmptyState>
     )
@@ -85,7 +85,17 @@ export default function OutletDetail() {
             {items.map((item) => {
               const quantity = cart.items.find((i) => i.menu_item_id === item.id)?.quantity ?? 0
               return (
-                <li key={item.id} className="flex items-center justify-between gap-4 py-4">
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-4 py-4"
+                  onClick={(e) => {
+                    // "Add" and the stepper replace each other, which would drop keyboard focus
+                    const row = e.currentTarget
+                    requestAnimationFrame(() => {
+                      if (document.activeElement === document.body) row.querySelector<HTMLElement>('button:last-of-type')?.focus()
+                    })
+                  }}
+                >
                   <div className="min-w-0">
                     <h3 className="break-words text-lg font-medium leading-snug">{item.name}</h3>
                     {item.description && <p className="text-ink-soft">{item.description}</p>}

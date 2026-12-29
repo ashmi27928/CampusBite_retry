@@ -41,7 +41,7 @@ export function Navbar() {
                 key={to}
                 to={to}
                 className={({ isActive }) => cn(
-                  'relative flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors md:h-11 md:flex-none md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-base',
+                  'relative flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors active:bg-ink/10 md:h-11 md:flex-none md:flex-row md:gap-2 md:rounded-lg md:px-3 md:text-base',
                   isActive ? 'font-semibold text-ink md:bg-ink/5' : 'text-ink-muted hover:text-ink'
                 )}
               >

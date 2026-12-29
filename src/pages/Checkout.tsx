@@ -19,7 +19,7 @@ const dayParts = [
 ]
 
 const choice =
-  'relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-ink/20 bg-white transition-colors hover:border-ink/60 ' +
+  'relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-ink/20 bg-white transition-colors hover:border-ink/60 active:brightness-90 ' +
   'has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white ' +
   'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
 
@@ -56,7 +56,11 @@ export function Checkout() {
   const chosen = slotTimes.find((s) => s.slot_start === slotStart)
 
   const handlePlaceOrder = async () => {
-    if (!slotStart) return setError('Choose a pickup time first')
+    if (!slotStart) {
+      setError('Choose a pickup time first')
+      document.querySelector<HTMLInputElement>('[name=pickup-slot]:enabled')?.focus()
+      return
+    }
     setLoading(true)
     setError('')
     const { data: orderId, error: orderError } = await supabase.rpc('place_order', {

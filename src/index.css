@@ -47,22 +47,22 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2 text-center font-medium transition-colors disabled:opacity-60;
   }
   .btn-primary {
-    @apply bg-orange-500 text-ink hover:bg-orange-600;
+    @apply bg-orange-500 text-ink hover:bg-orange-600 active:brightness-90;
   }
   .btn-outline {
-    @apply border border-ink/25 bg-white text-ink hover:border-ink/60;
+    @apply border border-ink/25 bg-white text-ink hover:border-ink/60 active:brightness-90;
   }
   .btn-ghost {
-    @apply text-ink-soft hover:bg-ink/5 hover:text-ink;
+    @apply text-ink-soft hover:bg-ink/5 hover:text-ink active:bg-ink/10;
   }
   .card {
     @apply rounded-xl bg-white p-4;
   }
   .input {
-    @apply min-h-11 w-full rounded-lg border border-ink/30 bg-white px-3 py-2 text-base text-ink placeholder:text-ink-muted;
+    @apply min-h-11 w-full rounded-lg border border-ink/50 bg-white px-3 py-2 text-base text-ink placeholder:text-ink-muted;
   }
   .switch {
-    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/30 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-green-700 checked:before:translate-x-5 disabled:opacity-60;
+    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-green-700 checked:before:translate-x-5 disabled:opacity-60;
   }
   /* A canteen slip: paper with a torn bottom edge. The shadow sits outside the mask, or it would be cut off. */
   .slip {

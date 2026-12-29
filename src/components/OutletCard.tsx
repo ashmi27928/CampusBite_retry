@@ -6,7 +6,7 @@ import { cn, isOpenNow, openingStatus } from '@/lib/utils'
 export function OutletCard({ outlet }: { outlet: Outlet }) {
   return (
     <article>
-      <Link to={`/outlets/${outlet.id}`} className="card flex h-full items-center gap-4 border border-transparent transition-colors hover:border-ink/40">
+      <Link to={`/outlets/${outlet.id}`} className="card flex h-full items-center gap-4 border border-transparent transition-colors hover:border-ink/40 active:brightness-95">
         {outlet.image_url && (
           <img src={outlet.image_url} alt="" width={72} height={72} loading="lazy" className="h-[72px] w-[72px] shrink-0 rounded-lg object-cover" />
         )}
