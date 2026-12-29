@@ -20,7 +20,8 @@ language sql stable security definer set search_path = '' as $$
   from public.outlets o
   cross join (values (p_date - 1), (p_date)) as d(day)
   cross join lateral (
-    select nullif(o.slot_interval_minutes, 0) * interval '1 minute' as step,
+    -- Without the check, '-infinity' would generate slots forever
+    select case when isfinite(p_date) then nullif(o.slot_interval_minutes, 0) * interval '1 minute' end as step,
            d.day + o.opening_time as opens,
            d.day + o.closing_time
              + case when o.closing_time <= o.opening_time then interval '1 day' else interval '0' end as closes

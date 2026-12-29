@@ -65,6 +65,7 @@ test('an outlet open past midnight has slots on both sides of it', async () => {
   const rows = await as(null, `select to_char(slot_start at time zone 'Asia/Kolkata', 'HH24:MI') as t
     from available_slots($1, (now() at time zone 'Asia/Kolkata')::date + 1)`, [OTHER_OUTLET])
   const times = rows.map((r) => r.t)
+  expect(await as(null, `select 1 from available_slots($1, '-infinity')`, [OTHER_OUTLET])).toEqual([])
   expect([times[0], times[7], times[8], times.at(-1)]).toEqual(['00:00', '01:45', '18:00', '23:45'])
 })
 
@@ -74,6 +75,7 @@ test('bad orders are refused', async () => {
   await expect(place(ALICE, dosa, 1)).rejects.toThrow(/prices have changed/)
   await expect(place(ALICE, [{ menu_item_id: DOSA, quantity: -1 }], -6000)).rejects.toThrow(/Quantity/)
   await expect(place(ALICE, [{ menu_item_id: BURGER, quantity: 1 }], 8000)).rejects.toThrow(/no longer available/)
+  await expect(place(ALICE, [...dosa, ...dosa], 12000)).rejects.toThrow(/duplicate key/)
   await expect(place(ALICE, dosa, 6000, '2020-01-01T05:00:00Z')).rejects.toThrow(/slot is no longer/)
 })
 
