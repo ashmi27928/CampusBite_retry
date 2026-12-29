@@ -37,14 +37,15 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
-const STORAGE_KEY = 'campusbite_cart'
+export const STORAGE_KEY = 'campusbite_cart'
 
-function loadCart(): CartState {
+export function loadCart(): CartState {
   if (typeof window === 'undefined') return { outlet_id: null, outlet_name: null, items: [] }
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return { outlet_id: null, outlet_name: null, items: [] }
-    return JSON.parse(raw)
+    const saved = JSON.parse(raw)
+    return Array.isArray(saved?.items) ? saved : { outlet_id: null, outlet_name: null, items: [] }
   } catch {
     return { outlet_id: null, outlet_name: null, items: [] }
   }

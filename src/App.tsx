@@ -11,6 +11,7 @@ import { OrderDetailPage } from '@/pages/student/OrderDetail'
 import { VendorOrders, VendorOrderPage } from '@/pages/vendor/Orders'
 import { VendorMenu } from '@/pages/vendor/Menu'
 import { AdminOutlets } from '@/pages/admin/Outlets'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { RequireAuth } from '@/components/RequireAuth'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { CartProvider } from '@/contexts/CartContext'
@@ -39,7 +40,7 @@ export default function App() {
                 <Route path="/vendor/menu" element={<RequireAuth role="vendor"><VendorMenu /></RequireAuth>} />
                 <Route path="/vendor/orders/:orderId" element={<RequireAuth role="vendor"><VendorOrderPage /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth role="admin"><AdminOutlets /></RequireAuth>} />
-                <Route path="*" element={<Landing />} />
+                <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu above." />} />
               </Routes>
             </div>
           </BrowserRouter>
