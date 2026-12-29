@@ -1,26 +1,24 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FoodTile, type FoodKind } from '@/components/Food'
-import { OrderSteps, PickupTime, steps } from '@/components/OrderCard'
+import { Burner } from '@/components/Burner'
+import { steps } from '@/components/OrderCard'
 import { OutletGrid } from '@/components/OutletGrid'
 import { SearchField } from '@/components/SearchField'
-import { cn, docsUrl } from '@/lib/utils'
+import { useFirstSlots, useOutlets } from '@/hooks/useOutlets'
+import { flamesForStatus, flamesForTime } from '@/lib/burner'
+import { cn, dayInText, docsUrl, pickupParts } from '@/lib/utils'
 import type { Order } from '@/types/database'
 
 type Status = Order['order_status']
 
-const dishes: [FoodKind, string][] = [
-  ['samosa', 'Samosa'], ['coffee', 'Coffee'], ['noodles', 'Maggi'], ['pizza', 'Pizza'],
-  ['biryani', 'Biryani'], ['momos', 'Momos'], ['sandwich', 'Sandwich'], ['shake', 'Shakes'],
-  ['burger', 'Burger'], ['roll', 'Rolls'], ['fries', 'Fries'], ['juice', 'Juice'],
-]
+const dishes = ['Maggi', 'Samosa', 'Biryani', 'Momos', 'Pizza', 'Coffee', 'Sandwich', 'Shakes', 'Burger', 'Rolls', 'Fries', 'Juice']
 
 const stepText: Partial<Record<Status, string>> = {
   PLACED: 'The outlet sees your food and pickup time. You can still cancel.',
   ACCEPTED: 'The outlet has agreed to make your order.',
   PREPARING: 'The kitchen is making your food.',
   READY: 'Your QR code appears. Show it at the counter and pay.',
-  COLLECTED: 'You have your food, and the order is complete.',
+  COLLECTED: 'You have your food, and the order is closed.',
 }
 
 const questions = [
@@ -32,112 +30,145 @@ const questions = [
   { q: 'What if the outlet can’t make it?', a: 'Your order page tells you, and you don’t need to pay.' },
 ]
 
+/** The soonest pickup on campus, or an unlit ring when nobody is taking orders. */
+function NextPickup() {
+  const navigate = useNavigate()
+  const outlets = useOutlets()
+  const slots = useFirstSlots()
+  const loading = outlets.isLoading || slots.isLoading
+  const [next] = (outlets.data ?? [])
+    .flatMap((outlet) => (slots.data?.[outlet.id] ? [{ outlet, at: slots.data[outlet.id] }] : []))
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  const pickup = next && pickupParts(next.at)
+  // A failed request is not the same as every outlet being closed
+  const unknown = loading || (!next && (outlets.isError || slots.isError))
+
+  return (
+    <section className="on-dark overflow-hidden bg-primary text-white">
+      <div className="mx-auto grid max-w-6xl items-center gap-x-10 gap-y-2 px-4 pb-10 md:min-h-[min(calc(100svh-4rem),46rem)] md:grid-cols-[1fr_1.05fr] md:py-10">
+        <Burner lit={pickup ? flamesForTime(pickup.time) : 0} className="-mx-1 w-[calc(100%+0.5rem)] max-w-[25rem] justify-self-center text-primary-pale md:order-last md:max-w-[36rem]">
+          {pickup ? (
+            <p>
+              <span className="block text-base md:text-xl">Next pickup</span>
+              <span className="clock my-1 block text-[min(16.5vw,4.25rem)] md:text-[clamp(4rem,7.6vw,6.25rem)]">{pickup.time}</span>
+              <span className="block text-lg font-semibold md:text-2xl">{pickup.period}, {dayInText(pickup.day)}</span>
+            </p>
+          ) : (
+            <p className="px-6 text-xl font-semibold md:text-2xl">{loading ? 'Checking pickup times' : unknown ? 'Pickup times didn’t load' : 'No pickups right now'}</p>
+          )}
+        </Burner>
+        <div>
+          <h1 className="text-[2.5rem] sm:text-6xl lg:text-7xl">
+            {next ? <>{next.outlet.name} can feed you first</> : unknown ? 'Order your food before you walk over' : 'No outlet is taking orders right now'}
+          </h1>
+          <p className="mt-4 max-w-md text-lg md:text-xl">
+            {next || unknown
+              ? 'Order here, walk over at your pickup time, show the QR code and pay at the counter.'
+              : 'You can still read every menu, and pick what you’ll have when they start again.'}
+          </p>
+          <Link to={next ? `/outlets/${next.outlet.id}` : '/outlets'} className="btn-accent mt-6 min-h-14 px-7 text-lg">
+            {next ? 'See the menu' : 'Read the menus'}
+          </Link>
+          <form
+            role="search"
+            className="mt-8 flex max-w-md gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              navigate(`/outlets?q=${encodeURIComponent(String(new FormData(e.currentTarget).get('q')).trim())}`)
+            }}
+          >
+            <SearchField name="q" label="Search for a dish" className="min-w-0 flex-1" />
+            <button className="btn-primary shrink-0 bg-ink hover:bg-ink/80">Search</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function FollowAnOrder() {
-  const [status, setStatus] = useState<Status>('READY')
+  const [status, setStatus] = useState<Status>('PREPARING')
+  const ready = status === 'READY'
   return (
     <div className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
-      <ol>
+      <Burner
+        lit={flamesForStatus(status)}
+        cooking={status === 'PREPARING'}
+        className={cn('w-72 max-w-full justify-self-center md:w-[26rem]', ready ? 'text-ember' : 'text-primary')}
+      >
+        <p className="font-display text-3xl font-black [font-stretch:112%] md:text-4xl">{steps.find((s) => s.status === status)?.label}</p>
+      </Burner>
+      <ol className="rows">
         {steps.map((step) => (
           <li key={step.status}>
             <button
               onClick={() => setStatus(step.status)}
               aria-pressed={status === step.status}
-              className={cn(
-                'w-full rounded-2xl px-5 py-3 text-left transition-colors',
-                status === step.status ? 'bg-mango text-primary' : 'hover:bg-white/10 active:bg-white/20'
-              )}
+              className={cn('w-full px-4 py-4 text-left transition-colors', status === step.status ? 'bg-ink text-white' : 'hover:bg-white active:bg-white')}
             >
-              <span className="block font-display text-2xl font-bold leading-tight">{step.label}</span>
-              <span className="block">{stepText[step.status]}</span>
+              <span className="block text-xl font-bold leading-tight">{step.label}</span>
+              <span className="mt-0.5 block">{stepText[step.status]}</span>
             </button>
           </li>
         ))}
       </ol>
-      <figure className="rounded-2xl bg-white p-6 text-ink">
-        <figcaption className="text-ink-soft">Example order</figcaption>
-        <div className="mb-6 mt-3 flex items-center justify-between gap-4">
-          <PickupTime time="1:15" period="pm" day="Today" />
-          <FoodTile kind="sandwich" className="h-20 w-20" />
-        </div>
-        <OrderSteps status={status} />
-      </figure>
     </div>
   )
 }
 
 export default function Landing() {
-  const navigate = useNavigate()
   return (
     <>
-      <section className="bg-mango text-primary">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-8 md:min-h-[min(calc(100vh-4rem),44rem)] md:grid-cols-[1fr_1.1fr] md:gap-14 md:py-12">
-          <div>
-            <h1 className="text-6xl leading-[0.9] sm:text-7xl sm:leading-[0.9] md:text-6xl md:leading-[0.9] lg:text-[5.5rem] lg:leading-[0.9]">
-              Pick your food, <span className="block">pick your time</span>
-            </h1>
-            <p className="mt-4 max-w-md text-lg md:text-xl">
-              Order ahead from SRM AP outlets, then collect with a QR code and pay at the counter.
-            </p>
-            <form
-              role="search"
-              className="mt-6 flex max-w-md gap-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                navigate(`/outlets?q=${encodeURIComponent(String(new FormData(e.currentTarget).get('q')).trim())}`)
-              }}
-            >
-              <SearchField name="q" label="Search for a dish" className="min-w-0 flex-1" />
-              <button className="btn-primary shrink-0">Search</button>
-            </form>
-            <Link to="/outlets" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">See all outlets</Link>
-          </div>
-          <ul aria-label="Popular searches" className="lay-out grid grid-cols-4 gap-x-2 gap-y-3 sm:gap-4">
-            {dishes.map(([kind, name], i) => (
-              <li key={kind} style={{ '--i': i } as CSSProperties}>
-                <Link to={`/outlets?q=${name}`} className="group block text-center font-semibold max-[359px]:text-sm">
-                  <FoodTile kind={kind} className="aspect-square w-full rounded-2xl duration-150 [transition-property:transform] motion-safe:group-active:scale-[0.97]" />
-                  <span className="mt-1 block group-hover:underline">{name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <NextPickup />
+
+      {/* The row runs off the edge on purpose, so it reads as scrollable */}
+      <nav aria-label="Popular searches" className="overflow-x-auto bg-ink text-white [scrollbar-width:none]">
+        <ul className="on-dark flex w-max gap-7 px-4 md:gap-10 md:px-8">
+          {dishes.map((name) => (
+            <li key={name}>
+              <Link to={`/outlets?q=${name}`} className="flex min-h-16 items-center font-display text-2xl font-extrabold decoration-primary-pale decoration-4 underline-offset-4 [font-stretch:112%] hover:underline md:min-h-20 md:text-3xl">{name}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <section className="mx-auto max-w-6xl px-4 py-14 md:py-24">
+        <h2 className="mb-8 text-4xl md:text-6xl">Outlets, soonest first</h2>
+        <OutletGrid />
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 md:py-20">
-        <h2 className="mb-6 text-5xl">Where to order</h2>
-        <OutletGrid limit={6} />
-      </section>
-
-      <section className="on-dark bg-primary py-14 text-white md:py-20">
+      <section className="bg-steel py-14 md:py-24">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-5xl">What happens after you order</h2>
-          <p className="mb-8 mt-2 text-lg">Tap a step to see it on the order.</p>
+          <h2 className="mb-8 max-w-3xl text-4xl md:mb-12 md:text-6xl">Your order page shows how far the kitchen has got</h2>
           <FollowAnOrder />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 md:py-20">
-        <h2 className="mb-8 text-5xl">Before you order</h2>
-        <dl className="grid gap-x-16 gap-y-8 md:grid-cols-2">
+      <section className="mx-auto max-w-6xl px-4 py-14 md:py-24">
+        <h2 className="mb-8 text-4xl md:text-6xl">Before you order</h2>
+        <dl className="rows">
           {questions.map(({ q, a }) => (
-            <div key={q}>
-              <dt className="font-display text-2xl font-bold leading-tight">{q}</dt>
-              <dd className="mt-1 text-lg text-ink-soft">{a}</dd>
+            <div key={q} className="gap-10 py-5 md:grid md:grid-cols-2">
+              <dt className="text-xl font-bold">{q}</dt>
+              <dd className="mt-1 text-lg text-ink-soft md:mt-0">{a}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <footer className="bg-mango text-primary">
-        <div className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="text-4xl">Work at an outlet?</h2>
-          <p className="mt-2 max-w-xl text-lg">
-            Accept orders, mark them ready and pause new ones during a rush. The campus admin can add your outlet and invite you.
-          </p>
-          <a href={docsUrl('vendor-guide')} className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Read the vendor guide</a>
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 border-t border-primary/30 pt-4">
-            <span>Nomu, for SRM AP</span>
+      <footer className="on-dark bg-ink text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-8 pt-14 md:pt-20">
+          <div className="grid gap-6 md:grid-cols-2 md:gap-10">
+            <h2 className="text-4xl">Do you run an outlet at SRM AP?</h2>
+            <div>
+              <p className="text-lg">
+                You accept each order, mark it ready, and pause new ones when the counter gets busy. The campus admin adds your outlet and invites you.
+              </p>
+              <a href={docsUrl('vendor-guide')} className="btn-accent mt-5">Read the vendor guide</a>
+            </div>
+          </div>
+          <div className="mt-14 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-white/30 pt-6">
+            <span className="font-display text-5xl font-black leading-none tracking-tight [font-stretch:125%]">nomu</span>
             <div className="flex gap-6">
               <a href={docsUrl('student-guide')} className="py-3 hover:underline">Help</a>
               <a href={docsUrl('privacy')} className="py-3 hover:underline">Privacy</a>

@@ -3,10 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useCart } from '@/contexts/CartContext'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { getMenuItems } from '@/services/outlets'
-import { errorText, formatPrice, pickupParts } from '@/lib/utils'
-import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
-import { FoodTile, foodFor } from '@/components/Food'
-import { PageHead } from '@/components/PageHead'
+import { flamesForStatus } from '@/lib/burner'
+import { cn, dayInText, errorText, formatPrice, pickupParts } from '@/lib/utils'
+import { Burner } from '@/components/Burner'
+import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { QRCodeComponent } from '@/components/ui/QRCode'
@@ -87,43 +87,48 @@ export function OrderDetailPage() {
   }
 
   const { title, text } = messages[order.order_status]
+  const { time, period, day } = pickupParts(order.scheduled_pickup_at)
+  const ready = order.order_status === 'READY'
+  const active = ACTIVE_STATUSES.includes(order.order_status)
 
   return (
     <>
-      <PageHead
-        title={title}
-        live
-        back={{ to: '/student/orders', label: 'My orders' }}
-        tone={order.order_status === 'READY' ? 'leaf' : ACTIVE_STATUSES.includes(order.order_status) ? 'mango' : 'plain'}
-        className="max-w-md"
-      >
-        {text}
-      </PageHead>
+      <section className={cn('transition-colors duration-300', ready ? 'bg-ember text-ink' : active ? 'on-dark bg-primary text-white' : 'bg-steel')}>
+        <div className="mx-auto max-w-md px-4 pb-8 pt-5">
+          <BackLink to="/student/orders">My orders</BackLink>
+          <div role="status">
+            <h1 className="text-4xl">{title}</h1>
+            <p className="mt-2 text-lg">{text}</p>
+          </div>
+          <Burner
+            lit={flamesForStatus(order.order_status)}
+            cooking={order.order_status === 'PREPARING'}
+            className={cn('-mx-3 mt-3 w-[calc(100%+1.5rem)]', ready ? 'text-white' : 'text-primary-pale')}
+          >
+            {ready ? (
+              // A link, so any phone camera opens the vendor's collect page
+              <div className="w-[74%] rounded-md bg-white p-1"><QRCodeComponent value={`${window.location.origin}/vendor/orders/${order.id}`} /></div>
+            ) : (
+              <p>
+                <span className="block text-lg">Pickup</span>
+                <span className="clock my-1 block text-[min(16.5vw,4.25rem)]">{time}</span>
+                <span className="block text-lg font-semibold">{period}, {dayInText(day)}</span>
+              </p>
+            )}
+          </Burner>
+          {ready && (
+            <p className="mt-2 flex flex-wrap items-end justify-between gap-x-4">
+              <span className="font-display text-2xl font-black [font-stretch:112%]">{order.order_number}</span>
+              <span className="text-lg font-semibold">{time} {period}, {dayInText(day)}</span>
+            </p>
+          )}
+        </div>
+      </section>
       <div className="page max-w-md md:pt-6">
       <StaleNotice query={query} />
 
-      <OrderCard>
-        {order.order_status === 'READY' && (
-          <>
-            <div className="flex justify-center">
-              {/* A link, so any phone camera opens the vendor's collect page */}
-              <QRCodeComponent value={`${window.location.origin}/vendor/orders/${order.id}`} size={260} />
-            </div>
-            <p className="text-center font-display text-3xl font-bold leading-none">{order.order_number}</p>
-            <div className="rule" />
-          </>
-        )}
-
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="mb-2 text-lg font-semibold">{order.outlets?.name ?? 'Outlet'}</p>
-            <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
-          </div>
-          <FoodTile kind={foodFor(`${order.order_items.map((i) => i.item_name_snapshot).join(' ')} ${order.outlets?.name}`)} className="h-20 w-20 max-[359px]:hidden" />
-        </div>
-        <div className="mt-6 empty:hidden"><OrderSteps status={order.order_status} /></div>
-
-        <div className="rule" />
+      <div>
+        <h2 className="mb-4 text-2xl">{order.outlets?.name ?? 'Outlet'}</h2>
         <ul className="space-y-1">
           {order.order_items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4">
@@ -139,13 +144,13 @@ export function OrderDetailPage() {
         </p>
         <p className="mt-1 flex justify-between gap-4 text-ink-soft">
           <span>
-            {order.payment_status === 'PAID' ? 'Paid' : ACTIVE_STATUSES.includes(order.order_status) ? 'Pay at the counter' : 'Not paid'}
+            {order.payment_status === 'PAID' ? 'Paid' : active ? 'Pay at the counter' : 'Not paid'}
           </span>
           {order.order_status !== 'READY' && <span className="tabular-nums">{order.order_number}</span>}
         </p>
-      </OrderCard>
+      </div>
 
-      {!ACTIVE_STATUSES.includes(order.order_status) && order.outlets && <OrderAgain order={order} outletName={order.outlets.name} />}
+      {!active && order.outlets && <OrderAgain order={order} outletName={order.outlets.name} />}
 
       {order.order_status === 'PLACED' && (
         <Button

@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { ACTIVE_STATUSES, useOrders } from '@/hooks/useOrders'
-import { formatPrice, pickupParts } from '@/lib/utils'
+import { flamesForStatus } from '@/lib/burner'
+import { cn, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
-import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
-import { FoodTile, foodFor } from '@/components/Food'
+import { PickupTime, OrderCard } from '@/components/OrderCard'
+import { Burner } from '@/components/Burner'
 import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -20,7 +21,7 @@ export function StudentOrders() {
 
   if (orders.length === 0) {
     return (
-      <EmptyState food="noodles" title="No orders yet" hint="Your orders and their QR codes will appear here.">
+      <EmptyState title="No orders yet" hint="Your orders and their QR codes will appear here.">
         <Button asChild><Link to="/outlets">See outlets</Link></Button>
       </EmptyState>
     )
@@ -40,19 +41,23 @@ export function StudentOrders() {
 
       <div className="space-y-4">
         {active.map((order) => (
-          <Link key={order.id} to={`/student/orders/${order.id}`} className="block rounded-2xl transition-[filter] active:brightness-95">
-            <OrderCard>
-              <p className="mb-3 flex items-baseline justify-between gap-4">
-                <span className="truncate text-lg font-semibold">{order.outlets?.name ?? 'Outlet'}</span>
-                <span className="tabular-nums text-ink-soft">{formatPrice(order.total_amount)}</span>
+          <Link key={order.id} to={`/student/orders/${order.id}`} className="block rounded-md transition-[filter] active:brightness-95">
+            <OrderCard className={cn(order.order_status === 'READY' && 'bg-ember')}>
+              <p className="mb-4 flex items-baseline justify-between gap-4 text-lg">
+                <span className="truncate font-semibold">{order.outlets?.name ?? 'Outlet'}</span>
+                <span className="tabular-nums">{formatPrice(order.total_amount)}</span>
               </p>
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-3">
                 <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
-                <FoodTile kind={foodFor(`${order.order_items.map((i) => i.item_name_snapshot).join(' ')} ${order.outlets?.name}`)} className="h-16 w-16 min-[360px]:h-20 min-[360px]:w-20" />
+                <Burner
+                  lit={flamesForStatus(order.order_status)}
+                  jets={20}
+                  className={cn('w-16 min-[360px]:w-20', order.order_status === 'READY' ? 'text-white' : 'text-primary')}
+                />
               </div>
-              <div className="mt-6"><OrderSteps status={order.order_status} /></div>
-              <p className={order.order_status === 'READY' ? 'btn-primary mt-5 w-full' : 'mt-5 font-semibold underline underline-offset-4'}>
-                {order.order_status === 'READY' ? 'Show QR code' : 'View order'}
+              <p className="mt-4 flex items-center justify-between gap-4 border-t-2 border-ink pt-4 text-lg font-semibold">
+                <OrderStatusBadge status={order.order_status} />
+                <span className="underline underline-offset-4">{order.order_status === 'READY' ? 'Show QR code' : 'View order'}</span>
               </p>
             </OrderCard>
           </Link>

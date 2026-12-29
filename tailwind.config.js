@@ -8,25 +8,25 @@ export default {
   ],
   theme: {
     extend: {
-      // Mango and plum carry the brand. Tints sit behind the food drawings.
+      // The colours of a gas stove. Ember is only for food that is ready.
       colors: {
-        page: '#F8F4F7',
-        line: '#E6DCE3',
-        mango: '#FFC72C',
-        leaf: '#1E6B3A',
-        tint: { pink: '#FFD3C9', blue: '#D3E5F7', green: '#CDE9D0' },
+        page: '#FFFFFF',
+        steel: '#E8ECF2',
+        line: '#C6CEDA',
+        ember: '#FF6A1A',
         ink: {
-          DEFAULT: '#2A0B20',
-          soft: '#6B4F62',
+          DEFAULT: '#121829',
+          soft: '#4C566C',
         },
         primary: {
-          DEFAULT: '#4B1238',
-          dark: '#350A27',
+          DEFAULT: '#1F3FE0',
+          dark: '#1730B4',
+          pale: '#C3D1FF',
         },
       },
       fontFamily: {
         sans: ['"Figtree Variable"', 'sans-serif'],
-        display: ['Khand', 'sans-serif'],
+        display: ['"Anybody Variable"', 'sans-serif'],
       },
       transitionDuration: {
         DEFAULT: '200ms',

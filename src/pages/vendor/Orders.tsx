@@ -133,7 +133,7 @@ function PauseButton({ outletId }: { outletId: string }) {
 
   return (
     <div className="card mb-8 flex flex-wrap items-center justify-between gap-3">
-      <span role="status" className={outlet.is_paused ? 'text-lg font-semibold text-red-700' : 'text-lg font-semibold text-leaf'}>
+      <span role="status" className={outlet.is_paused ? 'text-lg font-semibold text-red-700' : 'text-lg font-semibold text-primary'}>
         {outlet.is_paused ? 'Paused. Students cannot place new orders' : 'Taking new orders'}
       </span>
       <Button variant={outlet.is_paused ? 'primary' : 'outline'} disabled={pause.isPending} onClick={() => pause.mutate(!outlet.is_paused)}>
@@ -160,11 +160,9 @@ export function VendorOrders() {
     <>
       <PageHead
         title="Orders"
-        tone="plum"
-       
         aside={
           <div className="flex gap-2">
-            <Button variant="accent" onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
+            <Button onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
             <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
           </div>
         }
@@ -180,11 +178,11 @@ export function VendorOrders() {
               const orders = active.filter((o) => statuses.includes(o.order_status))
               return (
                 <section key={title} className={cn('space-y-4', orders.length === 0 && 'max-lg:hidden')}>
-                  <h2 className="flex items-center justify-between text-3xl">
+                  <h2 className="flex items-center justify-between text-2xl">
                     {title}
-                    <span className="min-w-9 rounded-full bg-primary px-2.5 py-1 text-center text-2xl leading-none text-white">{orders.length}</span>
+                    <span className="min-w-10 rounded bg-ink px-2.5 py-1.5 text-center text-2xl leading-none text-white">{orders.length}</span>
                   </h2>
-                  {orders.length === 0 && <p className="rounded-2xl border border-dashed border-ink/30 p-5 text-ink-soft">No orders here</p>}
+                  {orders.length === 0 && <p className="rounded-md border-2 border-dashed border-ink/30 p-5 text-ink-soft">No orders here</p>}
                   {orders.map((o) => <VendorOrderCard key={o.id} order={o} />)}
                 </section>
               )
@@ -226,7 +224,7 @@ export function VendorOrderPage() {
 
   return (
     <>
-      <PageHead title={order ? `Order ${order.order_number}` : 'Order'} back={{ to: '/vendor', label: 'All orders' }} tone="plum" className="max-w-md" />
+      <PageHead title={order ? `Order ${order.order_number}` : 'Order'} back={{ to: '/vendor', label: 'All orders' }} className="max-w-md" />
       <div className="page max-w-md">
       {isLoadingError && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
       {order && <VendorOrderCard order={order} />}

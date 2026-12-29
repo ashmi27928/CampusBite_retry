@@ -18,8 +18,8 @@ const failed: Order['order_status'][] = ['REJECTED', 'CANCELLED', 'EXPIRED', 'UN
 export function OrderStatusBadge({ status }: { status: Order['order_status'] }) {
   return (
     <span className={cn(
-      'shrink-0 rounded-full px-3 py-1 text-sm font-semibold leading-tight',
-      status === 'READY' ? 'bg-leaf text-white' : status === 'PLACED' ? 'bg-mango text-primary' : failed.includes(status) ? 'bg-red-700/10 text-red-700' : 'bg-ink/10 text-ink'
+      'shrink-0 rounded px-3 py-1 text-sm font-semibold leading-tight',
+      status === 'READY' ? 'bg-ink text-white' : status === 'PLACED' ? 'bg-primary text-white' : failed.includes(status) ? 'bg-red-700/10 text-red-700' : 'bg-ink/10 text-ink'
     )}>
       {labels[status]}
     </span>

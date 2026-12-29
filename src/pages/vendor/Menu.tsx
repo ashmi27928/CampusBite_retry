@@ -64,7 +64,7 @@ export function VendorMenu() {
 
   return (
     <>
-      <PageHead title="Menu" back={{ to: '/vendor', label: 'Back to orders' }} tone="plum" className="max-w-3xl" />
+      <PageHead title="Menu" back={{ to: '/vendor', label: 'Back to orders' }} className="max-w-3xl" />
       <div className="page max-w-3xl">
 
       <details className="card mb-6" open={items.length === 0}>
@@ -96,7 +96,7 @@ export function VendorMenu() {
         </form>
       </details>
 
-      {message && <p role="alert" className="card sticky top-20 z-20 mb-4 text-red-700">{message}</p>}
+      {message && <p role="alert" className="card sticky top-3 md:top-20 z-20 mb-4 text-red-700">{message}</p>}
 
       {items.length > 8 && <SearchField label="Search your menu" className="mb-4" value={search} onChange={(e) => setSearch(e.target.value)} />}
 

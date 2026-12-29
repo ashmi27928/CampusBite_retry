@@ -14,3 +14,4 @@ dist-ssr/
 *.swp
 .DS_Store
 docs/.vitepress/cache/
+supabase/.temp/

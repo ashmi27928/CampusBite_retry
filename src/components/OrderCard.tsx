@@ -14,36 +14,14 @@ export const steps: { status: Status; label: string }[] = [
 
 /** Used wherever an order is shown. */
 export function OrderCard({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn('rounded-2xl border border-line bg-white p-5', className)}>{children}</div>
-  )
+  return <div className={cn('rounded-md border-2 border-ink bg-white p-5', className)}>{children}</div>
 }
 
 export function PickupTime({ time, period, day }: ReturnType<typeof pickupParts>) {
   return (
-    <p className="flex items-center gap-2">
-      <span className="pickup-time text-6xl min-[360px]:text-7xl">{time}</span>
+    <p className="flex flex-wrap items-end gap-x-2">
+      <span className="clock text-5xl">{time}</span>
       <span className="font-semibold leading-tight">{period}<br />{day}</span>
     </p>
-  )
-}
-
-/** Renders nothing for cancelled, rejected, expired and uncollected orders, which have no step. */
-export function OrderSteps({ status, compact = false }: { status: Status; compact?: boolean }) {
-  const current = steps.findIndex((s) => s.status === status)
-  if (current < 0) return null
-  return (
-    <ol className="grid grid-cols-5 gap-1">
-      {steps.map((s, i) => (
-        <li
-          key={s.status}
-          aria-current={i === current ? 'step' : undefined}
-          className={cn('text-xs sm:text-sm', i === current ? 'font-semibold text-ink' : 'text-ink-soft')}
-        >
-          <div className={cn('mb-2 h-2 rounded-full', i <= current ? 'bg-primary' : 'bg-line')} />
-          {compact ? <span className="sr-only">{s.label}</span> : s.label}
-        </li>
-      ))}
-    </ol>
   )
 }

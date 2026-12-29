@@ -1,5 +1,4 @@
-@import '@fontsource/khand/latin-600.css';
-@import '@fontsource/khand/latin-700.css';
+@import '@fontsource-variable/anybody/wdth.css';
 @import '@fontsource-variable/figtree';
 
 @tailwind base;
@@ -10,7 +9,7 @@
   html {
     color-scheme: light;
     /* Keeps focused fields clear of the sticky header and bottom bars */
-    scroll-padding: 5rem 0 10rem;
+    scroll-padding: 1rem 0 10rem;
     -webkit-tap-highlight-color: transparent;
   }
   body {
@@ -18,7 +17,8 @@
   }
   h1,
   h2 {
-    @apply font-display font-bold leading-none;
+    @apply font-display font-extrabold leading-none tracking-tight;
+    font-stretch: 112%;
     text-wrap: balance;
   }
   a,
@@ -52,50 +52,52 @@
   .btn-accent,
   .btn-outline,
   .btn-ghost {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-center font-semibold duration-150 disabled:opacity-60 motion-safe:active:scale-[0.97];
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 py-2 text-center font-semibold duration-150 disabled:opacity-60 motion-safe:active:scale-[0.97];
     transition-property: color, background-color, border-color, transform;
     transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   }
   .btn-primary {
     @apply bg-primary text-white hover:bg-primary-dark active:brightness-90;
   }
+  /* The main action on a blue or dark ground */
   .btn-accent {
-    @apply bg-mango text-primary hover:brightness-105 active:brightness-95;
+    @apply bg-white text-ink hover:bg-primary-pale active:brightness-95;
   }
   .btn-outline {
-    @apply border border-primary/60 bg-white text-primary hover:border-primary active:brightness-95;
+    @apply border-2 border-ink bg-white text-ink hover:bg-steel active:brightness-95;
   }
   .btn-ghost {
     @apply text-ink-soft hover:bg-ink/5 hover:text-ink active:bg-ink/10;
   }
-  /* A radio button drawn as a tile or pill */
+  /* A radio button drawn as a tile */
   .choice {
-    @apply relative flex cursor-pointer items-center justify-center border border-primary/30 bg-white transition-colors hover:border-primary active:brightness-95 has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink;
+    @apply relative flex cursor-pointer items-center justify-center rounded-md border-2 border-line bg-white transition-colors hover:border-ink active:brightness-95 has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink;
   }
   .card {
-    @apply rounded-2xl border border-line bg-white p-4;
+    @apply rounded-md border-2 border-line bg-white p-4;
   }
   .input {
-    @apply min-h-12 w-full rounded-xl border border-ink/50 bg-white px-4 py-2 text-base text-ink placeholder:text-ink-soft;
+    @apply min-h-12 w-full rounded-md border-2 border-ink/60 bg-white px-4 py-2 text-base text-ink placeholder:text-ink-soft focus:border-primary;
   }
   .switch {
     @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/50 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary checked:before:translate-x-5 disabled:opacity-60;
   }
   .rows {
-    @apply divide-y divide-line rounded-2xl border border-line bg-white px-4;
+    @apply divide-y divide-line border-y-2 border-ink;
   }
   .rule {
-    @apply -mx-5 my-5 border-t border-line;
+    @apply my-5 border-t border-line;
   }
-  .pickup-time {
-    @apply font-display font-bold leading-none;
+  /* The pickup time, the biggest thing wherever it appears */
+  .clock {
+    @apply font-display font-black tabular-nums leading-none tracking-tight;
+    font-stretch: 125%;
   }
-  /* Stays in reach while scrolling; on phones it sits above the tab bar */
+  /* Stays in reach while scrolling; on phones it sits on top of the tab bar */
   .action-bar {
-    @apply sticky z-30 flex items-center justify-between gap-4 rounded-2xl bg-primary p-3 pl-5 text-white;
-    box-shadow: 0 8px 24px rgb(42 11 32 / 0.28);
-    bottom: calc(4.75rem + env(safe-area-inset-bottom));
-    transition: opacity 250ms cubic-bezier(0.23, 1, 0.32, 1), transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+    @apply sticky z-30 -mx-4 flex items-center justify-between gap-4 bg-primary px-4 py-3 text-white md:mx-0 md:rounded-md;
+    bottom: calc(4rem + env(safe-area-inset-bottom));
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   @media (min-width: 768px) {
     .action-bar {
@@ -104,11 +106,18 @@
   }
 }
 
-/* The cart bar rises when the first item goes in */
 @starting-style {
   .action-bar {
     opacity: 0;
   }
+}
+
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.digits {
+  transition: transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 @media (prefers-reduced-motion: no-preference) {
   @starting-style {
@@ -116,26 +125,24 @@
       transform: translateY(1rem);
     }
   }
-}
-
-/* Home page: the food is laid out once, dish by dish */
-.lay-out > * {
-  animation: lay-out 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
-  animation-delay: calc(var(--i) * 35ms);
-}
-@keyframes lay-out {
-  from {
-    opacity: 0;
+  /* The gas catches from one jet to the next */
+  .flame {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition-delay: calc(var(--i) * 2ms);
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lay-out > * {
-    animation-name: lay-out-and-settle;
+  /* Only while the kitchen is really cooking the order */
+  .cooking .flame {
+    animation: flicker 900ms ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -370ms);
   }
-  @keyframes lay-out-and-settle {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.95);
+  @keyframes flicker {
+    to {
+      transform: scaleY(0.78);
     }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .digits {
+    transition: none;
   }
 }

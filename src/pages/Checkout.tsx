@@ -5,7 +5,10 @@ import { useCart } from '@/contexts/CartContext'
 import { useSlots } from '@/hooks/useSlots'
 import { supabase } from '@/lib/supabase'
 import { getMenuItems, getOutlet } from '@/services/outlets'
-import { campusDate, campusHour, cn, dayLabel, errorText, formatPrice, pickupParts } from '@/lib/utils'
+import { flamesForTime } from '@/lib/burner'
+import { campusDate, campusHour, cn, dayInText, dayLabel, errorText, formatPrice, pickupParts } from '@/lib/utils'
+import { Burner } from '@/components/Burner'
+import { RollingTime } from '@/components/RollingTime'
 import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -91,10 +94,10 @@ export function Checkout() {
       <div className="page lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-x-12">
       <div className="min-w-0">
       <fieldset className="min-w-0">
-        <legend className="mb-2 font-display text-2xl font-bold leading-none">Day</legend>
+        <legend className="mb-3 font-display text-2xl font-extrabold leading-none [font-stretch:112%]">Day</legend>
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1">
           {[0, 1, 2, 3, 4, 5, 6].map(campusDate).map((day) => (
-            <label key={day} className="choice min-h-12 shrink-0 snap-start rounded-full px-5">
+            <label key={day} className="choice min-h-12 shrink-0 snap-start px-5 font-semibold">
               <input
                 type="radio"
                 name="pickup-day"
@@ -112,7 +115,7 @@ export function Checkout() {
       </fieldset>
 
       <fieldset className="mt-6 min-w-0">
-        <legend className="mb-2 font-display text-2xl font-bold leading-none">Time</legend>
+        <legend className="mb-3 font-display text-2xl font-extrabold leading-none [font-stretch:112%]">Time</legend>
         {slotsLoading ? (
           <div role="status" aria-label="Loading times"><Skeleton className="h-48" /></div>
         ) : slotsError ? (
@@ -138,7 +141,7 @@ export function Checkout() {
                         key={s.slot_start}
                         // Four quarters per row, so each row is one hour
                         style={i === 0 ? { gridColumnStart: Math.floor(Number(s.time.split(':')[1]) / 15) + 1 } : undefined}
-                        className={cn('choice min-h-14 flex-col rounded-xl', s.remaining <= 0 && 'cursor-not-allowed border-transparent bg-transparent text-ink-soft hover:border-transparent')}
+                        className={cn('choice min-h-14 flex-col', s.remaining <= 0 && 'cursor-not-allowed border-transparent bg-transparent text-ink-soft hover:border-transparent')}
                       >
                         <input
                           type="radio"
@@ -166,7 +169,15 @@ export function Checkout() {
       </fieldset>
       </div>
 
-      <section className="mt-8 lg:mt-0">
+      <section className="mt-8 lg:sticky lg:top-24 lg:mt-0">
+        <Burner lit={chosen ? flamesForTime(chosen.time) : 0} className="mb-8 hidden w-full text-primary lg:block">
+          {chosen ? (
+            <p>
+              <span className="text-[3.75rem] leading-none"><RollingTime time={chosen.time} /></span>
+              <span className="block text-lg font-semibold">{chosen.period}, {dayInText(dayLabel(date))}</span>
+            </p>
+          ) : <p className="px-8 text-xl font-semibold">Choose a pickup time</p>}
+        </Burner>
         <h2 className="mb-2 text-2xl">Your order</h2>
         <div className="card">
           <ul className="space-y-1">
@@ -177,7 +188,7 @@ export function Checkout() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex justify-between border-t border-line pt-3 text-lg font-semibold">
+          <p className="mt-3 flex justify-between border-t-2 border-ink pt-3 text-lg font-bold">
             <span>Total</span><span className="tabular-nums">{formatPrice(subtotal)}</span>
           </p>
           <p className="mt-1 text-ink-soft">Pay at the counter when you collect, in cash or with the outlet’s UPI QR.</p>
@@ -188,12 +199,15 @@ export function Checkout() {
       <div className="on-dark action-bar mt-6 lg:col-span-2">
         <div className="min-w-0" role="status">
           {error ? (
-            <p className="font-semibold text-tint-pink">{error}</p>
+            <p className="font-semibold text-white">{error}</p>
           ) : chosen ? (
-            <p>
-              <span className="block text-lg font-semibold leading-tight">{chosen.time} {chosen.period}</span>
-              <span className="block text-sm">{dayLabel(date)}</span>
-            </p>
+            <div className="flex items-center gap-3">
+              <Burner lit={flamesForTime(chosen.time)} jets={20} className="w-12 text-primary-pale max-[359px]:hidden lg:hidden" />
+              <p className="leading-tight">
+                <span className="text-2xl"><RollingTime time={chosen.time} /></span> <span className="font-semibold">{chosen.period}</span>
+                <span className="block text-sm">{dayLabel(date)}</span>
+              </p>
+            </div>
           ) : (
             <p>No time chosen yet</p>
           )}

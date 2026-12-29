@@ -6,7 +6,7 @@ import { useCart } from '@/contexts/CartContext'
 import { groupOptions, matchesSearch } from '@/lib/menu'
 import { cn, formatPrice, isOpenNow, openingStatus } from '@/lib/utils'
 import { DietMark } from '@/components/DietMark'
-import { FoodTile, foodFor } from '@/components/Food'
+import { Burner } from '@/components/Burner'
 import { PageHead } from '@/components/PageHead'
 import { SearchField } from '@/components/SearchField'
 import { Button } from '@/components/ui/Button'
@@ -66,7 +66,7 @@ function DishRow({ dish, paused, onAdd }: { dish: Dish; paused: boolean; onAdd: 
         <fieldset className="mt-2 flex flex-wrap gap-2">
           <legend className="sr-only">Options for {dish.name}</legend>
           {dish.options.map(({ label, item: option }) => (
-            <label key={option.id} className="choice min-h-11 rounded-full px-4">
+            <label key={option.id} className="choice min-h-11 px-4">
               <input
                 type="radio"
                 name={`option-${dish.options[0].item.id}`}
@@ -148,16 +148,16 @@ export default function OutletDetail() {
         title={outlet.name}
         back={{ to: '/outlets', label: 'All outlets' }}
         className="max-w-3xl"
-        aside={<FoodTile kind={foodFor(`${outlet.description ?? ''} ${outlet.name}`)} className="hidden h-28 w-28 sm:flex" />}
+        aside={<Burner lit={paused ? 0 : 60} jets={20} className="hidden w-24 text-primary sm:block" />}
       >
         {outlet.location && <p>{outlet.location}</p>}
-        <p className="font-semibold">
+        <p className="font-semibold text-ink">
           {openingStatus(outlet)}{paused ? '. You can still read the menu.' : outlet.opening_time && !isOpenNow(outlet) && '. You can still order for later.'}
         </p>
       </PageHead>
 
       {menuItems.length > 0 && (
-        <div className="sticky top-14 z-20 border-b border-line bg-white md:top-16">
+        <div className="sticky top-0 z-20 mt-5 border-b-2 border-ink bg-white md:top-16">
           <div className="mx-auto max-w-3xl px-4 pt-3">
             <div className="flex gap-2">
               <SearchField
@@ -169,7 +169,7 @@ export default function OutletDetail() {
               <button
                 aria-pressed={vegOnly}
                 onClick={() => setVegOnly(!vegOnly)}
-                className={cn('btn-outline shrink-0 px-4', vegOnly && 'border-leaf bg-leaf text-white hover:border-leaf')}
+                className={cn('btn-outline shrink-0 px-4', vegOnly && 'bg-ink text-white hover:bg-ink')}
               >
                 Veg only
               </button>
@@ -177,7 +177,7 @@ export default function OutletDetail() {
             {names.length > 1 ? (
               <nav aria-label="Menu sections" className="-mx-4 flex overflow-x-auto px-2 [scrollbar-width:none] md:[scrollbar-width:thin]">
                 {names.map((name, i) => (
-                  <a key={name} href={`#section-${i}`} className="flex min-h-12 shrink-0 items-center px-2.5 font-semibold text-primary hover:underline">{name}</a>
+                  <a key={name} href={`#section-${i}`} className="flex min-h-12 shrink-0 items-center px-2.5 font-semibold hover:underline">{name}</a>
                 ))}
               </nav>
             ) : <div className="h-3" />}
@@ -185,7 +185,7 @@ export default function OutletDetail() {
         </div>
       )}
 
-      <div className="page max-w-3xl md:pt-6">
+      <div className="page max-w-3xl pt-2 md:pt-4">
       {menuFailed && <ErrorState message="The menu did not load. Check your connection." onRetry={() => refetch()} />}
       {!menuFailed && menuItems.length === 0 && <EmptyState title="Nothing on the menu right now" hint="Check back later, or try another outlet." />}
       {menuItems.length > 0 && shown.length === 0 && (
@@ -193,12 +193,10 @@ export default function OutletDetail() {
       )}
 
       {Object.entries(categories).map(([categoryName, items], i) => (
-        <section key={categoryName} id={`section-${i}`} className="mb-8 scroll-mt-28">
-          <div className="mb-3 flex items-center gap-3">
-            <FoodTile kind={foodFor(`${categoryName} ${items[0].name}`)} className="h-14 w-14" />
-            <h2 className="min-w-0 text-3xl">{categoryName}</h2>
-          </div>
-          <ul className="rows">
+        <section key={categoryName} id={`section-${i}`} className="mb-10 scroll-mt-[6.25rem] md:scroll-mt-[10.25rem]">
+          {/* Stays under the search bar, so a long menu always says where you are */}
+          <h2 className="sticky top-[7.25rem] z-10 -mx-4 truncate border-b-2 border-ink bg-white px-4 pb-2 pt-4 text-3xl leading-tight md:top-[11.25rem] md:mx-0 md:px-0 md:text-4xl">{categoryName}</h2>
+          <ul className="divide-y divide-line">
             {groupOptions(items).map((dish) => <DishRow key={dish.name} dish={dish} paused={paused} onAdd={handleAddItem} />)}
           </ul>
         </section>
@@ -207,7 +205,7 @@ export default function OutletDetail() {
       {itemCount > 0 && (
         <div className="on-dark action-bar">
           <p className="min-w-0">
-            <span className="block text-lg font-semibold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
+            <span className="block text-2xl font-bold tabular-nums leading-tight">{formatPrice(subtotal)}</span>
             <span className="block truncate text-sm">
               {itemCount} {itemCount === 1 ? 'item' : 'items'}{cart.outlet_id !== outlet.id && ` from ${cart.outlet_name}`}
             </span>

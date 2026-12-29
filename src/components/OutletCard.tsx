@@ -1,33 +1,30 @@
 import { Link } from 'react-router-dom'
-import { Food, foodsFor, tints } from '@/components/Food'
+import { Burner } from '@/components/Burner'
 import type { Outlet } from '@/types/database'
-import { cn, isOpenNow, openingStatus, pickupParts } from '@/lib/utils'
+import { cn, openingStatus, pickupParts } from '@/lib/utils'
 
+/** One outlet as a full-width row. Its burner is lit when it has a pickup time to offer. */
 export function OutletCard({ outlet, firstSlot }: { outlet: Outlet; firstSlot?: string }) {
   const first = firstSlot && pickupParts(firstSlot)
-  const found = foodsFor(`${outlet.description ?? ''} ${outlet.name}`).slice(0, 4)
-  const foods = found.length > 0 ? found : ['biryani' as const]
   return (
     <article>
-      <Link to={`/outlets/${outlet.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-primary active:brightness-95">
-        {outlet.image_url ? (
-          <img src={outlet.image_url} alt="" width={480} height={128} loading="lazy" className="h-32 w-full object-cover" />
-        ) : (
-          <div className={cn('flex h-32 items-center justify-evenly px-3', tints[foods[0]])}>
-            {foods.map((kind) => <Food key={kind} kind={kind} className="h-20 w-20 min-w-0 max-[359px]:h-14 max-[359px]:w-14" />)}
-          </div>
-        )}
-        <div className="flex flex-1 flex-col p-4">
-          <h3 className="font-display text-3xl font-bold leading-none group-hover:underline">{outlet.name}</h3>
-          {outlet.description && <p className="mt-1">{outlet.description}</p>}
-          {outlet.location && <p className="text-ink-soft">{outlet.location}</p>}
-          <p className={cn('mt-auto pt-3 font-semibold', isOpenNow(outlet) ? 'text-leaf' : 'text-ink-soft')}>{openingStatus(outlet)}</p>
-          {first && (
-            <p className="font-semibold">
-              First pickup {first.day === 'Tomorrow' && 'tomorrow, '}{first.time} {first.period}
-            </p>
-          )}
+      <Link to={`/outlets/${outlet.id}`} className="group grid grid-cols-[2.75rem_1fr] items-start gap-x-4 gap-y-3 py-5 transition-colors hover:bg-steel active:bg-steel md:grid-cols-[4.5rem_1fr_auto] md:items-center md:gap-x-6 md:px-4 md:py-7">
+        <Burner lit={first ? 60 : 0} jets={20} className="w-full text-primary" />
+        <div className="min-w-0">
+          <h3 className={cn('break-words font-display text-3xl font-extrabold leading-none tracking-tight [font-stretch:112%] group-hover:underline group-hover:decoration-4 group-hover:underline-offset-4 md:text-5xl', !first && 'text-ink-soft')}>{outlet.name}</h3>
+          <p className="mt-2 text-ink-soft">
+            {outlet.description && <span className="block text-ink">{outlet.description}</span>}
+            {outlet.location && <span className="block">{outlet.location}</span>}
+            <span className="block">{openingStatus(outlet)}</span>
+          </p>
         </div>
+        {first && (
+          <p className="col-start-2 md:col-start-auto md:text-right">
+            <span className="block text-ink-soft">First pickup{first.day === 'Tomorrow' && ' tomorrow'}</span>{' '}
+            <span className="clock text-4xl md:text-6xl">{first.time}</span>{' '}
+            <span className="font-semibold">{first.period}</span>
+          </p>
+        )}
       </Link>
     </article>
   )

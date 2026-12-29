@@ -63,7 +63,7 @@ export function AdminOutlets() {
 
   return (
     <>
-      <PageHead title="Manage outlets" tone="plum" className="max-w-3xl" />
+      <PageHead title="Manage outlets" className="max-w-3xl" />
       <div className="page max-w-3xl">
 
       <details className="card mb-6" open={outlets.length === 0}>
@@ -88,7 +88,7 @@ export function AdminOutlets() {
         </form>
       </details>
 
-      {message && <p role="status" className="card sticky top-20 z-20 mb-4 font-medium">{message}</p>}
+      {message && <p role="status" className="card sticky top-3 md:top-20 z-20 mb-4 font-medium">{message}</p>}
 
       <ul className="space-y-4">
         {outlets.map((o) => (

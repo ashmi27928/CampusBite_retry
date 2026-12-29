@@ -39,6 +39,11 @@ export function dayLabel(date: string) {
     .replace(',', '')
 }
 
+/** The same label inside a sentence: "today", but still "Thu 31 Dec". */
+export function dayInText(day: string) {
+  return day === 'Today' || day === 'Tomorrow' ? day.toLowerCase() : day
+}
+
 /** A pickup moment split for display: clock time, am or pm, and the day. */
 export function pickupParts(iso: string | null) {
   if (!iso) return { time: '--', period: '', day: 'No time' }

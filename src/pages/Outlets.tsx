@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
-import { FoodTile, foodFor } from '@/components/Food'
 import { OutletGrid } from '@/components/OutletGrid'
 import { PageHead } from '@/components/PageHead'
 import { SearchField } from '@/components/SearchField'
@@ -30,27 +29,26 @@ function DishResults({ search }: { search: string }) {
   if (results.length === 0) return <EmptyState title="No dishes found" hint="Try a shorter word, or clear the search to see every outlet." />
 
   return (
-    <div className="grid items-start gap-4 sm:grid-cols-2">
+    <div className="rows">
       {results.map(({ outlet, dishes }) => (
-        <article key={outlet.id} className="card">
-          <div className="mb-3 flex items-center gap-3">
-            <FoodTile kind={foodFor(`${search} ${dishes[0].name}`)} className="h-16 w-16" />
-            <div className="min-w-0">
-              <h2 className="text-3xl">{outlet.name}</h2>
-              <p className="text-ink-soft">{openingStatus(outlet)}</p>
-            </div>
+        <article key={outlet.id} className="gap-10 py-6 md:grid md:grid-cols-2 md:py-8">
+          <div className="mb-4 min-w-0">
+            <h2 className="text-3xl md:text-5xl">{outlet.name}</h2>
+            <p className="mt-2 text-ink-soft">{openingStatus(outlet)}</p>
           </div>
+          <div className="min-w-0">
           <ul className="divide-y divide-line">
             {dishes.slice(0, SHOWN).map((dish) => (
-              <li key={dish.name} className="flex justify-between gap-4 py-2">
+              <li key={dish.name} className="flex justify-between gap-4 py-2 text-lg">
                 <span className="min-w-0 break-words">{dish.name}</span>
-                <span className="shrink-0 tabular-nums">{dish.options.length > 1 && 'from '}{formatPrice(dish.options[0].item.price)}</span>
+                <span className="shrink-0 font-semibold tabular-nums">{dish.options.length > 1 && 'from '}{formatPrice(dish.options[0].item.price)}</span>
               </li>
             ))}
           </ul>
           <Link to={`/outlets/${outlet.id}?q=${encodeURIComponent(search)}`} className="btn-outline mt-3 w-full">
             {dishes.length > SHOWN ? `See all ${dishes.length} at ${outlet.name}` : `Open ${outlet.name}`}
           </Link>
+          </div>
         </article>
       ))}
     </div>
@@ -65,7 +63,7 @@ export default function Outlets() {
       <PageHead title="Outlets">
         <SearchField
           label="Search for a dish"
-          className="mt-3 w-[26rem] max-w-full"
+          className="w-[26rem] max-w-full"
           value={search}
           onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
         />

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { FoodTile } from '@/components/Food'
+import { Burner } from '@/components/Burner'
 import { errorText } from '@/lib/utils'
 
 // Google sends sign-in errors back in the URL; read them before supabase-js cleans it up
@@ -31,21 +31,22 @@ export function Login() {
   }
 
   return (
-    <div className="grid min-h-[calc(100svh-7.5rem-env(safe-area-inset-bottom))] grid-rows-[1fr_auto] bg-mango text-primary md:min-h-[calc(100svh-4rem)] md:grid-cols-2 md:grid-rows-1">
-      <div className="mx-auto grid w-full max-w-md grid-cols-3 content-center gap-3 p-6" aria-hidden>
-        {(['samosa', 'coffee', 'pizza', 'momos', 'biryani', 'shake'] as const).map((kind) => (
-          <FoodTile key={kind} kind={kind} className="aspect-square w-full rounded-2xl" />
-        ))}
+    <div className="grid min-h-[calc(100svh-7.5rem-env(safe-area-inset-bottom))] grid-rows-[1fr_auto] md:min-h-[calc(100svh-4rem)] md:grid-cols-2 md:grid-rows-1">
+      <div className="grid place-items-center overflow-hidden bg-primary p-4">
+        {/* One pilot flame. The rest light when you go to Google */}
+        <Burner lit={redirecting ? 60 : 1} className="w-60 max-w-full text-primary-pale md:w-[30rem]">
+          <span aria-hidden className="font-display text-4xl font-black tracking-tight [font-stretch:125%] md:text-7xl">nomu</span>
+        </Burner>
       </div>
-      <div className="flex flex-col justify-center gap-6 bg-white px-6 py-10 text-ink max-md:rounded-t-3xl md:px-16">
-      <div>
-        <h1 className="text-5xl md:text-6xl">Sign in to order</h1>
-        <p className="mt-2 text-lg text-ink-soft">Use your college Google account. No password needed.</p>
-      </div>
-      {error && <p role="alert" className="card text-red-700">{error}</p>}
-      <button onClick={handleSignIn} disabled={loading || redirecting} className="btn-primary min-h-14 max-w-sm text-lg">
-        {redirecting ? 'Opening Google…' : 'Continue with Google'}
-      </button>
+      <div className="flex flex-col justify-center gap-6 px-4 py-10 md:px-16">
+        <div>
+          <h1 className="text-4xl md:text-6xl">Sign in to order</h1>
+          <p className="mt-3 text-lg text-ink-soft">Use your college Google account. You don’t need a new password.</p>
+        </div>
+        {error && <p role="alert" className="card text-red-700">{error}</p>}
+        <button onClick={handleSignIn} disabled={loading || redirecting} className="btn-primary min-h-14 max-w-sm text-lg">
+          {redirecting ? 'Opening Google…' : 'Continue with Google'}
+        </button>
       </div>
     </div>
   )

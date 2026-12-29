@@ -245,8 +245,9 @@ test('the outlet list gets the first pickup time that is really free', async () 
 
   // Closed for today: opened and closed again just after midnight
   await set(`opening_time = '00:00', closing_time = '00:15'`)
-  const [last] = (await slots()).slice(-1)
-  expect(await first()).toBe(last)
+  // Late at night that slot can be the one filled above, or too soon
+  const [next] = (await slots()).filter((t) => t >= Date.now() + 20 * 60_000 && t !== possible[0])
+  expect(await first()).toBe(next)
 
   await set('is_paused = true')
   expect(await first()).toBeUndefined()
