@@ -13,3 +13,4 @@ dist-ssr/
 *.sln
 *.swp
 .DS_Store
+docs/.vitepress/cache/

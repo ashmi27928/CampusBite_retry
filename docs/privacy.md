@@ -1,0 +1,30 @@
+# Privacy
+
+CampusBite is a student project. This page says what it stores and who can see it.
+
+## What is stored
+
+- **From your Google account:** your name, email address and the basic profile details Google shares when you sign in. CampusBite never sees your password.
+- **Your orders:** what you ordered, the outlet, the price, the pickup time and the status.
+- **On your device:** your cart, and what keeps you signed in.
+
+There are no ads and no analytics.
+
+## Who can see it
+
+- **You** can see your own profile and orders.
+- **Outlet vendors** can see orders placed at their outlet, by order number. The app does not show them your name or email.
+- **Admins** can see names and emails, which they need to manage vendors.
+- **The people running the project** can access the database.
+
+## Where it is kept
+
+Data is stored with [Supabase](https://supabase.com/privacy). Sign-in is handled by [Google](https://policies.google.com/privacy). Backup copies may be kept by the people running the project.
+
+## How long it is kept
+
+Orders and profiles are kept until they are deleted. Nothing is deleted automatically.
+
+## See or delete your data
+
+Ask through the [contact page](./contact.md).

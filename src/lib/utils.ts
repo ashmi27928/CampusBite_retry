@@ -48,3 +48,8 @@ export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'open
   const time = now.toLocaleTimeString('en-GB', { timeZone: CAMPUS_TIME_ZONE })
   return opens < closes ? time >= opens && time < closes : time >= opens || time < closes
 }
+
+/** Link to a docs page. Once the docs site is online, return `https://YOUR-DOCS-SITE/${page}` instead. */
+export function docsUrl(page: string) {
+  return `https://github.com/ashmi27928/CampusBite_retry/blob/main/docs/${page}.md`
+}

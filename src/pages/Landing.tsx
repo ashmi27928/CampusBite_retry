@@ -2,6 +2,7 @@ import { OutletGrid } from '@/components/OutletGrid'
 import { Link } from 'react-router-dom'
 import { CalendarClock, ChefHat, QrCode, Timer, Wallet, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { docsUrl } from '@/lib/utils'
 
 const features = [
   {
@@ -127,6 +128,11 @@ export default function Landing() {
       <footer className="border-t border-brown-600/10 py-8">
         <div className="mx-auto max-w-7xl px-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <span className="text-brown-500 text-sm">CampusBite. Built for campus life.</span>
+          <div className="flex gap-4 text-sm text-brown-500">
+            <a href={docsUrl('student-guide')} className="hover:text-orange-500">Help</a>
+            <a href={docsUrl('privacy')} className="hover:text-orange-500">Privacy</a>
+            <a href={docsUrl('contact')} className="hover:text-orange-500">Contact</a>
+          </div>
         </div>
       </footer>
     </>
