@@ -14,6 +14,7 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 6. `006_order_exceptions.sql`
 7. `007_order_safety.sql`
 8. `008_first_slots.sql`
+9. `009_trial.sql`
 
 For the real SRM AP outlets, skip `004` and run `supabase/campus_menus.sql` last. It adds Slice of Life, Nescafé, US Pizza and Paradise Biryani with their menus, all paused. When an outlet agrees to join:
 

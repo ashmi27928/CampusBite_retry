@@ -30,7 +30,7 @@ Work through this before real students order.
 
 ## First two weeks
 
-Start with one outlet and 50 to 100 students, and keep the limit of orders for each time low.
+Start with one outlet and 50 to 100 students, and keep the limit of orders for each time low. **Trial results** on the Admin page shows these numbers.
 
 | Watch | Good sign | Stop and fix it if |
 |---|---|---|

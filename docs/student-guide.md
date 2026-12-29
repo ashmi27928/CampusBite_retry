@@ -47,6 +47,10 @@ When the order is **Ready**, its page shows a QR code. Show it at the counter, o
 
 ![An order that is ready, with its QR code](./images/student-ready.webp){.phone}
 
+## Tell us if it was on time
+
+After you collect an order, its page asks **Was it ready on time?** Choose Yes or No, and add a comment if you like. You can answer once for each order. The people who run Nomu read the answers, without your name.
+
 ## Order it again
 
 Open a finished order and tap **Order again**. It fills your cart at today's prices and tells you if something is no longer available. Then choose a new pickup time.

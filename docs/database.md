@@ -10,7 +10,7 @@ The files in `supabase/migrations/` are the source of truth. All money is stored
 | `pickup_slots` | How many orders each booked time has | Nobody directly |
 | `orders`, `order_items` | Orders, with the name and price at that moment | The student, and that outlet's vendors |
 | `vendor_invites` | Emails that become vendors at their first login | Admins |
-| `feedback` | Not used yet | The student who wrote it |
+| `feedback` | Answers to "Was it ready on time?" | The student who wrote it. Admins see them without names |
 | `payments`, `pickup_tokens`, `notifications` | Not used yet | Nobody, or only their owner |
 
 ## Details worth knowing

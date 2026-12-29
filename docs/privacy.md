@@ -10,6 +10,7 @@ Nomu is a student project at SRM AP. This page says what it stores and who can s
 
 - **From your Google account:** your name, email address and the basic profile details Google shares when you sign in. Nomu never sees your password.
 - **Your orders:** what you ordered, the outlet, the price, the pickup time and the status.
+- **Your answers:** whether an order was ready on time, and any comment you add.
 - **On your device:** your cart, and what keeps you signed in.
 
 There are no ads, no analytics, and no tracking cookies. Nomu doesn't sell or rent your data.
@@ -18,7 +19,7 @@ There are no ads, no analytics, and no tracking cookies. Nomu doesn't sell or re
 
 - **You** can see your own profile and orders.
 - **Outlet vendors** can see orders placed at their outlet, by order number. The app does not show them your name or email.
-- **Admins** can see names and emails, which they need to manage vendors.
+- **Admins** can see names and emails, which they need to manage vendors. They see your answers and comments without your name.
 - **The people running the project** can access the database.
 
 ## Where it is kept

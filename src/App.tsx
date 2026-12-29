@@ -12,6 +12,7 @@ import { OrderDetailPage } from '@/pages/student/OrderDetail'
 import { VendorOrders, VendorOrderPage } from '@/pages/vendor/Orders'
 import { VendorMenu } from '@/pages/vendor/Menu'
 import { AdminOutlets } from '@/pages/admin/Outlets'
+import { AdminResults } from '@/pages/admin/Results'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { RequireAuth } from '@/components/RequireAuth'
 import { PageSkeleton } from '@/components/ui/Skeleton'
@@ -33,6 +34,7 @@ const titles: [string, string][] = [
   ['/vendor/orders/', 'Order'],
   ['/vendor/menu', 'Manage menu'],
   ['/vendor', 'Outlet orders'],
+  ['/admin/results', 'Trial results'],
   ['/admin', 'Manage outlets'],
   ['/login', 'Sign up or log in'],
 ]
@@ -84,6 +86,7 @@ export default function App() {
                 <Route path="/vendor/menu" element={<RequireAuth role="vendor"><VendorMenu /></RequireAuth>} />
                 <Route path="/vendor/orders/:orderId" element={<RequireAuth role="vendor"><VendorOrderPage /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth role="admin"><AdminOutlets /></RequireAuth>} />
+                <Route path="/admin/results" element={<RequireAuth role="admin"><AdminResults /></RequireAuth>} />
                 <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu." />} />
               </Routes>
               </main>

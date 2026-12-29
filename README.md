@@ -12,7 +12,7 @@ Food pre-ordering for the SRM AP campus. Students order ahead and choose a picku
 
 **Vendors** accept and prepare orders as they arrive, manage their menu, pause new orders during a rush, and scan a QR code to hand food over.
 
-**Admins** add outlets, set opening hours and slot capacity, and invite vendors.
+**Admins** add outlets, set opening hours and slot capacity, invite vendors, and see how the trial is going.
 
 ## How an order moves
 
@@ -64,9 +64,10 @@ The app needs its database and Google sign-in before you can order anything. [Se
 ```bash
 npm test         # ordering rules, permissions and helpers
 npm run build    # type-check and production build
+npm run e2e      # the whole journey in a browser, see docs/local-development.md
 ```
 
-The database tests run the real migrations in an in-process Postgres, so they need no Supabase project or Docker. CI is set up to run the tests and build the app and docs on every pull request.
+The database tests run the real migrations in an in-process Postgres, so they need no Supabase project or Docker. GitHub runs the tests, the builds and the browser journey on every pull request.
 
 ## Project layout
 
@@ -79,6 +80,7 @@ src/
   services/     Outlet, menu and vendor queries
 supabase/
   migrations/   Schema, functions and access rules, run in order
+e2e/            Browser tests
 docs/           Documentation website
 ```
 
@@ -101,7 +103,7 @@ To change the database, add a new numbered migration. Don't edit one that has al
 
 ## Not included
 
-Online payment, notifications and feedback are not built. Orders are paid at pickup.
+Online payment and notifications are not built. Orders are paid at pickup.
 
 ## Questions and problems
 

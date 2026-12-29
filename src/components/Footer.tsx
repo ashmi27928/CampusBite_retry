@@ -10,7 +10,7 @@ const contacts: { label: string; href: string }[] = [
 const docs = (links: [string, string][]) => links.map(([label, page]) => ({ label, href: docsUrl(page) }))
 
 const columns = [
-  { title: 'Nomu', links: docs([['What is Nomu?', 'what-is-nomu'], ['Quick start', 'quick-start'], ['Photo credits', 'photo-credits']]) },
+  { title: 'Nomu', links: docs([['What is Nomu?', 'what-is-nomu'], ['Quick start', 'quick-start'], ['Add it to your phone', 'install'], ['Photo credits', 'photo-credits']]) },
   { title: 'For outlets', links: docs([['Join Nomu', 'contact'], ['Vendor guide', 'vendor-guide']]) },
   { title: 'Help', links: docs([['Student guide', 'student-guide'], ['Common questions', 'faq'], ['Troubleshooting', 'troubleshooting']]) },
   { title: 'Legal', links: docs([['Terms', 'terms'], ['Privacy', 'privacy'], ['Refunds', 'refunds'], ['Security', 'security']]) },

@@ -35,6 +35,16 @@ Tap **Remove** next to their email. They keep their account as a normal customer
 
 Switch off **Accepting orders**. The outlet disappears from the site for students. Its vendors can still finish the orders they have. For a short break, vendors can use **Pause new orders** themselves.
 
+## See how the trial is going
+
+Tap **Trial results** at the top of the Admin page. For each outlet it shows, for the last 14 days:
+
+- how many orders were collected, not collected, rejected, cancelled or expired
+- orders for each day, and the busiest pickup times
+- how many students said their food was ready on time, and their comments
+
+It counts orders by pickup day, and never shows names or emails. The [launch checklist](./launch-checklist.md#first-two-weeks) says which numbers to watch.
+
 ## Block a student
 
 There's no button for this yet. Someone with access to the database can do it with [one command](./setup.md#block-someone).

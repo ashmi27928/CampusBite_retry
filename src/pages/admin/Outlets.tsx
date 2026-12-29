@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addOutlet, assignVendor, cancelInvite, getOutlets, getVendors, removeVendor, updateOutlet } from '@/services/outlets'
 import { errorText, formatTime } from '@/lib/utils'
+import { Link } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
 import { PageHead } from '@/components/PageHead'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { PageSkeleton } from '@/components/ui/Skeleton'
@@ -63,7 +65,11 @@ export function AdminOutlets() {
 
   return (
     <>
-      <PageHead title="Manage outlets" className="max-w-3xl" />
+      <PageHead
+        title="Manage outlets"
+        className="max-w-3xl"
+        aside={<Button asChild variant="outline"><Link to="/admin/results">Trial results</Link></Button>}
+      />
       <div className="page max-w-3xl">
 
       <details className="card mb-6" open={outlets.length === 0}>

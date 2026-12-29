@@ -29,7 +29,7 @@ export default defineConfig({
     ],
     sidebar: [
       { text: 'Start', items: pages([['What is Nomu?', 'what-is-nomu'], ['Quick start', 'quick-start']]) },
-      { text: 'Guides', items: pages([['Student guide', 'student-guide'], ['Vendor guide', 'vendor-guide'], ['Admin guide', 'admin-guide']]) },
+      { text: 'Guides', items: pages([['Student guide', 'student-guide'], ['Add it to your phone', 'install'], ['Vendor guide', 'vendor-guide'], ['Admin guide', 'admin-guide']]) },
       { text: 'Help', items: pages([['Common questions', 'faq'], ['Troubleshooting', 'troubleshooting'], ['Contact', 'contact']]) },
       { text: 'Running Nomu', items: pages([['Set up and deploy', 'setup'], ['Launch checklist', 'launch-checklist']]) },
       {

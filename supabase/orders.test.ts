@@ -268,3 +268,53 @@ test('campus menus load once, and nobody can order until the outlet resumes', as
   await db.query(`update outlets set is_paused = false where id::text like '5a000000-%'`)
   expect(await as(null, `select * from first_slots() where outlet_id::text like '5a000000-%'`)).toEqual([])
 })
+
+test('only the student who collected an order can say if it was on time, once', async () => {
+  const GITA = '10000000-0000-4000-8000-000000000011'
+  await db.query('insert into auth.users values ($1, $2, null)', [GITA, 'gita@srmap.edu.in'])
+  const id = await place(GITA, [{ menu_item_id: '00000000-0000-4000-8000-000000000022', quantity: 1 }], 3000, new Date(Date.parse(slot) + 8 * 3_600_000).toISOString())
+  const answer = (user: string | null, onTime: boolean | null, comment: string | null = null) =>
+    as(user, 'select answer_on_time($1, $2, $3)', [id, onTime, comment])
+
+  await expect(answer(GITA, true)).rejects.toThrow(/after you collect/)
+  for (const status of ['ACCEPTED', 'PREPARING', 'READY', 'COLLECTED']) await setStatus(VENDOR, id, status)
+  await expect(answer(null, true)).rejects.toThrow(/permission denied/)
+  for (const someoneElse of [BOB, VENDOR, ADMIN]) await expect(answer(someoneElse, true)).rejects.toThrow(/Order not found/)
+  await expect(answer(GITA, null)).rejects.toThrow(/Yes or No/)
+  await expect(answer(GITA, true, 'x'.repeat(501))).rejects.toThrow(/500 characters/)
+  await expect(as(GITA, 'insert into feedback (order_id, student_id, outlet_id, on_time) values ($1, $2, $3, true)', [id, GITA, OUTLET])).rejects.toThrow(/permission denied/)
+
+  await answer(GITA, false, '  Ten minutes late ')
+  await expect(answer(GITA, true)).rejects.toThrow(/already answered/)
+  expect(await as(GITA, 'select on_time, comment from feedback')).toEqual([{ on_time: false, comment: 'Ten minutes late' }])
+  expect(await as(BOB, 'select 1 from feedback')).toEqual([])
+})
+
+test('trial results match the orders, for admins only', async () => {
+  const id = '00000000-0000-4000-8000-0000000000bb'
+  const HARI = '10000000-0000-4000-8000-000000000012'
+  await db.query('insert into auth.users values ($1, $2, null)', [HARI, 'hari@srmap.edu.in'])
+  await db.query(`insert into outlets (id, name) values ($1, 'Results Test')`, [id])
+  // Days before today, status, and the student's answer
+  const orders: [number, string, boolean | null, string | null][] = [
+    [0, 'COLLECTED', true, 'Great'], [0, 'COLLECTED', false, null], [0, 'REJECTED', null, null],
+    [13, 'UNCOLLECTED', null, null], [14, 'COLLECTED', true, 'Too old'], [-1, 'PLACED', null, null],
+  ]
+  for (const [i, [ago, status, onTime, comment]] of orders.entries()) {
+    const { rows: [order] } = await db.query<any>(`insert into orders (order_number, student_id, outlet_id, order_status, scheduled_pickup_at)
+      values ($1, $2, $3, $4, (((now() at time zone 'Asia/Kolkata')::date - $5::int) + time '12:30') at time zone 'Asia/Kolkata') returning id`,
+      [`T-${i}`, HARI, id, status, ago])
+    if (onTime !== null) await db.query('insert into feedback (order_id, student_id, outlet_id, on_time, comment) values ($1, $2, $3, $4, $5)', [order.id, HARI, id, onTime, comment])
+  }
+  for (const user of [ALICE, VENDOR]) await expect(as(user, 'select trial_results()')).rejects.toThrow(/Only admins/)
+  await expect(as(null, 'select trial_results()')).rejects.toThrow(/permission denied/)
+
+  const all = (await as(ADMIN, 'select trial_results() as r'))[0].r
+  const mine = all.find((o: any) => o.id === id)
+  expect(mine).toMatchObject({
+    name: 'Results Test', orders: 4, statuses: { COLLECTED: 2, REJECTED: 1, UNCOLLECTED: 1 },
+    times: [{ time: '12:30', orders: 4 }], answers: 2, on_time: 1, comments: [{ on_time: true, text: 'Great' }],
+  })
+  expect(mine.days.map((d: any) => d.orders)).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3])
+  expect(JSON.stringify(all)).not.toMatch(/@srmap|student/)
+})
