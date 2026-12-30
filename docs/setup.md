@@ -17,6 +17,7 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 9. `009_trial.sql`
 10. `010_push.sql`
 11. `011_account.sql`
+12. `012_outlet.sql`
 
 For the real SRM AP outlets, skip `004` and run `supabase/campus_menus.sql` last. It adds four campus outlets with their menus, all paused. In **Admin**, switch off **Accepting orders** for each one until it agrees, so students don't see it. When an outlet agrees to join:
 

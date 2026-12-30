@@ -18,7 +18,8 @@
 | Place an order | Yes | Yes | Yes |
 | Move an order along | Only cancel, before it's accepted | Their outlet's | No |
 | Change a menu | No | Their outlet's | Not from the website |
-| Change outlets, hours and vendors | No | Only pause | Yes |
+| Change an outlet's hours, closed days and photo | No | Their own | Hours |
+| Add outlets and vendors | No | No | Yes |
 | Read names and emails | Their own | Their own, and first names on their outlet's orders | Everyone's |
 | Read help messages | Their own | Their own | Everyone's |
 
@@ -27,7 +28,8 @@ Row-level security enforces this for reading. Orders have no write permission at
 ## Attacks we test for
 
 - Sending a lower price, a negative quantity or another outlet's item
-- Two people taking the last place at the same moment
+- Two people taking the last place, or the last plate, at the same moment
+- Saving a photo in another outlet's folder, or showing a picture from another website
 - Repeating a request after a lost connection
 - Reading or changing someone else's order
 - Making yourself a vendor or an admin

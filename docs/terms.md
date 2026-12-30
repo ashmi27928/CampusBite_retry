@@ -29,7 +29,7 @@ Outlets set their own prices. You pay the outlet at the counter. See [Refunds an
 
 ## Food and allergies
 
-Outlets enter the **Veg**, **Egg** and **Non-veg** marks and the descriptions. Nomu doesn't check them. If you have an allergy, ask the outlet before you order. Don't rely on the note for the kitchen. Food photos are examples, not pictures of the outlet's food.
+Outlets enter the **Veg**, **Egg** and **Non-veg** marks, what a dish **contains**, the descriptions and the photos of dishes. Nomu doesn't check them. A dish without a "Contains" line may still contain something you're allergic to. If you have an allergy, ask the outlet before you order. Don't rely on the note for the kitchen. The round food photos on the first page are examples.
 
 ## Fair use
 

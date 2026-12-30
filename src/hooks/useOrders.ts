@@ -130,11 +130,45 @@ export function useOutletOrders(outletId: string | null | undefined) {
   })
 }
 
+/** An outlet's orders for pickup from one campus day to another, both included, by pickup time. */
+export async function getOrdersBetween(outletId: string, from: string, to: string) {
+  const all: Order[] = []
+  for (let page = 0; ; page += 1) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select(ORDER_COLUMNS)
+      .eq('outlet_id', outletId)
+      .gte('scheduled_pickup_at', `${from}T00:00:00+05:30`)
+      .lte('scheduled_pickup_at', `${to}T23:59:59+05:30`)
+      .order('scheduled_pickup_at')
+      .order('id')
+      .range(page * 500, page * 500 + 499) // Supabase returns at most 1,000 rows at once
+    if (error) throw error
+    all.push(...(data as Order[]))
+    if (data.length < 500) return all
+  }
+}
+
+/** Finds an outlet's orders by part of their number, newest first. */
+export async function findOrders(outletId: string, number: string) {
+  const { data, error } = await supabase
+    .from('orders')
+    .select(ORDER_COLUMNS)
+    .eq('outlet_id', outletId)
+    .ilike('order_number', `%${number.replace(/[^a-z0-9-]/gi, '')}%`)
+    .order('created_at', { ascending: false })
+    .limit(30)
+  if (error) throw error
+  return data as Order[]
+}
+
 export function useUpdateOrderStatus() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: Order['order_status'] }) => {
-      const { error } = await supabase.rpc('update_order_status', { p_order_id: id, p_status: status })
+    mutationFn: async ({ id, status, reason }: { id: string; status: Order['order_status']; reason?: Order['reject_reason'] }) => {
+      const { error } = reason
+        ? await supabase.rpc('reject_order', { p_order_id: id, p_reason: reason })
+        : await supabase.rpc('update_order_status', { p_order_id: id, p_status: status })
       if (error) throw error
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['orders'] }),

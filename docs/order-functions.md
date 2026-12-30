@@ -27,6 +27,7 @@ Creates an order and returns its id.
 | Quantity must be between 1 and 50 | A quantity is out of range |
 | Sold out: … | An item is switched off |
 | Something in your cart is no longer on the menu | An item was deleted, or belongs to another outlet |
+| … is sold out for that day, or only … left | The dish has a daily limit |
 | Prices have changed | The total doesn't match the menu |
 | That pickup slot is no longer available | Closed, paused, full, in the past, or more than 6 days ahead |
 | That pickup slot just filled up | Someone else took the last place |
@@ -54,7 +55,11 @@ Any other change is refused. `COLLECTED` also marks the order as paid. Cancellin
 |---|---|---|
 | `available_slots(outlet, date)` | Free pickup times on a date | Everyone |
 | `first_slots()` | The first free time at each outlet | Everyone |
+| `left_today(outlet)` | Portions left today of dishes with a daily limit | Everyone |
+| `reject_order(order, reason)` | Rejects an order: `sold_out`, `busy`, `closing` or `other` | The outlet's vendor |
 | `set_outlet_paused(paused)` | Pauses or resumes an outlet | Its vendor |
+| `update_my_outlet(…)` | Changes hours, capacity, closed days, description and photo | Its vendor |
+| `my_outlet_feedback()` | Average stars and comments, without names | The outlet's vendor |
 | `rate_order(order, stars, on_time, comment)` | Saves one rating for a collected order | The student who ordered |
 | `outlet_ratings()` | Average stars of outlets that 10 or more students have rated | Everyone |
 | `update_my_name(name)` | Changes your own name | Anyone signed in |

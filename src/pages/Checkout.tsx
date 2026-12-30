@@ -98,7 +98,7 @@ export function Checkout() {
       <fieldset className="min-w-0">
         <legend className="mb-2.5 text-lg font-bold">Day</legend>
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1">
-          {[0, 1, 2, 3, 4, 5, 6].map(campusDate).map((day) => (
+          {[0, 1, 2, 3, 4, 5, 6].map((days) => campusDate(days)).map((day) => (
             <label key={day} className="choice min-h-11 shrink-0 snap-start px-4">
               <input
                 type="radio"

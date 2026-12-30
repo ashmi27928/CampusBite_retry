@@ -26,6 +26,13 @@ const messages: Record<Order['order_status'], { title: string; text: string }> =
   UNCOLLECTED: { title: 'Not collected', text: 'The outlet marked this order as not collected.' },
 }
 
+const rejectReasons: Record<NonNullable<Order['reject_reason']>, string> = {
+  sold_out: 'Something in it has run out.',
+  busy: 'The kitchen is too busy at that time.',
+  closing: 'It is closing.',
+  other: '',
+}
+
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>()
 
@@ -54,7 +61,7 @@ export function OrderDetailPage() {
           <BackLink to="/student/orders">My orders</BackLink>
           <div role="status">
             <h1 className="text-2xl">{title}</h1>
-            <p className="mt-1">{text}</p>
+            <p className="mt-1">{order.reject_reason && rejectReasons[order.reject_reason]} {text}</p>
           </div>
         </div>
       </section>

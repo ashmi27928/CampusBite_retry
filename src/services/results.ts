@@ -37,3 +37,18 @@ export async function getTrialResults() {
   if (error) throw error
   return data as OutletResults[]
 }
+
+export interface OutletFeedback {
+  ratings: number
+  average: number | null
+  answers: number
+  on_time: number
+  comments: { rating: number | null; on_time: boolean | null; text: string }[]
+}
+
+/** What students said about the signed-in vendor's outlet, without names. */
+export async function getMyFeedback() {
+  const { data, error } = await supabase.rpc('my_outlet_feedback')
+  if (error) throw error
+  return data as OutletFeedback
+}

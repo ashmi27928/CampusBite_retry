@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { getMenuItems, getOutlet } from '@/services/outlets'
+import { getLeftToday, getMenuItems, getOutlet } from '@/services/outlets'
 import { useCart } from '@/contexts/CartContext'
 import { groupOptions, matchesSearch } from '@/lib/menu'
 import { cn, formatPrice, isOpenNow, openingStatus } from '@/lib/utils'
+import { photoUrl } from '@/lib/photos'
 import { DietMark } from '@/components/DietMark'
 import { OutletPhoto, OutletRating } from '@/components/OutletCard'
 import { BackLink } from '@/components/ui/BackLink'
@@ -18,7 +19,9 @@ import { Stepper } from '@/components/ui/Stepper'
 type MenuItem = Awaited<ReturnType<typeof getMenuItems>>[number]
 type Dish = ReturnType<typeof groupOptions<MenuItem>>[number]
 
-function DishRow({ dish, paused, onAdd }: { dish: Dish; paused: boolean; onAdd: (item: MenuItem) => void }) {
+const LOW = 5 // portions left before the menu says so
+
+function DishRow({ dish, paused, left, onAdd }: { dish: Dish; paused: boolean; left: Record<string, number>; onAdd: (item: MenuItem) => void }) {
   const { cart, increaseQuantity, decreaseQuantity } = useCart()
   const quantityOf = (item: MenuItem) => cart.items.find((i) => i.menu_item_id === item.id)?.quantity ?? 0
   const [chosenId, setChosenId] = useState(
@@ -47,8 +50,14 @@ function DishRow({ dish, paused, onAdd }: { dish: Dish; paused: boolean; onAdd: 
             <span className="text-base font-medium tabular-nums text-ink">{formatPrice(item.price)}</span>
             {!!item.preparation_minutes && <span>{item.preparation_minutes} min</span>}
             {!item.is_available && quantity > 0 && <span>Sold out</span>}
+            {item.is_available && left[item.id] <= LOW && (
+              <span className="font-semibold text-primary-dark">{left[item.id] ? `${left[item.id]} left today` : 'None left today'}</span>
+            )}
           </p>
+          {item.allergens.length > 0 && <p className="text-sm text-ink-soft">Contains {item.allergens.join(', ')}</p>}
         </div>
+        <div className="flex shrink-0 flex-col items-center gap-2">
+        {item.image_url && <img src={photoUrl(item.image_url)} alt="" width={104} height={88} loading="lazy" className="h-[5.5rem] w-[6.5rem] rounded-xl object-cover" />}
         {quantity > 0 ? (
           <Stepper
             name={item.name}
@@ -61,6 +70,7 @@ function DishRow({ dish, paused, onAdd }: { dish: Dish; paused: boolean; onAdd: 
         ) : !paused && (
           <button onClick={() => onAdd(item)} aria-label={`Add ${item.name}`} className="btn-outline min-h-11 w-[6.5rem] shrink-0 font-bold text-primary shadow-card hover:bg-primary-pale">Add</button>
         )}
+        </div>
       </div>
       {dish.options.length > 1 && (
         <fieldset className="mt-2 flex flex-wrap gap-2">
@@ -133,6 +143,9 @@ export default function OutletDetail() {
     queryFn: () => getMenuItems(outletId!),
     enabled: !!outletId,
   })
+
+  // Only a hint. The database checks the limit when the order is placed
+  const { data: left = {} } = useQuery({ queryKey: ['left-today', outletId], queryFn: () => getLeftToday(outletId!), enabled: !!outletId })
 
   if (outletLoading || menuLoading) return <PageSkeleton />
 
@@ -228,7 +241,7 @@ export default function OutletDetail() {
           {/* Stays under the search bar, so a long menu always says where you are */}
           <h2 className="sticky top-[7.25rem] z-10 -mx-4 truncate bg-white px-4 pb-2 pt-4 text-lg md:top-[11.25rem] md:mx-0 md:px-0 md:text-xl">{categoryName}</h2>
           <ul className="divide-y divide-line">
-            {groupOptions(items).map((dish) => <DishRow key={dish.name} dish={dish} paused={paused} onAdd={handleAddItem} />)}
+            {groupOptions(items).map((dish) => <DishRow key={dish.name} dish={dish} paused={paused} left={left} onAdd={handleAddItem} />)}
           </ul>
         </section>
       ))}

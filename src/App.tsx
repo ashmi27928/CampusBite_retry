@@ -12,6 +12,7 @@ import { OrderDetailPage } from '@/pages/student/OrderDetail'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { RequireAuth } from '@/components/RequireAuth'
 import { PageSkeleton } from '@/components/ui/Skeleton'
+import { Tabs } from '@/components/Tabs'
 import { AuthProvider, useAuth } from '@/contexts/AuthContext'
 import { CartProvider } from '@/contexts/CartContext'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -25,6 +26,9 @@ const Help = page(() => import('@/pages/Help'), 'Help')
 const VendorOrders = page(() => import('@/pages/vendor/Orders'), 'VendorOrders')
 const VendorOrderPage = page(() => import('@/pages/vendor/Orders'), 'VendorOrderPage')
 const VendorMenu = page(() => import('@/pages/vendor/Menu'), 'VendorMenu')
+const VendorDay = page(() => import('@/pages/vendor/Day'), 'VendorDay')
+const VendorFeedback = page(() => import('@/pages/vendor/Feedback'), 'VendorFeedback')
+const VendorSettings = page(() => import('@/pages/vendor/Settings'), 'VendorSettings')
 const AdminOutlets = page(() => import('@/pages/admin/Outlets'), 'AdminOutlets')
 const AdminResults = page(() => import('@/pages/admin/Results'), 'AdminResults')
 const queryClient = new QueryClient()
@@ -39,6 +43,9 @@ const titles: [string, string][] = [
   ['/student/orders', 'My orders'],
   ['/vendor/orders/', 'Order'],
   ['/vendor/menu', 'Manage menu'],
+  ['/vendor/day', 'Sales'],
+  ['/vendor/feedback', 'Feedback'],
+  ['/vendor/settings', 'Outlet settings'],
   ['/vendor', 'Outlet orders'],
   ['/admin/results', 'Trial results'],
   ['/admin', 'Manage outlets'],
@@ -70,6 +77,9 @@ function Home() {
   return <Landing />
 }
 
+const vendorTabs: [string, string][] = [['/vendor', 'Orders'], ['/vendor/day', 'Sales'], ['/vendor/menu', 'Menu'], ['/vendor/feedback', 'Feedback'], ['/vendor/settings', 'Settings']]
+const vendor = (content: React.ReactNode) => <RequireAuth role="vendor"><Tabs label="Your outlet" links={vendorTabs} />{content}</RequireAuth>
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -93,9 +103,12 @@ export default function App() {
                 <Route path="/student/orders/:orderId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
                 <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
                 <Route path="/help" element={<RequireAuth><Help /></RequireAuth>} />
-                <Route path="/vendor" element={<RequireAuth role="vendor"><VendorOrders /></RequireAuth>} />
-                <Route path="/vendor/menu" element={<RequireAuth role="vendor"><VendorMenu /></RequireAuth>} />
-                <Route path="/vendor/orders/:orderId" element={<RequireAuth role="vendor"><VendorOrderPage /></RequireAuth>} />
+                <Route path="/vendor" element={vendor(<VendorOrders />)} />
+                <Route path="/vendor/menu" element={vendor(<VendorMenu />)} />
+                <Route path="/vendor/day" element={vendor(<VendorDay />)} />
+                <Route path="/vendor/feedback" element={vendor(<VendorFeedback />)} />
+                <Route path="/vendor/settings" element={vendor(<VendorSettings />)} />
+                <Route path="/vendor/orders/:orderId" element={vendor(<VendorOrderPage />)} />
                 <Route path="/admin" element={<RequireAuth role="admin"><AdminOutlets /></RequireAuth>} />
                 <Route path="/admin/results" element={<RequireAuth role="admin"><AdminResults /></RequireAuth>} />
                 <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu." />} />

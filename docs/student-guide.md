@@ -8,7 +8,7 @@ Tap **Sign up** or **Log in**. Both use your `@srmap.edu.in` Google account, and
 
 Open **Outlets**. Each one shows its first free pickup time. You can also search for a dish across all outlets.
 
-On a menu you can search, show **Veg only** items, or jump to a section. Dishes with sizes let you choose one.
+On a menu you can search, show **Veg only** items, or jump to a section. Dishes with sizes let you choose one. Some dishes have a daily limit, and the menu says when only a few are left today.
 
 ![A menu with an item added to the cart](./images/student-menu.webp){.phone}
 
@@ -41,7 +41,7 @@ Tap **Tell me when it's ready** to get a notification, even with Nomu closed. Yo
 | Preparing | It's being cooked. |
 | Ready | Go and collect it. |
 | Collected | Done. |
-| Rejected | The outlet can't make it. You don't need to pay. |
+| Rejected | The outlet can't make it, and the page says why. You don't need to pay. |
 | Expired | It was closed because its pickup time passed. |
 | Uncollected | The outlet marked it as not collected. |
 

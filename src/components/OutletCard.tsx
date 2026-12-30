@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Star, Utensils } from 'lucide-react'
 import { useRatings } from '@/hooks/useOutlets'
+import { photoUrl } from '@/lib/photos'
 import type { Outlet } from '@/types/database'
 import { cn, isOpenNow, openingStatus, pickupParts } from '@/lib/utils'
 
@@ -9,7 +10,7 @@ export function OutletPhoto({ outlet, className }: { outlet: Outlet; className?:
   return (
     <div className={cn('flex items-center justify-center overflow-hidden rounded-2xl bg-primary-pale text-primary/60', className)}>
       {outlet.image_url
-        ? <img src={outlet.image_url} alt="" width={720} height={432} loading="lazy" className="h-full w-full object-cover" />
+        ? <img src={photoUrl(outlet.image_url)} alt="" width={720} height={432} loading="lazy" className="h-full w-full object-cover" />
         : <Utensils size={36} strokeWidth={1.5} aria-hidden />}
     </div>
   )

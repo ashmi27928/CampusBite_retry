@@ -27,6 +27,8 @@ export interface Outlet {
   pickup_grace_minutes: number | null
   is_active: boolean // set by admins
   is_paused: boolean // set by the outlet's vendors
+  closed_weekdays: number[] // 0 is Sunday
+  closed_dates: string[] // YYYY-MM-DD
   created_at: string
   updated_at: string
 }
@@ -55,6 +57,8 @@ export interface MenuItem {
   preparation_minutes: number | null
   is_available: boolean | null
   diet: 'veg' | 'egg' | 'nonveg' | null // null until the vendor marks it
+  allergens: string[]
+  daily_limit: number | null // portions per pickup day, null for no limit
   created_at: string
   updated_at: string
 }
@@ -65,6 +69,7 @@ export interface Order {
   student_id: string | null // null once the student deletes their account
   student_name: string | null // first name
   note: string | null
+  reject_reason: 'sold_out' | 'busy' | 'closing' | 'other' | null
   outlet_id: string
   pickup_slot_id: string | null
   subtotal: number
