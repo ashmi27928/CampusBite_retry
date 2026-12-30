@@ -31,6 +31,10 @@ const VendorFeedback = page(() => import('@/pages/vendor/Feedback'), 'VendorFeed
 const VendorSettings = page(() => import('@/pages/vendor/Settings'), 'VendorSettings')
 const AdminOutlets = page(() => import('@/pages/admin/Outlets'), 'AdminOutlets')
 const AdminResults = page(() => import('@/pages/admin/Results'), 'AdminResults')
+const AdminUsers = page(() => import('@/pages/admin/Users'), 'AdminUsers')
+const AdminHelp = page(() => import('@/pages/admin/HelpInbox'), 'AdminHelp')
+const AdminHistory = page(() => import('@/pages/admin/History'), 'AdminHistory')
+const AdminProblems = page(() => import('@/pages/admin/Problems'), 'AdminProblems')
 const queryClient = new QueryClient()
 
 // First match wins, so longer paths come first
@@ -48,6 +52,10 @@ const titles: [string, string][] = [
   ['/vendor/settings', 'Outlet settings'],
   ['/vendor', 'Outlet orders'],
   ['/admin/results', 'Trial results'],
+  ['/admin/users', 'Users'],
+  ['/admin/help', 'Help messages'],
+  ['/admin/history', 'History'],
+  ['/admin/problems', 'Problems'],
   ['/admin', 'Manage outlets'],
   ['/profile', 'Profile'],
   ['/help', 'Help'],
@@ -79,6 +87,8 @@ function Home() {
 
 const vendorTabs: [string, string][] = [['/vendor', 'Orders'], ['/vendor/day', 'Sales'], ['/vendor/menu', 'Menu'], ['/vendor/feedback', 'Feedback'], ['/vendor/settings', 'Settings']]
 const vendor = (content: React.ReactNode) => <RequireAuth role="vendor"><Tabs label="Your outlet" links={vendorTabs} />{content}</RequireAuth>
+const adminTabs: [string, string][] = [['/admin', 'Outlets'], ['/admin/users', 'Users'], ['/admin/help', 'Help'], ['/admin/results', 'Results'], ['/admin/history', 'History'], ['/admin/problems', 'Problems']]
+const admin = (content: React.ReactNode) => <RequireAuth role="admin"><Tabs label="Admin" links={adminTabs} />{content}</RequireAuth>
 
 export default function App() {
   return (
@@ -109,8 +119,12 @@ export default function App() {
                 <Route path="/vendor/feedback" element={vendor(<VendorFeedback />)} />
                 <Route path="/vendor/settings" element={vendor(<VendorSettings />)} />
                 <Route path="/vendor/orders/:orderId" element={vendor(<VendorOrderPage />)} />
-                <Route path="/admin" element={<RequireAuth role="admin"><AdminOutlets /></RequireAuth>} />
-                <Route path="/admin/results" element={<RequireAuth role="admin"><AdminResults /></RequireAuth>} />
+                <Route path="/admin" element={admin(<AdminOutlets />)} />
+                <Route path="/admin/results" element={admin(<AdminResults />)} />
+                <Route path="/admin/users" element={admin(<AdminUsers />)} />
+                <Route path="/admin/help" element={admin(<AdminHelp />)} />
+                <Route path="/admin/history" element={admin(<AdminHistory />)} />
+                <Route path="/admin/problems" element={admin(<AdminProblems />)} />
                 <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu." />} />
               </Routes>
               </Suspense>

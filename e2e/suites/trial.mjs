@@ -37,7 +37,7 @@ export default async function ({ server, visitor, login, step, checkPage }) {
     await asha.goto('/admin/results')
     await asha.waitForURL((u) => !u.pathname.startsWith('/admin'))
     await admin.goto('/admin')
-    await admin.getByRole('link', { name: 'Trial results' }).click()
+    await admin.getByRole('link', { name: 'Results' }).click()
     await admin.getByRole('heading', { name: 'US Pizza' }).waitFor()
     const total = (label) => admin.locator('dl > div', { has: admin.locator('dt', { hasText: new RegExp(`^${label}$`) }) }).locator('dd').first().innerText()
     const shown = {}

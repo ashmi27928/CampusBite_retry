@@ -31,7 +31,7 @@ Data is stored with [Supabase](https://supabase.com/privacy), in its Mumbai regi
 
 ## How long it is kept
 
-Orders and profiles are kept until you delete your account.
+Orders and profiles are kept until you delete your account. If a page crashes while you're signed in, Nomu saves the page and the error for 30 days. Admins see them without your name.
 
 ## See or delete your data
 

@@ -583,3 +583,81 @@ test('an outlet reads what students said about it, without names, and nobody els
   expect((await as(RIVAL, 'select my_outlet_feedback() as f'))[0].f).toEqual({ ratings: 0, average: null, answers: 0, on_time: 0, comments: [] })
   for (const user of [ALICE, ADMIN]) await expect(as(user, 'select my_outlet_feedback()')).rejects.toThrow(/not a vendor/)
 })
+
+test('every admin function refuses everybody else', async () => {
+  const calls = ['admin_changes()', `find_people('')`, `set_blocked('${BOB}', true)`, `forgive_no_shows('${BOB}')`, 'help_inbox()', `answer_help('${BOB}', 'x', true)`, 'crash_list()']
+  for (const call of calls) {
+    for (const user of [ALICE, VENDOR]) await expect(as(user, `select ${call}`), call).rejects.toThrow(/Only admins/)
+    await expect(as(null, `select ${call}`), call).rejects.toThrow(/permission denied/)
+  }
+  for (const user of [ALICE, ADMIN]) for (const table of ['admin_history', 'crash_reports']) {
+    await expect(as(user, `select * from ${table}`)).rejects.toThrow(/permission denied/)
+    await expect(as(user, `delete from ${table}`)).rejects.toThrow(/permission denied/)
+  }
+})
+
+test('an admin finds, blocks and forgives a student, and the history says who did it', async () => {
+  const amy = await student()
+  await db.query(`update profiles set full_name = 'Amy 100%' where id = $1`, [amy])
+  for (let i = 0; i < 3; i++) await db.query(`insert into orders (order_number, student_id, outlet_id, order_status, scheduled_pickup_at, total_amount)
+    values ($1, $2, $3, 'UNCOLLECTED', now() - interval '2 days', 100)`, [`NM-AMY${i}`, amy, OUTLET])
+  const find = (search: string) => as(ADMIN, 'select full_name, is_active, no_shows::int from find_people($1)', [search])
+  expect(await find('AMY 100%')).toEqual([{ full_name: 'Amy 100%', is_active: true, no_shows: 3 }])
+  expect(await find('%%')).toEqual([]) // a search is text, not a pattern
+  await expect(placeWithNote(amy, null)).rejects.toThrow(/didn’t collect 3/)
+  await as(ADMIN, 'select forgive_no_shows($1)', [amy])
+  await as(ADMIN, 'select set_blocked($1, true)', [amy])
+  expect(await find('amy')).toEqual([{ full_name: 'Amy 100%', is_active: false, no_shows: 0 }])
+  await expect(placeWithNote(amy, null)).rejects.toThrow(/Open Help/)
+  await as(ADMIN, 'select set_blocked($1, false)', [amy])
+  await placeWithNote(amy, null)
+  await expect(as(ADMIN, 'select set_blocked($1, true)', [ADMIN])).rejects.toThrow(/Admins can’t be blocked/)
+  const history = async () => as(ADMIN, 'select what, before, after, person is not null as known from admin_changes() where actor = $1 limit 3', ['u4@srmap.edu.in'])
+  expect(await history()).toEqual([
+    { what: 'profiles.is_active', before: 'false', after: 'true', known: true },
+    { what: 'profiles.is_active', before: 'true', after: 'false', known: true },
+    { what: 'no_shows', before: '3', after: '0', known: true },
+  ])
+  await db.query(`delete from orders where student_id = $1`, [amy])
+  await as(amy, 'select delete_my_account()')
+  expect((await history()).map((h) => h.known)).toEqual([false, false, false])
+})
+
+test('prices, hours, vendors and licences are written down, pausing is not', async () => {
+  const changes = () => as(ADMIN, 'select actor, outlet, item, what, before, after from admin_changes() limit 1')
+  const item = '00000000-0000-4000-8000-000000000022'
+  const { price, name } = (await db.query<any>('select price, name from menu_items where id = $1', [item])).rows[0]
+  await as(VENDOR, 'update menu_items set price = price + 100 where id = $1', [item])
+  const [change] = await changes()
+  expect(change).toMatchObject({ actor: 'u2@srmap.edu.in', item: name, what: 'menu_items.price', before: String(price), after: String(price + 100) })
+  await as(VENDOR, 'select set_outlet_paused(true)')
+  await as(VENDOR, 'select set_outlet_paused(false)')
+  expect(await changes()).toEqual([change])
+  await expect(as(ADMIN, `update outlets set fssai_licence = '123' where id = $1`, [OUTLET])).rejects.toThrow(/check constraint/)
+  await as(ADMIN, `update outlets set fssai_licence = '12345678901234' where id = $1`, [OUTLET])
+  expect((await changes())[0]).toMatchObject({ what: 'outlets.fssai_licence', before: null, after: '12345678901234' })
+  await db.query('update profiles set outlet_id = $2 where id = $1', [RIVAL, OUTLET])
+  await db.query('update profiles set outlet_id = $2 where id = $1', [RIVAL, OTHER_OUTLET])
+  expect((await changes())[0]).toMatchObject({ actor: null, what: 'profiles.outlet_id', before: change.outlet })
+})
+
+test('an admin answers a help message, and the student gets one notification', async () => {
+  const kim = await student()
+  await as(kim, `select ask_for_help('food', 'It was cold')`)
+  await as(kim, 'select save_push($1, $2, $3)', ['https://fcm.googleapis.com/fcm/send/kim', 'p'.repeat(87), 'a'.repeat(22)])
+  await db.exec('create table if not exists net.sent (url text, body jsonb, headers jsonb); delete from net.sent') // an earlier test breaks it on purpose
+  const [{ id }] = await as(ADMIN, `select id from help_inbox() where message = 'It was cold'`)
+  const answer = (reply: string, solved: boolean) => as(ADMIN, 'select answer_help($1, $2, $3)', [id, reply, solved])
+  await expect(answer(' ', true)).rejects.toThrow(/Write an answer/)
+  await answer('Sorry. We told the outlet.', false)
+  await answer('Sorry. We told the outlet.', true) // only solving it sends nothing again
+  expect((await db.query<any>(`select body->'message'->>'url' as url from net.sent`)).rows).toEqual([{ url: '/help' }])
+  expect(await as(kim, 'select reply, solved_at is not null as solved from help_requests')).toEqual([{ reply: 'Sorry. We told the outlet.', solved: true }])
+})
+
+test('crash reports are limited, and hide ids and emails', async () => {
+  const leo = await student()
+  for (let i = 0; i < 7; i++) await as(leo, 'select report_crash($1, $2)', [`/student/orders/${OUTLET}?note=secret`, 'Bad thing for leo@srmap.edu.in'])
+  expect(await as(ADMIN, 'select page, error, times::int from crash_list()')).toEqual([{ page: '/student/orders/…', error: 'Bad thing for …', times: 5 }])
+  await expect(as(null, `select report_crash('/', 'x')`)).rejects.toThrow(/permission denied/)
+})

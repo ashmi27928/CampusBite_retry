@@ -196,6 +196,7 @@ export default function OutletDetail() {
             <OutletRating outletId={outlet.id} />
             {outlet.description && <p className="text-ink-soft">{outlet.description}</p>}
             {outlet.location && <p className="text-sm text-ink-soft">{outlet.location}</p>}
+            {outlet.fssai_licence && <p className="text-sm text-ink-soft">FSSAI licence {outlet.fssai_licence}</p>}
             <p className={cn('mt-1.5 text-sm font-semibold', isOpenNow(outlet) && 'text-ready')}>
               {openingStatus(outlet)}{paused ? '. You can still read the menu.' : outlet.opening_time && !isOpenNow(outlet) && '. You can still order for later.'}
             </p>

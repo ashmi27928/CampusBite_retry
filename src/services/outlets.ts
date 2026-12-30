@@ -126,7 +126,7 @@ export async function addOutlet(
 
 export async function updateOutlet(
   id: string,
-  changes: Partial<Pick<Outlet, 'is_active' | 'opening_time' | 'closing_time' | 'max_orders_per_slot'>>
+  changes: Partial<Pick<Outlet, 'is_active' | 'opening_time' | 'closing_time' | 'max_orders_per_slot' | 'fssai_licence'>>
 ) {
   const { error } = await supabase.from('outlets').update(changes).eq('id', id)
   if (error) throw error

@@ -27,6 +27,7 @@ export interface Outlet {
   pickup_grace_minutes: number | null
   is_active: boolean // set by admins
   is_paused: boolean // set by the outlet's vendors
+  fssai_licence: string | null // 14 digits
   closed_weekdays: number[] // 0 is Sunday
   closed_dates: string[] // YYYY-MM-DD
   created_at: string

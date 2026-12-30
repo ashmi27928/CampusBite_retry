@@ -85,7 +85,7 @@ export function AdminResults() {
 
   return (
     <>
-      <PageHead title="Trial results" back={{ to: '/admin', label: 'Manage outlets' }} className="max-w-4xl">
+      <PageHead title="Trial results" className="max-w-4xl">
         Orders with a pickup time in the last 14 days, including today.
       </PageHead>
       <div className="page max-w-4xl space-y-4">

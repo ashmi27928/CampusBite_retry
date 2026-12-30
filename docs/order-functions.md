@@ -59,6 +59,10 @@ Any other change is refused. `COLLECTED` also marks the order as paid. Cancellin
 | `reject_order(order, reason)` | Rejects an order: `sold_out`, `busy`, `closing` or `other` | The outlet's vendor |
 | `set_outlet_paused(paused)` | Pauses or resumes an outlet | Its vendor |
 | `update_my_outlet(…)` | Changes hours, capacity, closed days, description and photo | Its vendor |
+| `find_people(search)`, `set_blocked(…)`, `forgive_no_shows(…)` | Finds, blocks and forgives people | Admins |
+| `help_inbox()`, `answer_help(…)` | Reads and answers help messages | Admins |
+| `admin_changes(before)`, `crash_list()` | History and crash reports | Admins |
+| `report_crash(page, error)` | Saves a crash, 5 a day for each person | Signed in |
 | `my_outlet_feedback()` | Average stars and comments, without names | The outlet's vendor |
 | `rate_order(order, stars, on_time, comment)` | Saves one rating for a collected order | The student who ordered |
 | `outlet_ratings()` | Average stars of outlets that 10 or more students have rated | Everyone |

@@ -1,11 +1,17 @@
 import { Component, type ReactNode } from 'react'
 import { STORAGE_KEY } from '@/contexts/CartContext'
+import { supabase } from '@/lib/supabase'
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
 
   static getDerivedStateFromError() {
     return { failed: true }
+  }
+
+  componentDidCatch(error: unknown) {
+    // Only saved for signed-in people. If it fails too, there is nobody left to tell
+    void supabase.rpc('report_crash', { p_page: window.location.pathname, p_error: String(error) }).then(() => {}, () => {})
   }
 
   render() {
