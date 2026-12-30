@@ -38,7 +38,7 @@ const actions: Partial<Record<Status, { status: Status; label: string }[]>> = {
 
 const reasons: [NonNullable<Order['reject_reason']>, string][] = [['sold_out', 'Sold out'], ['busy', 'Too busy'], ['closing', 'Closing'], ['other', 'Other']]
 
-function VendorOrderCard({ order }: { order: Order }) {
+function VendorOrderCard({ order, now }: { order: Order; now: number }) {
   const update = useUpdateOrderStatus()
   const [rejecting, setRejecting] = useState(false)
 
@@ -83,7 +83,7 @@ function VendorOrderCard({ order }: { order: Order }) {
           </div>
         ) : actions[order.order_status] && (
           <div className="mt-5 flex gap-2">
-            {actions[order.order_status]?.map((a, i) => (
+            {actions[order.order_status]?.filter((a) => a.status !== 'UNCOLLECTED' || now >= Date.parse(order.scheduled_pickup_at!) + 15 * 60_000 /* as in the database */).map((a, i) => (
               <Button
                 key={a.status}
                 variant={i === 0 ? 'primary' : 'outline'}
@@ -113,22 +113,36 @@ let sharedAudio: AudioContext | null = null
 
 /** Beeps when an order that was not there before arrives. Browsers only allow sound after a click, hence the button. */
 function useNewOrderSound(orders: Order[] | undefined) {
-  const [audio, setAudio] = useState(sharedAudio)
+  const [soundOn, setSoundOn] = useState(sharedAudio?.state === 'running')
   const seen = useRef<Set<string> | null>(null)
 
   useEffect(() => {
     if (!orders) return
     const hasNew = seen.current && orders.some((o) => !seen.current!.has(o.id))
     seen.current = new Set([...(seen.current ?? []), ...orders.map((o) => o.id)])
-    if (hasNew && audio) beep(audio)
-  }, [orders, audio])
+    if (hasNew && sharedAudio) beep(sharedAudio)
+  }, [orders])
+
+  useEffect(() => {
+    // A phone call or a locked screen stops the sound. Start it again, and never say it is on when it isn't
+    const check = () => {
+      if (document.visibilityState === 'visible') void sharedAudio?.resume().catch(() => {})
+      setSoundOn(sharedAudio?.state === 'running')
+    }
+    document.addEventListener('visibilitychange', check)
+    sharedAudio?.addEventListener('statechange', check)
+    return () => {
+      document.removeEventListener('visibilitychange', check)
+      sharedAudio?.removeEventListener('statechange', check)
+    }
+  }, [soundOn])
 
   return {
-    soundOn: !!audio,
+    soundOn,
     turnOnSound: () => {
-      sharedAudio = new AudioContext()
+      sharedAudio ??= new AudioContext()
+      void sharedAudio.resume().then(() => setSoundOn(true))
       beep(sharedAudio)
-      setAudio(sharedAudio)
     },
   }
 }
@@ -200,7 +214,7 @@ export function VendorOrders() {
                     <span className="min-w-7 rounded-full bg-primary-pale px-2 py-1 text-center text-base leading-none text-primary-dark">{orders.length}</span>
                   </h2>
                   {orders.length === 0 && <p className="rounded-2xl border border-dashed border-ink/20 p-5 text-ink-soft">No orders here</p>}
-                  {orders.map((o) => <VendorOrderCard key={o.id} order={o} />)}
+                  {orders.map((o) => <VendorOrderCard key={o.id} order={o} now={query.dataUpdatedAt} />)}
                 </section>
               )
             })}
@@ -235,7 +249,7 @@ export function VendorOrders() {
 /** Opened by scanning the student's pickup QR code. */
 export function VendorOrderPage() {
   const { orderId } = useParams()
-  const { data: order, isLoading, isLoadingError, refetch } = useOrder(orderId!)
+  const { data: order, dataUpdatedAt, isLoading, isLoadingError, refetch } = useOrder(orderId!)
 
   if (isLoading) return <PageSkeleton />
 
@@ -244,7 +258,7 @@ export function VendorOrderPage() {
       <PageHead title={order ? `Order ${order.order_number}` : 'Order'} back={{ to: '/vendor', label: 'All orders' }} className="max-w-md" />
       <div className="page max-w-md">
       {isLoadingError && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
-      {order && <VendorOrderCard order={order} />}
+      {order && <VendorOrderCard order={order} now={dataUpdatedAt} />}
       </div>
     </>
   )

@@ -39,4 +39,6 @@ Open **Profile**. **Download my data** gives you a file with everything Nomu kee
 
 **Delete account** removes your name, email, notes, ratings, help messages and notification devices. Outlets keep the orders in their totals, but nothing in them says they were yours. It can't be undone. You have to collect or cancel open orders first.
 
+You may have to wait: an hour after your last order, or 30 days after an order you didn't collect. If your account is blocked, or you can't wait, ask in [Help](https://nomuapp.pages.dev/help) and an admin will delete it. Without this, someone could clear a block by making a new account.
+
 Deleted details can stay in a backup copy until that copy is replaced.

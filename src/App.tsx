@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Login } from '@/pages/Login'
 import Outlets from '@/pages/Outlets'
 import OutletDetail from '@/pages/OutletDetail'
@@ -35,7 +36,19 @@ const AdminUsers = page(() => import('@/pages/admin/Users'), 'AdminUsers')
 const AdminHelp = page(() => import('@/pages/admin/HelpInbox'), 'AdminHelp')
 const AdminHistory = page(() => import('@/pages/admin/History'), 'AdminHistory')
 const AdminProblems = page(() => import('@/pages/admin/Problems'), 'AdminProblems')
-const queryClient = new QueryClient()
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // By default a request waits silently while offline, and the page would say there is nothing there
+      networkMode: 'always',
+      refetchOnReconnect: true,
+      // PGRST116: no such row. Asking again won't find it
+      retry: (count, error) => count < 3 && navigator.onLine && (error as { code?: string }).code !== 'PGRST116',
+    },
+    mutations: { networkMode: 'always' }, // or a tap made offline would be sent much later
+  },
+})
 
 // First match wins, so longer paths come first
 const titles: [string, string][] = [
@@ -74,7 +87,20 @@ function PageChange() {
   useLayoutEffect(() => {
     if (type !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname, type])
+  const last = useRef(pathname)
+  useEffect(() => {
+    if (last.current === pathname) return
+    last.current = pathname
+    // Screen readers and the keyboard continue from the new page, not from the link that opened it
+    const main = document.getElementById('main')!
+    if (!main.contains(document.activeElement)) main.focus({ preventScroll: true })
+  }, [pathname])
   return null
+}
+
+/** A page that breaks or doesn't load leaves the menu, so people can still go somewhere else. */
+function PageErrors({ children }: { children: React.ReactNode }) {
+  return <ErrorBoundary key={useLocation().pathname}>{children}</ErrorBoundary>
 }
 
 /** Visitors see what Nomu is. People who are logged in go straight to the food. */
@@ -100,7 +126,8 @@ export default function App() {
             <div className="min-h-screen has-[nav]:pb-[calc(4rem+env(safe-area-inset-bottom))] md:has-[nav]:pb-0">
               <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
               <Navbar />
-              <main id="main">
+              <main id="main" tabIndex={-1} className="outline-none">
+              <PageErrors>
               <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 <Route path="/" element={<Home />} />
@@ -128,6 +155,7 @@ export default function App() {
                 <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu." />} />
               </Routes>
               </Suspense>
+              </PageErrors>
               </main>
               <Footer />
             </div>

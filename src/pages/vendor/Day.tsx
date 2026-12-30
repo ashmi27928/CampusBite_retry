@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { StaleNotice } from '@/components/ui/StaleNotice'
 import { useAuth } from '@/contexts/AuthContext'
 import { findOrders, getOrdersBetween } from '@/hooks/useOrders'
 import { ordersCsv, toCook } from '@/lib/csv'
@@ -48,7 +49,7 @@ export function VendorDay() {
     queryKey: ['orders', 'day', outletId, date],
     queryFn: () => getOrdersBetween(outletId!, date, date),
     enabled: !!outletId,
-    refetchInterval: 60_000,
+    refetchInterval: 5 * 60_000, // a whole day of orders is a lot to download
   })
   const found = useQuery({
     queryKey: ['orders', 'find', outletId, number],
@@ -89,6 +90,7 @@ export function VendorDay() {
         }
       />
       <div className="page max-w-3xl space-y-8">
+        {day.data && <StaleNotice query={day} />}
         <SearchField label="Find an order by its number" value={search} onChange={(e) => setSearch(e.target.value)} />
 
         {number.length > 2 ? (

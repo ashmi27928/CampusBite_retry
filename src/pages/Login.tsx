@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { BigTime } from '@/components/BigTime'
 import { useAuth } from '@/contexts/AuthContext'
@@ -15,6 +15,13 @@ export function Login() {
     returnedWithError ? 'Sign-in failed. Use your @srmap.edu.in account. Vendors must be added by the campus admin first.' : ''
   )
   const [redirecting, setRedirecting] = useState(false)
+
+  useEffect(() => {
+    // Going back from Google can show this page as it was left, with the button still off
+    const reset = (e: PageTransitionEvent) => { if (e.persisted) setRedirecting(false) }
+    window.addEventListener('pageshow', reset)
+    return () => window.removeEventListener('pageshow', reset)
+  }, [])
 
   if (!loading && user) return <Navigate to={sessionStorage.getItem(NEXT_KEY) ?? '/outlets'} replace />
 

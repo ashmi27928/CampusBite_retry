@@ -70,7 +70,6 @@ declare
 begin
   -- Serialises one student's orders, so parallel requests cannot both pass the count
   select split_part(full_name, ' ', 1) into new.student_name from public.profiles where id = new.student_id for update;
-  -- shortcut: deleting the account also clears this count, remember emails if people start doing that
   select scheduled_pickup_at into v_third from public.orders
   where student_id = new.student_id and order_status = 'UNCOLLECTED' and not no_show_forgiven
     and scheduled_pickup_at > now() - interval '30 days'

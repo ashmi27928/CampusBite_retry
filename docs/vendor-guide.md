@@ -26,7 +26,7 @@ Orders move from **New** to **In the kitchen** to **Ready to collect**.
 2. Tap **Start preparing**, then **Mark ready** when it's done.
 3. When the student arrives, scan their QR code with your phone camera, or find their order number in the list.
 4. Take the payment, then tap **Mark collected**. This also records the order as paid.
-5. If nobody comes, tap **Not collected**. After 3 of these in 30 days, that student can't order for a while.
+5. If nobody comes, tap **Not collected**. The button appears 15 minutes after the pickup time. After 3 of these in 30 days, that student can't order for a while.
 
 Each order shows the student's first name, and their note if they wrote one.
 
@@ -52,7 +52,7 @@ Make sure the money reached your own UPI app before you hand over the food. A sc
 
 - Tap **Edit** to change anything about an item, including its price and photo. Orders already placed keep their old price.
 - Use photos of your own food. Nomu makes them small before saving.
-- Set **Portions a day** for food you make a fixed amount of. Nomu stops taking orders for that day when they're gone.
+- Set **Portions a day** for food you make a fixed amount of. Nomu stops taking orders for that day when they're gone, and one order can have up to 5.
 - Mark every item as **Veg**, **Egg** or **Non-veg**. Items you haven't marked show nothing.
 - **Delete** items you no longer sell. Past orders keep the name and price.
 - Under **Contains**, tick what the dish has in it, so students with allergies can check.
@@ -66,4 +66,4 @@ Open **Sales** and choose a day. It shows the money taken at the counter, what i
 
 ## Read your feedback
 
-**Feedback** shows your average stars, how often food was ready on time, and comments. You don't see who wrote them. Students see your stars once 10 of them have rated you.
+**Feedback** shows your average stars, how often food was ready on time, and comments. You don't see who wrote them. To keep it that way, new ones show the next day, once 5 students have answered. Students see your stars once 10 of them have rated you.

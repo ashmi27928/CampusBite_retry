@@ -8,6 +8,7 @@
 - Private **Help** messages, answered on the same page
 - **Order again** on the first page, and a note for the kitchen
 - Stars for orders you collected
+- A cart that survives a bad connection, and is cleared when you sign out
 - Dish photos, what a dish contains, and how many are left today
 
 **For outlets**

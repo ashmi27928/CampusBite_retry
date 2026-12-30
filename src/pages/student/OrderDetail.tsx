@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { cn, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { NotifyButton } from '@/components/NotifyButton'
@@ -35,6 +35,7 @@ const rejectReasons: Record<NonNullable<Order['reject_reason']>, string> = {
 
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>()
+  const chose = (useLocation().state as { chose?: string } | null)?.chose
 
   const query = useOrder(orderId!)
   const { data: order, isLoading, isFetching, refetch } = query
@@ -67,6 +68,11 @@ export function OrderDetailPage() {
       </section>
       <div className="mx-auto -mt-20 max-w-md space-y-4 px-4 pb-8">
       <StaleNotice query={query} />
+      {chose && order.scheduled_pickup_at && Date.parse(chose) !== Date.parse(order.scheduled_pickup_at) && active && (
+        <p role="alert" className="card font-medium">
+          Your first try had already gone through, so the pickup time is still the one below.{order.order_status === 'PLACED' && ' To change it, cancel this order and place it again.'}
+        </p>
+      )}
 
       <div className="card">
         {ready && (

@@ -1,7 +1,7 @@
 /** Whether every word of a search is in the item's name or its section. "momos" also finds "Momo". */
 export function matchesSearch(item: { name: string; menu_categories: { name: string } | null }, search: string) {
   const text = `${item.name} ${item.menu_categories?.name ?? ''}`.toLowerCase()
-  return search.toLowerCase().split(/\s+/).every((word) => text.includes(word.replace(/(?<!ie)s$/, '')))
+  return search.toLowerCase().split(/\s+/).every((word) => text.includes(word.endsWith('ies') ? word : word.replace(/s$/, '')))
 }
 
 /**

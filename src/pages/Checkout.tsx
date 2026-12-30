@@ -23,13 +23,13 @@ const dayParts = [
 export function Checkout() {
   const [searchParams] = useSearchParams()
   const outletId = searchParams.get('outlet')
-  const { cart, clearCart, updateFromMenu, subtotal } = useCart()
+  const { cart, clearCart, setNote, updateFromMenu, subtotal } = useCart()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [date, setDate] = useState(campusDate())
+  const [chosenDate, setDate] = useState(campusDate())
+  const date = chosenDate < campusDate() ? campusDate() : chosenDate // left open past midnight
   const [slotStart, setSlotStart] = useState('')
-  const [note, setNote] = useState('')
   const { data: slots = [], isLoading: slotsLoading, error: slotsError, refetch } = useSlots(outletId, date)
   const { data: outlet } = useQuery({
     queryKey: ['outlet', outletId],
@@ -54,7 +54,7 @@ export function Checkout() {
   const chosen = slotTimes.find((s) => s.slot_start === slotStart)
 
   const handlePlaceOrder = async () => {
-    if (!slotStart) {
+    if (!chosen) {
       setError('Choose a pickup time first')
       document.querySelector<HTMLInputElement>('[name=pickup-slot]:enabled')?.focus()
       return
@@ -63,11 +63,11 @@ export function Checkout() {
     setError('')
     const { data: orderId, error: orderError } = await supabase.rpc('place_order', {
       p_outlet_id: outletId,
-      p_slot_start: slotStart,
+      p_slot_start: chosen.slot_start,
       p_items: cart.items.map((i) => ({ menu_item_id: i.menu_item_id, quantity: i.quantity })),
       p_expected_total: subtotal,
       p_request_id: cart.request_id,
-      p_note: note,
+      p_note: cart.note,
     })
     if (orderError) {
       const message = errorText(orderError)
@@ -77,13 +77,14 @@ export function Checkout() {
       } else {
         const menu = await getMenuItems(outletId).catch(() => null)
         if (menu) updateFromMenu(menu)
-        setError(message)
+        const gone = menu ? cart.items.filter((i) => !menu.some((m) => m.id === i.menu_item_id)).map((i) => i.item_name_snapshot) : []
+        setError(gone.length ? `No longer on the menu: ${gone.join(', ')}. Go back to your cart and remove it.` : message)
         void refetch()
       }
       setLoading(false)
       return
     }
-    navigate(`/student/orders/${orderId}`, { replace: true })
+    navigate(`/student/orders/${orderId}`, { replace: true, state: { chose: chosen.slot_start } })
     clearCart()
   }
 
@@ -172,7 +173,7 @@ export function Checkout() {
 
       <label className="mt-6 block text-lg font-bold">Note for the kitchen (optional)
         <input
-          value={note}
+          value={cart.note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={140}
           autoComplete="off"

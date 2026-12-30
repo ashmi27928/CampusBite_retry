@@ -57,7 +57,7 @@ function DeleteAccount({ onDeleted }: { onDeleted: () => Promise<void> }) {
       <p className="mt-1">This deletes your name, email, ratings and help messages. You also lose your order history. Outlets keep the orders in their totals, without your name. It can’t be undone.</p>
       {remove.error && <p role="alert" className="mt-3 text-red-700">{errorText(remove.error)}</p>}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <Button variant="outline" disabled={remove.isPending} onClick={() => setSure(false)}>Keep my account</Button>
+        <Button autoFocus variant="outline" disabled={remove.isPending} onClick={() => setSure(false)}>Keep my account</Button>
         <Button className="bg-red-700 hover:bg-red-800" disabled={remove.isPending} onClick={() => remove.mutate()}>{remove.isPending ? 'Deleting…' : 'Delete my account'}</Button>
       </div>
     </li>
@@ -69,7 +69,7 @@ export function Profile() {
   // A full page load, so nothing of this person's stays in memory on a shared phone
   const leave = async () => {
     await signOut()
-    window.location.replace('/')
+    if (navigator.onLine) window.location.replace('/') // offline, RequireAuth opens the login page instead of the browser's error page
   }
   const out = useMutation({ mutationFn: leave })
   const download = useMutation({ mutationFn: () => downloadMyData(user!.id) })

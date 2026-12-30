@@ -500,6 +500,8 @@ test('deleting an account removes the person and keeps the outlet\'s order', asy
   await as(pia, `select ask_for_help('other', 'Hi')`)
   await expect(leave(null)).rejects.toThrow(/permission denied/)
   await expect(leave(ADMIN)).rejects.toThrow(/Admins can’t/)
+  await expect(leave(pia)).rejects.toThrow(/less than an hour ago/)
+  await db.query(`update orders set created_at = now() - interval '2 hours' where student_id = $1`, [pia])
   await leave(pia)
   for (const [table, column] of [['auth.users', 'id'], ['profiles', 'id'], ['feedback', 'student_id'], ['help_requests', 'user_id'], ['orders', 'student_id']]) {
     expect((await db.query(`select 1 from ${table} where ${column} = $1`, [pia])).rows, table).toEqual([])
@@ -577,7 +579,21 @@ test('photos stay in the outlet\'s own folder, and no other picture can be used'
 })
 
 test('an outlet reads what students said about it, without names, and nobody else\'s', async () => {
-  const mine = (await as(VENDOR, 'select my_outlet_feedback() as f'))[0].f
+  const read = async () => (await as(VENDOR, 'select my_outlet_feedback() as f'))[0].f
+  await db.query('delete from feedback where outlet_id = $1', [OUTLET])
+  const rate = async (comment: string) => {
+    const who = await student()
+    await as(who, 'select rate_order($1, 4, false, $2)', [await pastOrder(who, 'COLLECTED', 1), comment])
+  }
+  const nextDay = () => db.query(`update feedback set created_at = created_at - interval '1 day' where outlet_id = $1`, [OUTLET])
+  for (let i = 0; i < 4; i++) await rate('Fine')
+  await nextDay()
+  expect(await read()).toMatchObject({ ratings: 0, comments: [] }) // 4 students are too few to hide in
+  await rate('Ten minutes late')
+  expect(await read()).toMatchObject({ ratings: 0, comments: [] }) // and a new one waits a day
+  await nextDay()
+  const mine = await read()
+  expect(mine).toMatchObject({ ratings: 5, average: 4, answers: 5, on_time: 0 })
   expect(mine.comments.map((c: any) => c.text)).toContain('Ten minutes late')
   expect(JSON.stringify(mine)).not.toMatch(/srmap|student|NM-|U\d/)
   expect((await as(RIVAL, 'select my_outlet_feedback() as f'))[0].f).toEqual({ ratings: 0, average: null, answers: 0, on_time: 0, comments: [] })
@@ -660,4 +676,84 @@ test('crash reports are limited, and hide ids and emails', async () => {
   for (let i = 0; i < 7; i++) await as(leo, 'select report_crash($1, $2)', [`/student/orders/${OUTLET}?note=secret`, 'Bad thing for leo@srmap.edu.in'])
   expect(await as(ADMIN, 'select page, error, times::int from crash_list()')).toEqual([{ page: '/student/orders/…', error: 'Bad thing for …', times: 5 }])
   await expect(as(null, `select report_crash('/', 'x')`)).rejects.toThrow(/permission denied/)
+})
+
+test('leaving and coming back does not clear a block, an uncollected order or the hourly limit', async () => {
+  await db.query('update menu_items set price = 3000 where id = $1', [IDLI[0].menu_item_id]) // an earlier test raises it
+  const leave = (user: string) => as(user, 'select delete_my_account()')
+  const [blocked, missed, busy] = [await student(), await student(), await student()]
+  await db.query('update profiles set is_active = false where id = $1', [blocked])
+  await expect(leave(blocked)).rejects.toThrow(/account is blocked/)
+  const order = await pastOrder(missed, 'UNCOLLECTED', 2)
+  await expect(leave(missed)).rejects.toThrow(/uncollected order. You can delete your account on \d+ \w+/)
+  await db.query('update orders set no_show_forgiven = true where id = $1', [order])
+  await leave(missed)
+  await setStatus(busy, await placeWithNote(busy, null), 'CANCELLED')
+  await expect(leave(busy)).rejects.toThrow(/less than an hour ago/)
+})
+
+test('an outlet cannot mark an order as not collected before its time is over', async () => {
+  const id = await placeWithNote(await student(), null)
+  for (const s of ['ACCEPTED', 'PREPARING', 'READY']) await setStatus(VENDOR, id, s)
+  await expect(setStatus(VENDOR, id, 'UNCOLLECTED')).rejects.toThrow(/15 minutes after/)
+  await db.query(`update orders set scheduled_pickup_at = now() - interval '16 minutes' where id = $1`, [id])
+  await setStatus(VENDOR, id, 'UNCOLLECTED')
+})
+
+test('a cart sent again after its order was collected makes a new order', async () => {
+  const [sam, request] = [await student(), crypto.randomUUID()]
+  const first = await placeWithNote(sam, null, request)
+  expect(await placeWithNote(sam, null, request)).toBe(first)
+  for (const s of ['ACCEPTED', 'PREPARING', 'READY', 'COLLECTED']) await setStatus(VENDOR, first, s)
+  const second = await placeWithNote(sam, null, request)
+  expect(second).not.toBe(first)
+  expect(await placeWithNote(sam, null, request)).toBe(second)
+})
+
+test('one order cannot take a limited dish from everyone', async () => {
+  const item = '00000000-0000-4000-8000-0000000000d2'
+  await db.query(`insert into menu_items (id, outlet_id, name, price, daily_limit) values ($1, $2, 'Special', 100, 50)`, [item, OUTLET])
+  const order = async (...quantities: number[]) =>
+    place(await student(), quantities.map((quantity) => ({ menu_item_id: item, quantity })), 100 * quantities.reduce((a, b) => a + b), quiet())
+  await expect(order(6)).rejects.toThrow(/up to 5/)
+  await expect(order(3, 3)).rejects.toThrow() // nor by listing it twice
+  await order(5)
+})
+
+test('huge texts and lists are cut or refused quickly', async () => {
+  const eve = await student()
+  const started = Date.now()
+  await as(eve, 'select report_crash($1, $2)', ['/x'.repeat(200_000), '00000000-'.repeat(100_000)])
+  await expect(placeWithNote(eve, ' a'.repeat(500_000))).rejects.toThrow(/140 characters/)
+  expect(Date.now() - started).toBeLessThan(2000)
+  await expect(as(VENDOR, `select update_my_outlet('x', '08:00', '20:00', 20, array_fill(0::smallint, array[1000]), '{}', null)`)).rejects.toThrow(/outlets_weekdays_count/)
+  await expect(as(VENDOR, `update menu_items set allergens = array_fill('milk'::text, array[1000]) where id = $1`, [IDLI[0].menu_item_id])).rejects.toThrow(/menu_items_allergens_count/)
+  const add = `insert into menu_items (outlet_id, name, price) select $1, 'Item ' || n, 100 from generate_series(1, 401) n`
+  await expect(as(VENDOR, add, [OUTLET])).rejects.toThrow(/up to 400 items/)
+})
+
+test('adding and deleting an item is written down with its price', async () => {
+  const [{ id }] = await as(VENDOR, `insert into menu_items (outlet_id, name, price) values ($1, 'Swapped', 100) returning id`, [OUTLET])
+  await as(VENDOR, 'delete from menu_items where id = $1', [id])
+  expect(await as(ADMIN, 'select item, before, after from admin_changes() limit 2')).toEqual([
+    { item: 'Swapped', before: '100', after: null }, { item: 'Swapped', before: null, after: '100' }])
+})
+
+test('a blocked vendor\'s phone gets no new orders', async () => {
+  await as(VENDOR, 'select save_push($1, $2, $3)', ['https://fcm.googleapis.com/fcm/send/cook', 'p'.repeat(87), 'a'.repeat(22)])
+  const sent = async () => {
+    await db.exec('delete from net.sent')
+    await placeWithNote(await student(), null)
+    return (await db.query('select 1 from net.sent')).rows.length
+  }
+  expect(await sent()).toBe(1)
+  await db.query('update profiles set is_active = false where id = $1', [VENDOR])
+  expect(await sent()).toBe(0)
+  await db.query('update profiles set is_active = true where id = $1', [VENDOR])
+})
+
+test('visitors and students cannot empty a table', async () => {
+  for (const user of [null, ALICE]) await expect(as(user, 'truncate public.orders cascade')).rejects.toThrow(/permission denied/)
+  const { rows } = await db.query(`select 1 from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated') and privilege_type in ('TRUNCATE', 'TRIGGER', 'REFERENCES')`)
+  expect(rows).toEqual([])
 })

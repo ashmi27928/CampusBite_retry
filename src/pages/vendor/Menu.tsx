@@ -56,7 +56,9 @@ function ItemForm({ outletId, item, onDone }: { outletId: string; item?: Item; o
   useEffect(() => { if (item) formRef.current?.querySelector('input')?.focus() }, [item])
 
   return (
-    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); save.mutate(new FormData(e.currentTarget)) }} autoComplete="off" className="mt-4 grid gap-4 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); save.mutate(new FormData(e.currentTarget)) }} autoComplete="off" className="mt-4">
+      {/* Off while saving, or the next item's text would be cleared with this one */}
+      <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
       <label className="font-medium">Item name
         <input name="name" required maxLength={120} pattern=".*\S.*" defaultValue={item?.name} className="input mt-1 font-normal" />
       </label>
@@ -111,6 +113,7 @@ function ItemForm({ outletId, item, onDone }: { outletId: string; item?: Item; o
           </>
         )}
       </div>
+      </fieldset>
     </form>
   )
 }

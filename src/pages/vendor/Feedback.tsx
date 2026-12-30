@@ -14,12 +14,12 @@ export function VendorFeedback() {
   if (!outletId) return <EmptyState title="No outlet assigned" hint="Ask the campus admin to assign you to an outlet." />
   if (isLoading) return <PageSkeleton />
   if (isLoadingError) return <ErrorState message={error.message} onRetry={() => refetch()} />
-  if (!data?.answers) return <EmptyState title="No ratings yet" hint="Students can rate an order after they collect it." />
+  if (!data?.answers) return <EmptyState title="Not enough ratings yet" hint="They show here the day after, once 5 students have answered. That keeps each answer private." />
 
   return (
     <>
       <PageHead title="Feedback" className="max-w-2xl">
-        <p>Only you and Nomu’s admins can read the comments. Students see your stars once 10 of them have rated you.</p>
+        <p>Only you and Nomu’s admins can read the comments. New ratings show the next day. Students see your stars once 10 of them have rated you.</p>
       </PageHead>
       <div className="page max-w-2xl space-y-8">
         <dl className="card grid grid-cols-2 gap-4">

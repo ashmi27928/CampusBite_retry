@@ -9,10 +9,12 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { PageSkeleton } from '@/components/ui/Skeleton'
+import { StaleNotice } from '@/components/ui/StaleNotice'
 
 export function StudentOrders() {
   const { profile } = useAuth()
-  const { data: orders = [], isLoading, isLoadingError, isFetching, error, refetch } = useOrders(profile?.id)
+  const query = useOrders(profile?.id)
+  const { data: orders = [], isLoading, isLoadingError, isFetching, error, refetch } = query
 
   if (isLoading) return <PageSkeleton />
   if (isLoadingError) return <ErrorState message={error.message} onRetry={() => refetch()} />
@@ -36,6 +38,7 @@ export function StudentOrders() {
         aside={<Button variant="outline" onClick={() => refetch()} disabled={isFetching}>{isFetching ? 'Refreshing…' : 'Refresh'}</Button>}
       />
       <div className="page max-w-2xl">
+      <StaleNotice query={query} />
 
       <div className="space-y-4">
         {active.map((order) => (

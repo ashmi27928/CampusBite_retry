@@ -115,6 +115,9 @@ export default async function ({ server, visitor, login, step, checkPage: check,
     await server.sql(`update orders set order_status = 'COLLECTED' where order_status = 'PLACED'`)
     await asha.getByRole('button', { name: 'Delete account' }).click()
     await asha.getByRole('button', { name: 'Delete my account' }).click()
+    await asha.getByRole('alert').getByText('You can delete your account on').waitFor()
+    await server.sql(`update orders set no_show_forgiven = true, created_at = created_at - interval '2 hours'`)
+    await asha.getByRole('button', { name: 'Delete my account' }).click()
     await asha.getByRole('heading', { name: 'Skip the canteen queue' }).waitFor()
     const { rows } = await server.sql(`select (select count(*)::int from profiles where email like 'asha%') as people, (select count(*)::int from help_requests) as help,
       count(*)::int as orders, count(student_name)::int + count(note)::int + count(student_id)::int as personal from orders`)

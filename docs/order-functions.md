@@ -15,7 +15,7 @@ Creates an order and returns its id.
 | `p_items` | `[{"menu_item_id": "…", "quantity": 2}]` |
 | `p_expected_total` | The total the student saw, in paise. The order is refused if the real total is different |
 | `p_note` | A note for the kitchen, up to 140 characters |
-| `p_request_id` | A new UUID for each cart. Sending the same one again returns the first order |
+| `p_request_id` | A new UUID for each cart. Sending the same one again returns the first order, unless that order is over |
 
 | Error | Why |
 |---|---|
@@ -28,6 +28,7 @@ Creates an order and returns its id.
 | Sold out: … | An item is switched off |
 | Something in your cart is no longer on the menu | An item was deleted, or belongs to another outlet |
 | … is sold out for that day, or only … left | The dish has a daily limit |
+| … is limited each day | More than 5 of a dish with a daily limit |
 | Prices have changed | The total doesn't match the menu |
 | That pickup slot is no longer available | Closed, paused, full, in the past, or more than 6 days ahead |
 | That pickup slot just filled up | Someone else took the last place |
@@ -47,7 +48,7 @@ Moves an order to its next step. Inputs are `p_order_id` and `p_status`.
 | `PREPARING` | `READY`, `REJECTED` | The outlet's vendor |
 | `READY` | `COLLECTED`, `UNCOLLECTED` | The outlet's vendor |
 
-Any other change is refused. `COLLECTED` also marks the order as paid. Cancelling or rejecting gives the pickup place back.
+Any other change is refused. `UNCOLLECTED` is allowed from 15 minutes after the pickup time. `COLLECTED` also marks the order as paid. Cancelling or rejecting gives the pickup place back.
 
 ## The others
 

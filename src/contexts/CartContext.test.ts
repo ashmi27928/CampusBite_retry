@@ -10,9 +10,9 @@ const load = (saved: string | null) => {
 }
 
 test('a damaged saved cart is treated as empty', () => {
-  const empty = { request_id: expect.any(String), outlet_id: null, outlet_name: null, items: [] }
+  const empty = { request_id: expect.any(String), outlet_id: null, outlet_name: null, items: [], note: '' }
   for (const saved of [null, 'not json', 'null', '{}', '{"items":"x"}']) expect(load(saved)).toEqual(empty)
-  const cart = { request_id: 'kept', outlet_id: 'a', outlet_name: 'A', items: [{ menu_item_id: 'b', quantity: 1 }] }
+  const cart = { request_id: 'kept', outlet_id: 'a', outlet_name: 'A', items: [{ menu_item_id: 'b', quantity: 1 }], note: 'less spicy' }
   expect(load(JSON.stringify(cart))).toEqual(cart)
   expect(load(JSON.stringify({ ...cart, request_id: undefined })).request_id).toMatch(/-/)
 })

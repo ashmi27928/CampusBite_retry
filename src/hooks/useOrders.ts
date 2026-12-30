@@ -94,17 +94,25 @@ export function useOutletOrders(outletId: string | null | undefined) {
 
   useEffect(() => {
     if (!outletId) return
+    let wait: ReturnType<typeof setTimeout> | undefined
     const channel = supabase
       // Unique name: reusing one that is still closing throws
       .channel(`orders-${Math.random()}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'orders', filter: `outlet_id=eq.${outletId}` },
-        () => void qc.invalidateQueries({ queryKey: ['orders', 'outlet', outletId] })
+        () => {
+          // At lunch many orders change at once. One download per second is enough for all of them
+          wait ??= setTimeout(() => {
+            wait = undefined
+            void qc.invalidateQueries({ queryKey: ['orders', 'outlet', outletId] })
+          }, 1000)
+        }
       )
       .subscribe()
 
     return () => {
+      clearTimeout(wait)
       void supabase.removeChannel(channel)
     }
   }, [qc, outletId])

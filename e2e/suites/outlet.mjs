@@ -21,6 +21,16 @@ export default async function ({ server, visitor, login, step, checkPage: check,
     await page.getByRole('button', { name: 'Place order' }).click()
   }
 
+  await step('Not collected shows only once the student is late', async () => {
+    await server.sql(`insert into orders (order_number, student_id, outlet_id, order_status, scheduled_pickup_at, total_amount)
+      select 'NM-' || n, id, '${PIZZA}', 'READY', now() - n * interval '1 minute', 100 from profiles, (values (5), (20)) v(n) where email = 'ravi@srmap.edu.in'`)
+    await cook.goto('/vendor')
+    const card = (number) => cook.locator('article', { hasText: number })
+    await card('NM-20').getByRole('button', { name: 'Not collected' }).waitFor()
+    assert.equal(await card('NM-5').getByRole('button').count(), 1)
+    await server.sql(`delete from orders where order_number in ('NM-5', 'NM-20')`)
+  })
+
   await step('an item gets a photo, allergens and a daily limit, and a mistake keeps what was typed', async () => {
     await cook.goto('/vendor')
     await tab('Menu')
@@ -124,8 +134,14 @@ export default async function ({ server, visitor, login, step, checkPage: check,
 
   await step('the outlet reads ratings without names', async () => {
     await tab('Feedback')
-    await cook.getByText('No ratings yet').waitFor()
+    await cook.getByText('Not enough ratings yet').waitFor()
     await server.sql(`insert into feedback (order_id, student_id, outlet_id, rating, on_time, comment) select id, student_id, outlet_id, 4, true, 'Crispy' from orders where order_number = 'NM-DONE0001'`)
+    await cook.reload()
+    await cook.getByText('Not enough ratings yet').waitFor()
+    await server.sql(`insert into auth.users (id, email, raw_app_meta_data) select gen_random_uuid(), 'eater' || n || '@srmap.edu.in', '{"provider": "google"}' from generate_series(1, 4) n`)
+    await server.sql(`insert into orders (order_number, student_id, outlet_id, order_status, scheduled_pickup_at, total_amount) select 'NM-' || upper(left(id::text, 8)), id, '${PIZZA}', 'COLLECTED', now(), 100 from profiles where email like 'eater%'`)
+    await server.sql(`insert into feedback (order_id, student_id, outlet_id, rating, on_time) select o.id, o.student_id, o.outlet_id, 4, true from orders o join profiles p on p.id = o.student_id where p.email like 'eater%'`)
+    await server.sql(`update feedback set created_at = created_at - interval '1 day'`)
     await cook.reload()
     await cook.getByText('Crispy').waitFor()
     assert.equal(await cook.locator('main').getByText(/srmap|NM-/).count(), 0)

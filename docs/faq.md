@@ -42,7 +42,7 @@ Only your first name, so it can call you when the food is ready.
 
 ### How do I delete my account?
 
-Open **Profile** and tap **Delete account**. [Privacy](./privacy.md#see-or-delete-your-data) says what is removed.
+Open **Profile** and tap **Delete account**. [Privacy](./privacy.md#see-or-delete-your-data) says what is removed, and when you have to wait.
 
 ### Why does an outlet say it isn't taking orders?
 

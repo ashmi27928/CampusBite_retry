@@ -1,4 +1,4 @@
-// npm run e2e               every suite, side by side
+// npm run e2e               every suite, three at a time
 // npm run e2e -- journey    only that suite
 // Uses Chrome. Set BROWSER to the path of another Chromium browser to use that instead.
 import { spawnSync } from 'node:child_process'
@@ -23,13 +23,14 @@ const suites = fs.readdirSync(path.join(here, 'suites')).map((f) => f.replace('.
 const axeSource = fs.readFileSync(path.join(repo, 'node_modules/axe-core/axe.min.js'), 'utf8')
 const browser = await chromium.launch({ executablePath: process.env.BROWSER, channel: process.env.BROWSER ? undefined : 'chrome' })
 
-const results = await Promise.all(suites.map(async (name, i) => {
+const run = async (name, i) => {
   const lines = []
   const problems = []
   let server, last
   /** A new visitor. `who` is the Google account they will choose. */
   const visitor = async (who, options = {}) => {
     const context = await browser.newContext({ baseURL: server.url, viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata', ...options })
+    context.suite = name
     if (who) await context.addCookies([{ name: 'who', value: encodeURIComponent(who), url: server.url }])
     const page = await context.newPage()
     page.setDefaultTimeout(10_000)
@@ -66,9 +67,14 @@ const results = await Promise.all(suites.map(async (name, i) => {
     await last?.screenshot({ path: path.join(out, `${name}-failed.png`) }).catch(() => {})
     return { ok: false, text: [`${name}: FAILED`, ...lines, `  ${e.stack}`, ...problems].join('\n') }
   } finally {
+    await Promise.all(browser.contexts().filter((c) => c.suite === name).map((c) => c.close()))
     await server?.stop()
   }
-}))
+}
+// More at once can fill a laptop's memory
+const results = []
+const waiting = suites.entries()
+await Promise.all([1, 2, 3].map(async () => { for (const [i, name] of waiting) results[i] = await run(name, i) }))
 await browser.close()
 console.log(results.map((r) => r.text).join('\n'))
 process.exit(results.every((r) => r.ok) ? 0 : 1)

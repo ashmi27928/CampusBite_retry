@@ -70,7 +70,7 @@ Open **Help**. The longest waiting message is first.
 
 ## See who changed what
 
-**History** lists changes to roles, blocks, outlets and prices, with who made them. Nobody can edit it in the app.
+**History** lists changes to roles, blocks, outlets and prices, and items added or deleted, with who made them. Nobody can edit it in the app.
 
 ## Look for crashes
 

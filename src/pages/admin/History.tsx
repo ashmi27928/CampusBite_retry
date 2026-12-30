@@ -34,11 +34,13 @@ function readable(what: string, value: string | null) {
 
 function ChangeRow({ change: c }: { change: Change }) {
   const { day, time, period } = pickupParts(c.created_at)
+  const added = c.what === 'menu_items.price' && c.before === null
+  const removed = c.what === 'menu_items.price' && c.after === null
   const about = c.what === 'menu_items.price' ? `${c.item}, ${c.outlet ?? 'deleted outlet'}` : c.what.startsWith('outlets.') ? c.outlet ?? 'Deleted outlet' : c.person ?? 'Deleted account'
   return (
     <li className="py-3">
       <p className="break-words font-semibold">{about}</p>
-      <p className="break-words">{names[c.what] ?? c.what}: {readable(c.what, c.before)} to {readable(c.what, c.after)}</p>
+      <p className="break-words">{added ? `Added to the menu for ${readable(c.what, c.after)}` : removed ? `Deleted from the menu, was ${readable(c.what, c.before)}` : `${names[c.what] ?? c.what}: ${readable(c.what, c.before)} to ${readable(c.what, c.after)}`}</p>
       <p className="break-words text-sm text-ink-soft">{day}, {time} {period}, by {c.actor ?? 'the system or a deleted account'}</p>
     </li>
   )
@@ -58,7 +60,7 @@ export function AdminHistory() {
   return (
     <>
       <PageHead title="History" className="max-w-2xl">
-        <p>Changes to roles, blocks, outlets and prices. Nobody can edit this list in the app.</p>
+        <p>Changes to roles, blocks, outlets, prices and menu items. Nobody can edit this list in the app.</p>
       </PageHead>
       <div className="page max-w-2xl">
         {changes.length === 0
