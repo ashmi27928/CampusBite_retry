@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import { BigTime } from '@/components/BigTime'
 import { useAuth } from '@/contexts/AuthContext'
 import { errorText } from '@/lib/utils'
 
@@ -31,19 +32,20 @@ export function Login() {
 
   return (
     <div className="grid min-h-[calc(100svh-3.5rem)] grid-rows-[1fr_auto] md:min-h-[calc(100svh-4rem)] md:grid-cols-2 md:grid-rows-1">
-      <div className="relative overflow-hidden bg-primary-pale">
-        <img src="/food/pizza-plate.webp" alt="" width={520} height={520} className="absolute -left-10 top-1/2 w-60 -translate-y-1/2 drop-shadow-xl md:left-[8%] md:top-[36%] md:w-96" />
-        <img src="/food/momos-plate.webp" alt="" width={520} height={520} className="absolute -right-6 top-[58%] w-44 -translate-y-1/2 drop-shadow-xl md:right-[8%] md:top-[74%] md:w-64" />
+      <div className="flex flex-col items-center justify-center gap-6 overflow-hidden bg-wash px-4 py-12 text-center md:gap-10">
+        <BigTime className="[--digit:min(22vw,9rem)] md:[--digit:min(11.5vw,13rem)]" />
+        <p className="text-2xl font-extrabold leading-tight tracking-tight md:text-4xl">Order for 1:00. <br />Walk in at 1:00.</p>
       </div>
       <div className="flex flex-col justify-center gap-5 px-4 py-10 md:px-16">
         <div>
           <h1 className="text-2xl md:text-3xl">Sign up or log in</h1>
-          <p className="mt-1.5 text-ink-soft">Both use your @srmap.edu.in Google account. The first time, we make your Nomu account for you.</p>
+          <p className="mt-1.5 text-ink-soft">Use your college Google account. The first time, we make your Nomu account for you.</p>
         </div>
         {error && <p role="alert" className="card text-red-700">{error}</p>}
         <button onClick={handleSignIn} disabled={loading || redirecting} className="btn-primary max-w-sm">
           {redirecting ? 'Opening Google…' : 'Continue with Google'}
         </button>
+        <p className="max-w-sm text-sm text-ink-soft">Only <span className="font-semibold text-ink">@srmap.edu.in</span> accounts work, plus vendors the campus admin has added.</p>
       </div>
     </div>
   )

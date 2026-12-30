@@ -133,7 +133,7 @@ function PauseButton({ outletId }: { outletId: string }) {
   if (!outlet) return null
 
   return (
-    <div className="card mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
       <span role="status" className={outlet.is_paused ? 'font-semibold text-red-700' : 'font-semibold text-ready'}>
         {outlet.is_paused ? 'Paused. Students cannot place new orders' : 'Taking new orders'}
       </span>
@@ -162,16 +162,18 @@ export function VendorOrders() {
       <PageHead
         title="Orders"
         aside={
-          <div className="flex gap-2">
-            <Button onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
-            <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
-          </div>
+          <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
         }
       />
       <div className="page">
       <StaleNotice query={query} />
-      <PauseButton outletId={outletId} />
-      <NotifyButton label="Turn on alerts for new orders" className="mb-6 sm:max-w-xs" />
+      <div className="card mb-6 flex flex-col gap-3 lg:flex-row lg:items-center">
+        <PauseButton outletId={outletId} />
+        <div className="grid grid-cols-2 items-end gap-3">
+          <Button onClick={turnOnSound} disabled={soundOn}>{soundOn ? 'Sound is on' : 'Turn on sound'}</Button>
+          <NotifyButton label="Turn on alerts" />
+        </div>
+      </div>
       {active.length === 0
         ? <EmptyState title="No active orders" hint="New orders appear here on their own." />
         : (

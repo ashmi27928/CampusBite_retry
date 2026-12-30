@@ -12,7 +12,7 @@ A phone, tablet or laptop works. A phone is easiest for scanning QR codes.
 
 1. Open **Vendor** and keep the page open.
 2. Tap **Turn on sound**. It only plays while this page is open, and you need to turn it on again after a reload.
-3. Tap **Turn on alerts for new orders** once on each phone. You then get a notification even if the page is closed. Phones can delay these, so still keep the page open.
+3. Tap **Turn on alerts** once on each phone. You then get a notification even if the page is closed. Phones can delay these, so still keep the page open.
 4. If the page says orders are paused, tap **Resume orders**.
 
 ## Work through orders

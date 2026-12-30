@@ -9,9 +9,10 @@ export default async function ({ server, visitor, login, step, checkPage }) {
     await page.goto('/')
     await page.getByRole('heading', { level: 1, name: 'Skip the canteen queue' }).waitFor()
     await page.waitForFunction(() => { const v = document.querySelector('video'); return v.muted && !v.paused && v.currentTime > 0 })
-    await page.getByRole('button', { name: 'Pause background video' }).click()
+    await page.getByRole('button', { name: 'Pause video and moving food' }).click()
     assert.equal(await page.evaluate(() => document.querySelector('video').paused), true)
-    await page.getByRole('button', { name: 'Play background video' }).waitFor()
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.float')).animationPlayState), 'paused')
+    await page.getByRole('button', { name: 'Play video and moving food' }).waitFor()
   })
 
   await step('no sideways scroll or accessibility problems from 320 to 1440px', async () => {
@@ -30,11 +31,31 @@ export default async function ({ server, visitor, login, step, checkPage }) {
       const videos = []
       p.on('request', (r) => r.url().endsWith('.mp4') && videos.push(r.url()))
       await p.goto('/')
-      await p.getByRole('button', { name: 'Play background video' }).waitFor()
+      await p.getByRole('button', { name: 'Play video and moving food' }).waitFor()
       await p.waitForTimeout(500)
       assert.deepEqual(videos, [])
     }
     assert.equal(await calm.evaluate(() => document.getAnimations().length), 0)
+  })
+
+  await step('the example order works by keyboard, starts again, and sends nothing', async () => {
+    const sent = []
+    const watch = (r) => r.method() !== 'GET' && sent.push(r.url())
+    page.on('request', watch)
+    await page.getByRole('radio', { name: 'Samosa' }).focus()
+    await page.keyboard.press('ArrowDown')
+    await page.getByText('Now pick a time.').waitFor()
+    await page.getByRole('radio', { name: '12:45 pm' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await page.getByText('1 Momos, ₹80').waitFor()
+    await page.getByText('Example, no real order').waitFor()
+    await page.getByText('Show the code, pay and eat.').waitFor()
+    await checkPage(page, 'finished example order')
+    await page.getByRole('button', { name: 'Start again' }).press('Enter')
+    await page.getByText('Your example order appears here.').waitFor()
+    assert.equal(await page.evaluate(() => document.activeElement.name), 'try-dish')
+    page.off('request', watch)
+    assert.deepEqual(sent, [])
   })
 
   await step('outlets, menus and the cart need a login, and a shared link returns to its menu', async () => {

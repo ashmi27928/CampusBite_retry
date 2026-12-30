@@ -14,7 +14,7 @@ export function CartPage() {
 
   if (isEmpty) {
     return (
-      <EmptyState title="Your cart is empty" hint="Pick an outlet and add something from its menu.">
+      <EmptyState photo="samosa" title="Your cart is empty" hint="Pick an outlet and add something from its menu.">
         <div className="flex flex-wrap gap-3">
           <Button asChild><Link to="/outlets">See outlets</Link></Button>
           {cleared && <Button variant="outline" onClick={() => restoreCart(cleared)}>Undo clear cart</Button>}
@@ -25,7 +25,21 @@ export function CartPage() {
 
   return (
     <>
-      <PageHead title="Your cart" className="max-w-2xl">
+      <PageHead
+        title="Your cart"
+        className="max-w-2xl"
+        aside={
+          <Button
+            variant="outline"
+            onClick={() => {
+              setCleared(cart)
+              clearCart()
+            }}
+          >
+            Clear cart
+          </Button>
+        }
+      >
         From <Link to={`/outlets/${cart.outlet_id}`} className="font-semibold text-ink underline underline-offset-4">{cart.outlet_name}</Link>
       </PageHead>
       <div className="page max-w-2xl">
@@ -34,7 +48,7 @@ export function CartPage() {
         <p role="status" className="card mb-4">Not available right now, so left out: {missing.join(', ')}</p>
       )}
 
-      <ul className="card rows py-1">
+      <ul className="card rows mb-6 py-1">
         {cart.items.map((item) => (
           <li key={item.menu_item_id} className="flex items-center gap-3 py-3">
             <div className="min-w-0 flex-1">
@@ -51,17 +65,6 @@ export function CartPage() {
           </li>
         ))}
       </ul>
-
-      <Button
-        variant="ghost"
-        className="my-4"
-        onClick={() => {
-          setCleared(cart)
-          clearCart()
-        }}
-      >
-        Clear cart
-      </Button>
 
       <div className="on-dark action-bar">
         <p>

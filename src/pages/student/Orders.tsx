@@ -19,7 +19,7 @@ export function StudentOrders() {
 
   if (orders.length === 0) {
     return (
-      <EmptyState title="No orders yet" hint="Your orders and their QR codes will appear here.">
+      <EmptyState photo="biryani" title="No orders yet" hint="Your orders and their QR codes will appear here.">
         <Button asChild><Link to="/outlets">See outlets</Link></Button>
       </EmptyState>
     )

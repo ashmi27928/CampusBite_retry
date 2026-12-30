@@ -65,12 +65,12 @@ export default async function ({ server, visitor, login, step, checkPage }) {
   await step('a vendor can turn alerts on and off', async () => {
     await server.sql(`update profiles set role = 'vendor', outlet_id = '${PIZZA}' where email = 'vendor@srmap.edu.in'`)
     await vendor.goto('/vendor')
-    await vendor.getByRole('button', { name: 'Turn on alerts for new orders' }).click()
+    await vendor.getByRole('button', { name: 'Turn on alerts' }).click()
     await vendor.getByRole('button', { name: 'Turn off notifications' }).waitFor()
     assert.deepEqual(await phones(), ['vendor@srmap.edu.in'])
     await checkPage(vendor, 'vendor page with alerts on')
     await vendor.getByRole('button', { name: 'Turn off notifications' }).click()
-    await vendor.getByRole('button', { name: 'Turn on alerts for new orders' }).waitFor()
+    await vendor.getByRole('button', { name: 'Turn on alerts' }).waitFor()
     assert.deepEqual(await phones(), [])
   })
 

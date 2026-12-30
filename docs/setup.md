@@ -29,7 +29,7 @@ If you ever rerun one of these files, rerun every later one too. Later files rep
 
 1. In Cloudflare → Workers & Pages, create a **Pages** project from this repository.
 2. Build command `npm run build:site`, output directory `dist`. This builds the app, and these docs at `/docs`.
-3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `NODE_VERSION` = `22` as environment variables. [Where to find them](./local-development.md#run-it).
+3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `NODE_VERSION` = `22` as environment variables. [Where to find them](./local-development.md#run-it). Add `VITE_SITE_URL` too, the website's full address such as `https://nomuapp.pages.dev`, so shared links show a picture.
 4. Deploy, and note the website address. The next step needs it.
 
 ## Google sign-in
