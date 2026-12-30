@@ -37,7 +37,7 @@ export function Navbar() {
       <header className={cn('z-40', landing ? 'fixed inset-x-0 top-0 transition-colors duration-300' : 'relative border-b border-line bg-white md:sticky md:top-0', overVideo && 'on-dark', landing && scrolled && 'border-b border-line bg-white')}>
         <div className={cn('mx-auto flex h-14 items-center justify-between gap-4 md:h-16', 'max-w-6xl', landing ? 'px-5 md:px-4' : 'px-4')}>
           <Link to="/" translate="no" aria-label="nomu" className={cn('flex min-h-11 items-center', overVideo ? 'text-white' : 'text-primary-bright')}>
-            <Logo short={landing && scrolled} mark={new URLSearchParams(window.location.search).get('logo') ?? 'colon'} />
+            <Logo short={landing && scrolled} />
           </Link>
           {user ? (
             <div className="flex min-w-0 items-center gap-1 md:order-last">

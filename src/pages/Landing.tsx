@@ -5,7 +5,7 @@ import { OutletPhoto } from '@/components/OutletCard'
 import { BigTime } from '@/components/BigTime'
 import { TryIt } from '@/components/TryIt'
 import { useOutlets } from '@/hooks/useOutlets'
-import { docsUrl } from '@/lib/utils'
+import { cn, docsUrl } from '@/lib/utils'
 
 const questions = [
   { q: 'Who can order?', a: 'Anyone with an @srmap.edu.in Google account.' },
@@ -21,10 +21,9 @@ const autoPlay = () =>
   !matchMedia('(prefers-reduced-motion: reduce)').matches &&
   !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 
-function Hero() {
+function Hero({ playing, setPlaying }: { playing: boolean; setPlaying: (playing: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [starts] = useState(autoPlay)
-  const [playing, setPlaying] = useState(false)
   return (
     <section className="on-dark relative flex min-h-svh items-end overflow-hidden bg-ink text-white md:items-center">
       <video
@@ -53,7 +52,7 @@ function Hero() {
       </div>
       <button
         onClick={() => (playing ? video.current?.pause() : video.current?.play())}
-        aria-label={playing ? 'Pause background video' : 'Play background video'}
+        aria-label={playing ? 'Pause video and moving food' : 'Play video and moving food'}
         className="absolute bottom-5 right-5 grid h-12 w-12 place-items-center rounded-full bg-black/50 transition-colors hover:bg-black/70"
       >
         {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
@@ -65,7 +64,7 @@ function Hero() {
 /** The pickup time, with two real plates for its zeros. */
 function OneOClock() {
   return (
-    <section className="overflow-hidden px-5 pb-20 pt-20 text-center md:pb-28 md:pt-28">
+    <section className="overflow-hidden border-t border-line px-5 py-20 text-center md:py-28">
       <h2 className="sr-only">Lunch at 1:00</h2>
       <BigTime />
       <p className="mt-10 text-4xl font-extrabold leading-tight tracking-tight md:mt-14 md:text-5xl">Order for 1:00. <br className="md:hidden" />Walk in at 1:00.</p>
@@ -74,28 +73,41 @@ function OneOClock() {
   )
 }
 
-/** One word across the screen, with food in front of it. */
-function Hungry() {
+/** A piece of food hanging in the air, with its shadow on the ground below. */
+function Floating({ photo, width, height, className }: { photo: string; width: number; height: number; className: string }) {
   return (
-    <section className="overflow-hidden pb-20 pt-24 text-center md:pb-28 md:pt-32">
-      <div className="relative">
-        <h2 className="hungry text-primary-bright">HUNGRY?</h2>
-        <img src="/food/samosa-cut.webp" alt="" width={520} height={391} loading="lazy" className="drift absolute left-[9%] top-[38%] w-[34vw] md:w-[27vw]" />
-        <img src="/food/coffee-cut.webp" alt="" width={520} height={362} loading="lazy" className="drift drift-more absolute right-[5%] top-[58%] w-[28vw] md:w-[21vw]" />
+    <div className={cn('drift absolute', className)}>
+      <img src={`/food/${photo}.webp`} alt="" width={width} height={height} loading="lazy" className="float h-auto w-full" />
+      <span className="float-shadow" />
+    </div>
+  )
+}
+
+function Lunch() {
+  return (
+    <section className="relative overflow-hidden px-5 py-72 text-center md:py-80">
+      <div aria-hidden>
+        <Floating photo="samosa-cut" width={760} height={480} className="left-[-6%] top-14 w-52 md:left-[5%] md:top-20 md:w-80" />
+        <Floating photo="chutney-cut" width={292} height={311} className="drift-more left-[42%] top-40 w-20 [--delay:-3.1s] md:left-[27%] md:top-72 md:w-28" />
+        <Floating photo="momos-plate" width={800} height={800} className="drift-more right-[-14%] top-8 w-48 [--delay:-4.6s] md:right-[6%] md:top-14 md:w-72" />
+        <Floating photo="coffee-cut" width={760} height={529} className="drift-more bottom-16 left-[-7%] w-48 [--delay:-1.7s] md:bottom-24 md:left-[11%] md:w-72" />
+        <Floating photo="pizza-plate" width={800} height={800} className="bottom-12 right-[-13%] w-52 [--delay:-5.8s] md:bottom-16 md:right-[12%] md:w-72" />
       </div>
-      <p className="mx-auto mt-24 max-w-[34ch] px-5 text-lg text-ink-soft md:mt-36 md:text-xl">Samosas between classes, biryani with friends, or a late coffee. See the price before you leave class.</p>
+      <h2 className="relative mx-auto max-w-[9ch] text-5xl font-extrabold text-primary md:text-7xl">What’s for lunch today?</h2>
+      <p className="relative mx-auto mt-4 max-w-[32ch] text-lg text-ink-soft">Samosas between classes, biryani with friends, or a late coffee. See the price before you leave class.</p>
     </section>
   )
 }
 
 export default function Landing() {
   const outlets = useOutlets()
-  const moment = new URLSearchParams(window.location.search).get('moment')
+  const [playing, setPlaying] = useState(false)
   return (
-    <>
-      <Hero />
-
-      {moment !== 'hungry' && <OneOClock />}
+    // The pause button stops everything that moves by itself
+    <div className={cn(!playing && 'is-still')}>
+      <Hero playing={playing} setPlaying={setPlaying} />
+      <Lunch />
+      <OneOClock />
 
       <section className="bg-wash py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-5 md:px-4">
@@ -135,8 +147,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {moment !== 'time' && <Hungry />}
-
       <section className="on-dark bg-primary text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-14 md:px-4 md:py-20">
           <div className="max-w-2xl">
@@ -146,6 +156,6 @@ export default function Landing() {
           <a href={docsUrl('vendor-guide')} className="btn-accent min-h-14 px-8 text-lg">Read the vendor guide</a>
         </div>
       </section>
-    </>
+    </div>
   )
 }
