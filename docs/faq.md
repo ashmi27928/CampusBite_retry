@@ -32,7 +32,9 @@ Your order stays open until the vendor marks it as not collected. If you'll be l
 
 ### Will I get a notification?
 
-No. Your order page updates by itself while it's open.
+Yes, if you turn it on. Open your order and tap **Tell me when it's ready**. You get a message when the food is ready, or if the outlet can't make it. On an iPhone, [add Nomu to your home screen](./install.md#iphone) first.
+
+Phones sometimes delay notifications, so check your order page near your pickup time.
 
 ### Why does an outlet say it isn't taking orders?
 

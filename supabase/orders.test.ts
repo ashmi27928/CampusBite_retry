@@ -43,6 +43,11 @@ beforeAll(async () => {
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated;
     create publication supabase_realtime;
+    create schema net; create table net.sent (url text, body jsonb, headers jsonb);
+    create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds integer default 5000)
+      returns bigint language sql as $$ insert into net.sent values (url, body, headers); select 1::bigint $$;
+    create schema vault; create table vault.decrypted_secrets (name text, decrypted_secret text);
+    insert into vault.decrypted_secrets values ('notify_url', 'https://notify.test'), ('notify_secret', 'password');
   `)
   for (const m of migrations) await db.exec(m)
   for (const m of migrations) await db.exec(m) // re-running must be safe
@@ -317,4 +322,68 @@ test('trial results match the orders, for admins only', async () => {
   })
   expect(mine.days.map((d: any) => d.orders)).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3])
   expect(JSON.stringify(all)).not.toMatch(/@srmap|student/)
+})
+
+const phone = (n: string | number, host = 'fcm.googleapis.com') => [`https://${host}/send/${n}`, 'B'.repeat(87), 'a'.repeat(22)]
+const savePhone = (user: string | null, ...args: Parameters<typeof phone>) => as(user, 'select save_push($1, $2, $3)', phone(...args))
+const phonesOf = async (user: string) => (await as(user, 'select endpoint from push_subscriptions order by created_at')).map((r) => r.endpoint.split('/').pop())
+
+test('people see and remove only their own phones, and a shared phone moves to the new person', async () => {
+  await savePhone(ALICE, 'shared')
+  expect(await phonesOf(BOB)).toEqual([])
+  await as(BOB, 'delete from push_subscriptions')
+  expect(await phonesOf(ALICE)).toEqual(['shared'])
+  await savePhone(BOB, 'shared')
+  expect(await phonesOf(ALICE)).toEqual([])
+  expect(await phonesOf(BOB)).toEqual(['shared'])
+  for (let n = 1; n <= 6; n++) await savePhone(BOB, n)
+  expect(await phonesOf(BOB)).toEqual(['2', '3', '4', '5', '6']) // the newest five
+  await as(BOB, 'delete from push_subscriptions')
+  expect(await phonesOf(BOB)).toEqual([])
+  await expect(savePhone(null, 1)).rejects.toThrow('permission denied')
+  await expect(as(ALICE, `insert into push_subscriptions values ('https://x', $1, 'x', 'x')`, [ALICE])).rejects.toThrow('permission denied')
+})
+
+test('only real push services are accepted', async () => {
+  for (const host of ['web.push.apple.com', 'updates.push.services.mozilla.com', 'wns2-pn1p.notify.windows.com']) await savePhone(ALICE, 1, host)
+  for (const host of ['evil.com', 'evil.com/fcm.googleapis.com', 'fcm.googleapis.com@evil.com', 'fcm.googleapis.com:99', 'fcm.googleapis.com.evil.com', 'evilpush.apple.com', '127.0.0.1']) {
+    await expect(savePhone(ALICE, 1, host), host).rejects.toThrow('not supported')
+  }
+  await expect(as(ALICE, 'select save_push($1, null, null)', [phone(1)[0]])).rejects.toThrow('not supported')
+  await as(ALICE, 'delete from push_subscriptions')
+})
+
+test('vendors hear about new orders, students about ready and rejected ones, and nothing else is sent', async () => {
+  const IVY = '10000000-0000-4000-8000-0000000000a9'
+  await db.query('insert into auth.users values ($1, $2, $3)', [IVY, 'ivy@srmap.edu.in', { full_name: 'Ivy' }])
+  await savePhone(IVY, 'ivy'); await savePhone(VENDOR, 'vendor'); await savePhone(RIVAL, 'rival'); await savePhone(ALICE, 'alice')
+  await db.exec('delete from net.sent')
+  const order = async () => (await db.query<any>(`insert into orders (order_number, student_id, outlet_id, scheduled_pickup_at, total_amount)
+    values ('NM-' || gen_random_uuid(), $1, $2, '2030-01-02 07:15+00', 100) returning id`, [IVY, OUTLET])).rows[0].id
+  const sent = async () => (await db.query<any>(`select url, headers ->> 'x-notify-secret' as password, body -> 'message' ->> 'title' as title,
+    body -> 'message' ->> 'url' as opens, body -> 'to' as phones from net.sent`)).rows.map((r) => [r.title, r.opens, r.phones.map((p: any) => p.endpoint.split('/').pop()), r.url, r.password])
+  await db.query(`update profiles set role = 'student', outlet_id = null where id = $1`, [ALICE])
+  const id = await order()
+  for (const status of ['ACCEPTED', 'PREPARING', 'READY', 'COLLECTED']) await setStatus(VENDOR, id, status)
+  const other = await order()
+  await setStatus(VENDOR, other, 'REJECTED')
+  const secrets = ['https://notify.test', 'password']
+  expect(await sent()).toEqual([
+    ['New order for 12:45 pm', '/vendor', ['vendor'], ...secrets],
+    ['Your food is ready', `/student/orders/${id}`, ['ivy'], ...secrets],
+    ['New order for 12:45 pm', '/vendor', ['vendor'], ...secrets],
+    ['The outlet can’t make your order', `/student/orders/${other}`, ['ivy'], ...secrets],
+  ])
+  // An order still works when sending fails
+  await db.exec('drop table net.sent')
+  await setStatus(VENDOR, await order(), 'ACCEPTED')
+})
+
+test('a hidden outlet hides its menu from everyone but its vendor', async () => {
+  const items = async (user: string | null) => (await as(user, 'select 1 from menu_items where outlet_id = $1', [OTHER_OUTLET])).length
+  const all = await items(null)
+  expect(all).toBeGreaterThan(0)
+  await db.query('update outlets set is_active = false where id = $1', [OTHER_OUTLET])
+  expect(await Promise.all([items(null), items(ALICE), items(RIVAL)])).toEqual([0, 0, all])
+  await db.query('update outlets set is_active = true where id = $1', [OTHER_OUTLET])
 })

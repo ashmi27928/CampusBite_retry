@@ -80,6 +80,7 @@ src/
   services/     Outlet, menu and vendor queries
 supabase/
   migrations/   Schema, functions and access rules, run in order
+  functions/    Sends phone notifications
 e2e/            Browser tests
 docs/           Documentation website
 ```
@@ -103,7 +104,7 @@ To change the database, add a new numbered migration. Don't edit one that has al
 
 ## Not included
 
-Online payment and notifications are not built. Orders are paid at pickup.
+Online payment is not built. Orders are paid at pickup.
 
 ## Questions and problems
 

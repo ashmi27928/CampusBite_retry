@@ -6,7 +6,7 @@ You need Node.js 22.12 or newer and a [Supabase project](./setup.md#database).
 
 ```bash
 npm install
-cp .env.example .env   # then fill in the two values below
+cp .env.example .env   # then fill in the values below
 npm run dev
 ```
 
@@ -14,6 +14,7 @@ npm run dev
 |----------|------------------|
 | `VITE_SUPABASE_URL` | Supabase project settings, API |
 | `VITE_SUPABASE_ANON_KEY` | The same page, the anon or publishable key |
+| `VITE_PUSH_PUBLIC_KEY` | Optional. The public key from [Phone notifications](./setup.md#phone-notifications) |
 
 ::: danger
 Never use the `service_role` or secret key here. Everything starting with `VITE_` is visible to anyone who opens the website.

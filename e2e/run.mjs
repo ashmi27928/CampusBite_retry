@@ -13,7 +13,7 @@ const out = path.join(here, 'out')
 const dist = path.join(out, 'dist')
 fs.mkdirSync(out, { recursive: true })
 const built = spawnSync('npx', ['vite', 'build', '--outDir', dist, '--emptyOutDir'], {
-  cwd: repo, encoding: 'utf8', env: { ...process.env, VITE_SUPABASE_URL: PLACEHOLDER, VITE_SUPABASE_ANON_KEY: 'local-test-key-local-test-key' },
+  cwd: repo, encoding: 'utf8', env: { ...process.env, VITE_SUPABASE_URL: PLACEHOLDER, VITE_SUPABASE_ANON_KEY: 'local-test-key-local-test-key', VITE_PUSH_PUBLIC_KEY: 'local-test-key' },
 })
 if (built.status) throw new Error(built.stdout + built.stderr)
 const docs = spawnSync('npx', ['vitepress', 'build', '--outDir', path.join(dist, 'docs')], { cwd: path.join(repo, 'docs'), encoding: 'utf8' })

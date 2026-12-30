@@ -4,6 +4,7 @@ import { useCart } from '@/contexts/CartContext'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
 import { getMenuItems } from '@/services/outlets'
 import { cn, errorText, formatPrice, pickupParts } from '@/lib/utils'
+import { NotifyButton } from '@/components/NotifyButton'
 import { OnTimeQuestion } from '@/components/OnTimeQuestion'
 import { OrderSteps, PickupTime } from '@/components/OrderCard'
 import { BackLink } from '@/components/ui/BackLink'
@@ -139,6 +140,8 @@ export function OrderDetailPage() {
           {order.order_status !== 'READY' && <span className="tabular-nums">{order.order_number}</span>}
         </p>
       </div>
+
+      {active && !ready && <NotifyButton label="Tell me when it’s ready" />}
 
       {order.order_status === 'COLLECTED' && <OnTimeQuestion orderId={order.id} />}
 

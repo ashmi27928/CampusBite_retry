@@ -32,6 +32,7 @@ Row-level security enforces this for reading. Orders have no write permission at
 - Making yourself a vendor or an admin
 - Signing up with an outside email, or without Google
 - Placing and cancelling over and over
+- Pointing notifications at another server, or reading someone else's
 
 These tests are in `supabase/orders.test.ts` and run on every pull request.
 

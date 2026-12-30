@@ -21,6 +21,5 @@ Nomu lets people at SRM AP order food from campus outlets before they walk over.
 
 - **No delivery.** You collect the food yourself.
 - **No online payment yet.** Your money goes straight to the outlet, and Nomu never holds it.
-- **No notifications.** Your order page shows when the food is ready, so keep it open or check it.
 
 Nomu is a student project. It isn't an official service of SRM University, AP.

@@ -30,6 +30,8 @@ You can have 2 upcoming orders at a time, and place up to 10 in an hour.
 
 Open **My orders** and choose the order. The page updates by itself, up to 30 seconds after the outlet changes something.
 
+Tap **Tell me when it's ready** to get a notification, even with Nomu closed. You only need to do this once on each phone. On an iPhone, [add Nomu to your home screen](./install.md#iphone) first.
+
 | Status | Meaning |
 |---|---|
 | Placed | The outlet hasn't accepted it yet. You can still cancel. |

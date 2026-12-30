@@ -1,6 +1,6 @@
 # Architecture
 
-Nomu is a website that talks directly to a Supabase project. There's no server of our own.
+Nomu is a website that talks directly to a Supabase project. There's no server of our own to run.
 
 | Part | What it does |
 |---|---|
@@ -8,6 +8,7 @@ Nomu is a website that talks directly to a Supabase project. There's no server o
 | Supabase Auth | Logs people in with Google |
 | Postgres (`supabase/migrations/`) | Stores everything and enforces every rule |
 | Supabase Realtime | Tells vendor pages about new orders |
+| Edge Function `notify` | Sends notifications to phones |
 | `pg_cron` | Closes forgotten orders every 5 minutes |
 | VitePress (`docs/`) | This site, published at `/docs` |
 
@@ -28,6 +29,12 @@ Any order still open 12 hours after its pickup time also becomes `EXPIRED`.
 
 Times are worked out from an outlet's opening hours, in India time. A row is stored in `pickup_slots` only once somebody books that time. Items cook side by side, so an order takes as long as its slowest item.
 
+## Notifications
+
+A trigger on `orders` runs when an order is placed, ready or rejected. It picks the phones and the text, and hands them to the `notify` function through `pg_net`. The function encrypts the message and passes it to Google's, Apple's, Mozilla's or Microsoft's push service.
+
+If sending fails, the order still goes through. A message that can't be delivered within an hour is dropped. Phones that no longer exist are removed.
+
 ## Staying within the free plan
 
 - Only vendor pages hold a live connection. Supabase's free plan allows 200 at once.
@@ -36,4 +43,4 @@ Times are worked out from an outlet's opening hours, in India time. A row is sto
 
 ## Not built yet
 
-Online payment and notifications. The `payments`, `pickup_tokens` and `notifications` tables exist but aren't used.
+Online payment. The `payments`, `pickup_tokens` and `notifications` tables exist but aren't used.

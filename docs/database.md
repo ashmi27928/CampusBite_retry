@@ -5,12 +5,13 @@ The files in `supabase/migrations/` are the source of truth. All money is stored
 | Table | What it holds | Who can read it |
 |---|---|---|
 | `profiles` | Name, email and role of each person | The person, and admins |
-| `outlets` | Name, hours, capacity, and whether it's open or paused | Everyone |
-| `menu_categories`, `menu_items` | The menus | Everyone |
+| `outlets` | Name, hours, capacity, and whether it's open or paused | Everyone, unless the admin has hidden it |
+| `menu_categories`, `menu_items` | The menus | Whoever can see the outlet |
 | `pickup_slots` | How many orders each booked time has | Nobody directly |
 | `orders`, `order_items` | Orders, with the name and price at that moment | The student, and that outlet's vendors |
 | `vendor_invites` | Emails that become vendors at their first login | Admins |
 | `feedback` | Answers to "Was it ready on time?" | The student who wrote it. Admins see them without names |
+| `push_subscriptions` | Phones that asked for notifications, at most 5 for each person | Their owner |
 | `payments`, `pickup_tokens`, `notifications` | Not used yet | Nobody, or only their owner |
 
 ## Details worth knowing

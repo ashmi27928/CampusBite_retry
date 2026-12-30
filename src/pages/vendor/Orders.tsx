@@ -7,6 +7,7 @@ import { getOutlet, setOutletPaused } from '@/services/outlets'
 import { cn, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { PickupTime, OrderCard } from '@/components/OrderCard'
+import { NotifyButton } from '@/components/NotifyButton'
 import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -170,6 +171,7 @@ export function VendorOrders() {
       <div className="page">
       <StaleNotice query={query} />
       <PauseButton outletId={outletId} />
+      <NotifyButton label="Turn on alerts for new orders" className="mb-6 sm:max-w-xs" />
       {active.length === 0
         ? <EmptyState title="No active orders" hint="New orders appear here on their own." />
         : (

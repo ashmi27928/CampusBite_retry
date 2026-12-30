@@ -21,6 +21,9 @@
 | **No times left on this day** | The outlet is closed or full. Try another day. |
 | **No connection** | Tap **Place order** again when you're back online. You won't get two orders. |
 
+| **Notifications are blocked** | Open your browser's settings for this site, allow notifications, then tap the button again. |
+| No notification came | Check your order page. Phones can delay notifications, especially in battery saver. |
+
 ## Vendor page
 
 | What you see | What to do |

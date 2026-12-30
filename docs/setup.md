@@ -15,14 +15,13 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 7. `007_order_safety.sql`
 8. `008_first_slots.sql`
 9. `009_trial.sql`
+10. `010_push.sql`
 
-For the real SRM AP outlets, skip `004` and run `supabase/campus_menus.sql` last. It adds Slice of Life, Nescafé, US Pizza and Paradise Biryani with their menus, all paused. When an outlet agrees to join:
+For the real SRM AP outlets, skip `004` and run `supabase/campus_menus.sql` last. It adds four campus outlets with their menus, all paused. In **Admin**, switch off **Accepting orders** for each one until it agrees, so students don't see it. When an outlet agrees to join:
 
 1. Ask it to check its prices and preparation times. The menus were copied from another website.
-2. Set its opening hours in **Admin**, and add its vendor.
+2. In **Admin**, set its opening hours, add its vendor and switch on **Accepting orders**.
 3. The vendor taps **Resume orders**.
-
-Remove an outlet that says no by switching off **Accepting orders**.
 
 If you ever rerun one of these files, rerun every later one too. Later files replace rules from earlier ones.
 
@@ -47,6 +46,29 @@ Only `@srmap.edu.in` accounts and vendors invited by an admin can sign in. To al
 6. In Supabase → Authentication → URL Configuration, set the Site URL to your website and add
    `https://YOUR-SITE/login` and `http://localhost:5173/login` as redirect URLs. If these are missing, people are sent
    to the wrong page after signing in. Remove the `localhost` address once you stop developing against this project.
+
+## Phone notifications
+
+This is optional. Without it, the website doesn't offer notifications. You need [Node.js](https://nodejs.org), and `npx supabase login` once.
+
+1. Make a pair of keys with `npx web-push generate-vapid-keys`, and a long random password with `openssl rand -hex 32`.
+2. In Supabase → Edge Functions → Secrets, add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `NOTIFY_SECRET` (the password).
+3. Publish the function. The database has no login to show, so the function checks the password instead:
+
+   ```bash
+   npx supabase functions deploy notify --no-verify-jwt --use-api --project-ref YOUR-PROJECT
+   ```
+
+4. Give the database the address and the same password, in the SQL editor:
+
+   ```sql
+   select vault.create_secret('https://YOUR-PROJECT.supabase.co/functions/v1/notify', 'notify_url');
+   select vault.create_secret('THE-PASSWORD', 'notify_secret');
+   ```
+
+5. Add `VITE_PUSH_PUBLIC_KEY`, the **public** key, to your website's environment variables and deploy it again.
+
+Keep the private key and the password out of the repository and out of chats. If you change the keys, everyone has to turn notifications on again.
 
 ## Make yourself the first admin
 

@@ -53,5 +53,6 @@ Any other change is refused. `COLLECTED` also marks the order as paid. Cancellin
 | `first_slots()` | The first free time at each outlet | Everyone |
 | `set_outlet_paused(paused)` | Pauses or resumes an outlet | Its vendor |
 | `answer_on_time(order, on_time, comment)` | Saves one answer for a collected order | The student who ordered |
+| `save_push(endpoint, p256dh, auth)` | Turns on notifications for this device | Anyone signed in |
 | `trial_results()` | Totals for the last 14 days, without names | Admins |
 | `expire_orders()` | Closes forgotten orders | Only the scheduled job |

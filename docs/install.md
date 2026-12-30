@@ -20,5 +20,5 @@ You may need to log in again the first time you open it from the home screen.
 
 - It needs the internet, like the website. Without it you can't see menus or order.
 - It updates by itself.
-- It doesn't send notifications. Open your order to see if it's ready.
+- On an iPhone, notifications only work after you add Nomu to your home screen. Then open an order and tap **Tell me when it's ready**.
 - To remove it, delete it like any other app. Your account and orders stay.
