@@ -60,6 +60,8 @@ Make sure the money reached your own UPI app before you hand over the food. A sc
 
 ## See your sales
 
+![The Sales page with totals and what is still to cook](./images/vendor-sales.webp)
+
 Open **Sales** and choose a day. It shows the money taken at the counter, what is still to cook for each pickup time, and every order. You can find an order by its number, or download a day or the last 30 days for Excel or Google Sheets. The file has no student names.
 
 ## Read your feedback

@@ -67,6 +67,8 @@ The outlet cooks before you pay, so it loses the food. After 3 uncollected order
 
 ## Your profile
 
+![The Profile page](./images/student-profile.webp){.phone}
+
 Open **Profile** to change your name, turn notifications on or off, download your data, sign out or delete your account.
 
 ## Something not working?

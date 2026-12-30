@@ -60,6 +60,8 @@ After 3 uncollected orders in 30 days, a student can't order for a while. If an 
 
 ## Answer help messages
 
+![A help message with an answer being written](./images/admin-help.webp)
+
 Open **Help**. The longest waiting message is first.
 
 - **Answer and mark solved** closes it. **Answer, keep open** is for when you still have to do something.

@@ -15,3 +15,14 @@
 ::: warning Issues are public
 Don't include your email, phone number or student ID. You can see or delete your data yourself in **Profile**.
 :::
+
+## Complaints
+
+Send a complaint through **Profile**, then **Get help**. We aim to answer within 48 hours and solve it within a month.
+
+| | |
+|---|---|
+| Contact person | *To be added before the public launch* |
+| Email | *To be added* |
+
+Not happy with how an outlet handled food safety? You can also complain to [FSSAI](https://foscos.fssai.gov.in/consumergrievance/), India's food regulator.
