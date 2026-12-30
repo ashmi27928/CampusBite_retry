@@ -62,13 +62,16 @@ export async function startServer({ repo, dist, port }) {
     const [, name, value] = line.match(/^\s+([\w-]+): (.*)$/) ?? []
     if (name) headers[name] = value
   }
+  const photos = new Map() // the storage folder. Its access rules are tested in supabase/orders.test.ts
   const refused = [] // requests the database refused, for tests to read
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`)
     const json = (code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)) }
     try {
-      let body = ''
-      for await (const chunk of req) body += chunk
+      const chunks = []
+      for await (const chunk of req) chunks.push(chunk)
+      const raw = Buffer.concat(chunks)
+      const body = raw.toString()
       if (url.pathname === '/auth/v1/authorize') {
         const email = decodeURIComponent(/who=([^;]+)/.exec(req.headers.cookie ?? '')?.[1] ?? '')
         const back = url.searchParams.get('redirect_to')
@@ -81,6 +84,19 @@ export async function startServer({ repo, dist, port }) {
         return json(200, userOf({ id: claims.sub, email: claims.email }))
       }
       if (url.pathname.startsWith('/auth/v1')) return json(200, {})
+      if (url.pathname.startsWith('/storage/v1/object')) {
+        const name = url.pathname.replace(/^\/storage\/v1\/object(\/public)?\/photos\/?/, '')
+        if (req.method === 'DELETE') { JSON.parse(body).prefixes.forEach((p) => photos.delete(p)); return json(200, []) }
+        if (req.method === 'POST') {
+          // The app sends a form with the file in it
+          const start = raw.indexOf(Buffer.from([0xff, 0xd8])), end = raw.lastIndexOf(Buffer.from([0xff, 0xd9]))
+          photos.set(name, raw.subarray(start, end + 2))
+          return json(200, { Key: `photos/${name}`, Id: name })
+        }
+        if (!photos.has(name)) return json(404, {})
+        res.writeHead(200, { 'content-type': 'image/jpeg' })
+        return res.end(photos.get(name))
+      }
       if (url.pathname.startsWith('/rest/v1')) {
         const { host, connection, 'content-length': _, 'accept-encoding': __, ...pass } = req.headers
         if ((pass.authorization ?? '').split('.').length !== 3) delete pass.authorization
@@ -121,7 +137,7 @@ export async function startServer({ repo, dist, port }) {
   })()
   await Promise.race([ready, failed])
   return {
-    sql, refused, url: `http://127.0.0.1:${port}`,
+    sql, refused, photos, url: `http://127.0.0.1:${port}`,
     stop: async () => { rest.kill(); server.closeAllConnections(); server.close(); await socket.stop(); await db.close() },
   }
 }

@@ -9,8 +9,9 @@ Nomu is a student project at SRM AP. This page says what it stores and who can s
 ## What is stored
 
 - **From your Google account:** your name, email address and the basic profile details Google shares when you sign in. Nomu never sees your password.
-- **Your orders:** what you ordered, the outlet, the price, the pickup time and the status.
-- **Your answers:** whether an order was ready on time, and any comment you add.
+- **Your orders:** what you ordered, the outlet, the price, the pickup time, the status, and any note you write.
+- **Your ratings:** stars, whether an order was ready on time, and any comment you add.
+- **Your help messages,** and our answers.
 - **If you turn on notifications:** an address your browser gives us for sending them to your device. It's deleted when you turn them off or sign out.
 - **On your device:** your cart, and what keeps you signed in.
 
@@ -19,8 +20,9 @@ There are no ads, no analytics, and no tracking cookies. Nomu doesn't sell or re
 ## Who can see it
 
 - **You** can see your own profile and orders.
-- **Outlet vendors** can see orders placed at their outlet, by order number. The app does not show them your name or email.
-- **Admins** can see names and emails, which they need to manage vendors. They see your answers and comments without your name.
+- **Outlet vendors** can see orders placed at their outlet, with your **first name** and your note. They can't see your full name or email. They can read rating comments without your name, but might guess who wrote one.
+- **Admins** can see names and emails, which they need to manage vendors. They read help messages with your name, and rating comments without it.
+- **Everyone** can see an outlet's average stars, once 10 students have rated it.
 - **The people running the project** can access the database.
 
 ## Where it is kept
@@ -29,8 +31,12 @@ Data is stored with [Supabase](https://supabase.com/privacy), in its Mumbai regi
 
 ## How long it is kept
 
-Orders and profiles are kept until they are deleted. Nothing is deleted automatically.
+Orders and profiles are kept until you delete your account.
 
 ## See or delete your data
 
-Ask through the [contact page](./contact.md). Deleting your account also deletes your orders, and can't be undone.
+Open **Profile**. **Download my data** gives you a file with everything Nomu keeps about you.
+
+**Delete account** removes your name, email, notes, ratings, help messages and notification devices. Outlets keep the orders in their totals, but nothing in them says they were yours. It can't be undone. You have to collect or cancel open orders first.
+
+Deleted details can stay in a backup copy until that copy is replaced.

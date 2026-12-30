@@ -14,7 +14,7 @@
 1. Give the campus admin the Google email you want to use.
 2. Once they've added you, tap **Log in** and choose that account.
 3. Open **Vendor** and tap **Turn on sound**, so you hear new orders.
-4. Open **Manage menu** and check every price before you take orders.
+4. Open **Menu** and check every price before you take orders.
 5. Go back to **Vendor** and tap **Resume orders** if your outlet is paused.
 
 [Full vendor guide](./vendor-guide.md)

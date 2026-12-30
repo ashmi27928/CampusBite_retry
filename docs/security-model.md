@@ -18,20 +18,25 @@
 | Place an order | Yes | Yes | Yes |
 | Move an order along | Only cancel, before it's accepted | Their outlet's | No |
 | Change a menu | No | Their outlet's | Not from the website |
-| Change outlets, hours and vendors | No | Only pause | Yes |
-| Read names and emails | Their own | Their own | Everyone's |
+| Change an outlet's hours, closed days and photo | No | Their own | Hours |
+| Add outlets and vendors | No | No | Yes |
+| Read names and emails | Their own | Their own, and first names on their outlet's orders | Everyone's |
+| Read help messages | Their own | Their own | Everyone's |
 
 Row-level security enforces this for reading. Orders have no write permission at all, so they only change through the [order functions](./order-functions.md).
 
 ## Attacks we test for
 
 - Sending a lower price, a negative quantity or another outlet's item
-- Two people taking the last place at the same moment
+- Two people taking the last place, or the last plate, at the same moment
+- Saving a photo in another outlet's folder, or showing a picture from another website
 - Repeating a request after a lost connection
 - Reading or changing someone else's order
 - Making yourself a vendor or an admin
 - Signing up with an outside email, or without Google
 - Placing and cancelling over and over
+- Ordering while blocked, or after 3 uncollected orders
+- Reading someone else's help messages, or rating their order
 - Pointing notifications at another server, or reading someone else's
 
 These tests are in `supabase/orders.test.ts` and run on every pull request.

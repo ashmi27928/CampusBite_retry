@@ -14,7 +14,7 @@ You pay the outlet at the counter when you collect. Nomu doesn't take or hold an
 | The outlet rejects the order or can't make it | You owe nothing |
 | Nobody accepted it before the pickup time | It expires, and you owe nothing |
 | The outlet has accepted it and you change your mind | Talk to the outlet. You can't cancel in the app any more |
-| You don't collect it | The outlet marks it as not collected. There's no charge, but the outlet loses the food |
+| You don't collect it | The outlet marks it as not collected. There's no charge, but the outlet loses the food. After 3 in 30 days, you can't order for a while |
 
 ## After you pay
 

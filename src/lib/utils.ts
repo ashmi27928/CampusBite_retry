@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import type { Outlet } from '@/types/database'
+import type { Order, Outlet } from '@/types/database'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -26,8 +26,8 @@ export function formatTime(timeString: string | null) {
 export const CAMPUS_TIME_ZONE = 'Asia/Kolkata'
 
 /** Campus-local date as YYYY-MM-DD, `days` from now. */
-export function campusDate(days = 0) {
-  return new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', { timeZone: CAMPUS_TIME_ZONE })
+export function campusDate(days = 0, now = new Date()) {
+  return new Date(now.getTime() + days * 86_400_000).toLocaleDateString('en-CA', { timeZone: CAMPUS_TIME_ZONE })
 }
 
 /** "Today", "Tomorrow" or "Thu 31 Dec" for a YYYY-MM-DD campus date. */
@@ -59,12 +59,26 @@ export function campusHour(iso: string) {
   return Number(new Date(iso).toLocaleTimeString('en-GB', { timeZone: CAMPUS_TIME_ZONE }).slice(0, 2))
 }
 
+type Hours = Pick<Outlet, 'is_active' | 'is_paused' | 'opening_time' | 'closing_time'> & Partial<Pick<Outlet, 'closed_weekdays' | 'closed_dates'>>
+
+/** Whether an outlet is closed for a whole campus day, YYYY-MM-DD. */
+export function isClosedOn({ closed_weekdays = [], closed_dates = [] }: Partial<Pick<Outlet, 'closed_weekdays' | 'closed_dates'>>, date: string) {
+  return closed_dates.includes(date) || closed_weekdays.includes(new Date(`${date}T00:00:00Z`).getUTCDay())
+}
+
 /** Whether an outlet is inside its opening hours right now, campus time. Closing before opening means past midnight. */
-export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'opening_time' | 'closing_time'>, now = new Date()) {
+export function isOpenNow(outlet: Hours, now = new Date()) {
   const { is_active, is_paused, opening_time: opens, closing_time: closes } = outlet
   if (!is_active || is_paused || !opens || !closes) return false
   const time = now.toLocaleTimeString('en-GB', { timeZone: CAMPUS_TIME_ZONE })
-  return opens < closes ? time >= opens && time < closes : time >= opens || time < closes
+  const afterMidnight = opens >= closes && time < closes // still the night that began yesterday
+  if (isClosedOn(outlet, campusDate(afterMidnight ? -1 : 0, now))) return false
+  return opens < closes ? time >= opens && time < closes : time >= opens || afterMidnight
+}
+
+/** "2 Masala dosa, 1 Filter coffee" */
+export function dishNames(order: Pick<Order, 'order_items'>) {
+  return order.order_items.map((i) => `${i.quantity} ${i.item_name_snapshot}`).join(', ')
 }
 
 export const REPO_URL = 'https://github.com/ashmi27928/NOMU'
@@ -75,10 +89,11 @@ export function docsUrl(page: string) {
 }
 
 /** What a student needs to know about an outlet right now. */
-export function openingStatus(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'opening_time' | 'closing_time'>) {
+export function openingStatus(outlet: Hours) {
   if (outlet.is_paused) return 'Not taking new orders right now'
   if (!outlet.opening_time || !outlet.closing_time) return 'Opening hours not set yet'
-  return isOpenNow(outlet) ? `Open until ${formatTime(outlet.closing_time)}` : `Closed, opens ${formatTime(outlet.opening_time)}`
+  if (isOpenNow(outlet)) return `Open until ${formatTime(outlet.closing_time)}`
+  return isClosedOn(outlet, campusDate()) ? 'Closed today' : `Closed, opens ${formatTime(outlet.opening_time)}`
 }
 
 /** Error text for people. Browsers word a failed request differently, and none of them help. */

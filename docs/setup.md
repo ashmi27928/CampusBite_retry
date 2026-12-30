@@ -16,6 +16,8 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 8. `008_first_slots.sql`
 9. `009_trial.sql`
 10. `010_push.sql`
+11. `011_account.sql`
+12. `012_outlet.sql`
 
 For the real SRM AP outlets, skip `004` and run `supabase/campus_menus.sql` last. It adds four campus outlets with their menus, all paused. In **Admin**, switch off **Accepting orders** for each one until it agrees, so students don't see it. When an outlet agrees to join:
 
@@ -106,7 +108,7 @@ run `002_functions.sql` and every later migration (except the demo data in `004`
 
 ## Delete someone's data
 
-Supabase won't delete a user who still has a profile. First make sure they have no upcoming orders: ask them to cancel, or the outlet to reject them. Otherwise their pickup places stay taken. Then run this in the SQL editor. It also deletes their orders, and can't be undone:
+People can do this themselves in **Profile**. If someone can't log in, first make sure they have no open orders. Then run this in the SQL editor. Their orders stay in the outlet's totals, without the person. It can't be undone:
 
 ```sql
 delete from public.profiles where email = 'student@srmap.edu.in';

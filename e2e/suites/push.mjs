@@ -57,8 +57,10 @@ export default async function ({ server, visitor, login, step, checkPage }) {
   })
 
   await step('signing out removes the phone', async () => {
-    await asha.getByRole('button', { name: 'Sign out' }).first().click()
-    await asha.waitForURL('**/login')
+    await asha.goto('/profile')
+    await asha.getByText('Notifications are on').waitFor()
+    await asha.getByRole('button', { name: 'Sign out' }).click()
+    await asha.getByRole('heading', { name: 'Skip the canteen queue' }).waitFor()
     assert.deepEqual(await phones(), [])
   })
 

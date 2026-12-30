@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ChefHat, ClipboardList, ShoppingBag, SlidersHorizontal, Store } from 'lucide-react'
+import { ChefHat, CircleUser, ClipboardList, ShoppingBag, SlidersHorizontal, Store } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
@@ -19,7 +19,7 @@ function useScrolled() {
 }
 
 export function Navbar() {
-  const { user, role, signOut } = useAuth()
+  const { user, role } = useAuth()
   const { itemCount } = useCart()
   const landing = useLocation().pathname === '/' && !user
   const scrolled = useScrolled()
@@ -31,6 +31,7 @@ export function Navbar() {
     role === 'vendor' && { to: '/vendor', label: 'Vendor', icon: ChefHat },
     role === 'admin' && { to: '/admin', label: 'Admin', icon: SlidersHorizontal },
     { to: '/cart', label: 'Cart', icon: ShoppingBag },
+    { to: '/profile', label: 'Profile', icon: CircleUser },
   ].filter((l) => !!l)
 
   return (
@@ -39,12 +40,7 @@ export function Navbar() {
           <Link to="/" translate="no" aria-label="nomu" className={cn('flex min-h-11 items-center', overVideo ? 'text-white' : 'text-primary-bright')}>
             <Logo short={landing && scrolled} />
           </Link>
-          {user ? (
-            <div className="flex min-w-0 items-center gap-1 md:order-last">
-              <span className="hidden truncate text-sm text-ink-soft lg:block">{user.email}</span>
-              <button onClick={signOut} className="btn-ghost shrink-0 px-3 text-sm">Sign out</button>
-            </div>
-          ) : (
+          {!user && (
             <div className="flex items-center gap-1">
               <Link to="/login" className={cn('flex min-h-11 items-center whitespace-nowrap rounded-full px-3 font-semibold hover:underline sm:px-4', overVideo && 'text-white')}>Log in</Link>
               <Link to="/login" className={cn('flex min-h-11 items-center whitespace-nowrap rounded-full px-4 font-semibold sm:px-5', overVideo ? 'bg-white text-ink' : 'bg-ink text-white')}>Sign up</Link>
