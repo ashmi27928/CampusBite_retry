@@ -1,3 +1,4 @@
+import { removePhoto } from '@/lib/photos'
 import { supabase } from '@/lib/supabase'
 import type { MenuItem, Outlet, Profile, VendorInvite } from '@/types/database'
 
@@ -51,21 +52,31 @@ export async function getAllMenuItems() {
   return data as unknown as (Pick<MenuItem, 'id' | 'name' | 'price' | 'outlet_id'> & { menu_categories: { name: string } | null })[]
 }
 
-export async function updateMenuItem(id: string, changes: Partial<Pick<MenuItem, 'price' | 'is_available' | 'diet'>>) {
-  const { error } = await supabase.from('menu_items').update(changes).eq('id', id)
+export async function setItemAvailable(id: string, is_available: boolean) {
+  const { error } = await supabase.from('menu_items').update({ is_available }).eq('id', id)
   if (error) throw error
+}
+
+/** Portions left today, for dishes with a daily limit. */
+export async function getLeftToday(outletId: string): Promise<Record<string, number>> {
+  const { data, error } = await supabase.rpc('left_today', { p_outlet_id: outletId })
+  if (error) throw error
+  return Object.fromEntries((data as { menu_item_id: string; portions: number }[]).map((d) => [d.menu_item_id, d.portions]))
 }
 
 /** Past orders keep the item's name and price. */
-export async function deleteMenuItem(id: string) {
-  const { error } = await supabase.from('menu_items').delete().eq('id', id)
+export async function deleteMenuItem(item: Pick<MenuItem, 'id' | 'image_url'>) {
+  const { error } = await supabase.from('menu_items').delete().eq('id', item.id)
   if (error) throw error
+  await removePhoto(item.image_url)
 }
 
-export async function addMenuItem(
+/** Adds an item, or changes the one with this id. */
+export async function saveMenuItem(
   outletId: string,
+  id: string | null,
   categoryName: string,
-  item: Pick<MenuItem, 'name' | 'description' | 'price' | 'preparation_minutes' | 'diet'>
+  item: Pick<MenuItem, 'name' | 'description' | 'price' | 'preparation_minutes' | 'diet' | 'allergens' | 'daily_limit' | 'image_url'>
 ) {
   const { data: found, error: findError } = await supabase
     .from('menu_categories')
@@ -86,9 +97,23 @@ export async function addMenuItem(
     categoryId = data.id
   }
 
-  const { error } = await supabase
-    .from('menu_items')
-    .insert({ ...item, outlet_id: outletId, category_id: categoryId })
+  const row = { ...item, outlet_id: outletId, category_id: categoryId }
+  const { error } = id
+    ? await supabase.from('menu_items').update(row).eq('id', id)
+    : await supabase.from('menu_items').insert(row)
+  if (error) throw error
+}
+
+export async function updateMyOutlet(outlet: Pick<Outlet, 'description' | 'opening_time' | 'closing_time' | 'max_orders_per_slot' | 'closed_weekdays' | 'closed_dates' | 'image_url'>) {
+  const { error } = await supabase.rpc('update_my_outlet', {
+    p_description: outlet.description,
+    p_opening: outlet.opening_time,
+    p_closing: outlet.closing_time,
+    p_capacity: outlet.max_orders_per_slot,
+    p_closed_weekdays: outlet.closed_weekdays,
+    p_closed_dates: outlet.closed_dates,
+    p_image_url: outlet.image_url,
+  })
   if (error) throw error
 }
 
@@ -101,7 +126,7 @@ export async function addOutlet(
 
 export async function updateOutlet(
   id: string,
-  changes: Partial<Pick<Outlet, 'is_active' | 'opening_time' | 'closing_time' | 'max_orders_per_slot'>>
+  changes: Partial<Pick<Outlet, 'is_active' | 'opening_time' | 'closing_time' | 'max_orders_per_slot' | 'fssai_licence'>>
 ) {
   const { error } = await supabase.from('outlets').update(changes).eq('id', id)
   if (error) throw error

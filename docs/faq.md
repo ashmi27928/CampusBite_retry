@@ -28,13 +28,21 @@ For today or the next 6 days, if the outlet has times left.
 
 ### What if I'm late?
 
-Your order stays open until the vendor marks it as not collected. If you'll be late, tell the outlet.
+Your order stays open until the vendor marks it as not collected. If you'll be late, tell the outlet. After 3 uncollected orders in 30 days, you can't order for a while.
 
 ### Will I get a notification?
 
 Yes, if you turn it on. Open your order and tap **Tell me when it's ready**. You get a message when the food is ready, or if the outlet can't make it. On an iPhone, [add Nomu to your home screen](./install.md#iphone) first.
 
 Phones sometimes delay notifications, so check your order page near your pickup time.
+
+### Does the outlet see my name?
+
+Only your first name, so it can call you when the food is ready.
+
+### How do I delete my account?
+
+Open **Profile** and tap **Delete account**. [Privacy](./privacy.md#see-or-delete-your-data) says what is removed, and when you have to wait.
 
 ### Why does an outlet say it isn't taking orders?
 

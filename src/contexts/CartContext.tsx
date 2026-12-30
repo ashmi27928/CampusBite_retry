@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { SIGN_OUT_EVENT } from '@/contexts/AuthContext'
 import type { MenuItem } from '@/types/database'
 
 interface CartItem {
@@ -14,6 +15,7 @@ interface CartState {
   outlet_id: string | null
   outlet_name: string | null
   items: CartItem[]
+  note: string // for the kitchen
 }
 
 interface CartContextType {
@@ -31,6 +33,7 @@ interface CartContextType {
   decreaseQuantity: (menuItemId: string) => void
   removeItem: (menuItemId: string) => void
   clearCart: () => void
+  setNote: (note: string) => void
   restoreCart: (cart: CartState) => void
   updateFromMenu: (menu: MenuItem[]) => void
   itemCount: number
@@ -43,7 +46,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 
 export const STORAGE_KEY = 'nomu_cart'
 
-const emptyCart = (): CartState => ({ request_id: crypto.randomUUID(), outlet_id: null, outlet_name: null, items: [] })
+const emptyCart = (): CartState => ({ request_id: crypto.randomUUID(), outlet_id: null, outlet_name: null, items: [], note: '' })
 
 export function loadCart(): CartState {
   if (typeof window === 'undefined') return emptyCart()
@@ -72,6 +75,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     saveCart(cart)
   }, [cart])
+
+  useEffect(() => {
+    // The next person on this phone must not get this cart
+    const empty = () => setCart(emptyCart())
+    // Another tab changed it. Without this, the last tab to change anything would win
+    const reload = (e: StorageEvent) => { if (e.key === STORAGE_KEY) setCart(loadCart()) }
+    window.addEventListener(SIGN_OUT_EVENT, empty)
+    window.addEventListener('storage', reload)
+    return () => {
+      window.removeEventListener(SIGN_OUT_EVENT, empty)
+      window.removeEventListener('storage', reload)
+    }
+  }, [])
 
   const itemCount = cart.items.reduce((sum, i) => sum + i.quantity, 0)
   const subtotal = cart.items.reduce((sum, i) => sum + i.unit_price_snapshot * i.quantity, 0)
@@ -105,6 +121,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         outlet_id: item.outlet_id,
         outlet_name: item.outlet_name,
         items: newItems,
+        note: prev.outlet_id === item.outlet_id ? prev.note : '',
       }
     })
   }, [])
@@ -143,6 +160,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart(emptyCart())
   }, [])
 
+  const setNote = useCallback((note: string) => setCart((prev) => ({ ...prev, note })), [])
+
   // Takes the menu's current names, prices and times, after the server says the cart is out of date
   const updateFromMenu = useCallback((menu: MenuItem[]) => {
     setCart((prev) => ({
@@ -171,6 +190,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     decreaseQuantity,
     removeItem,
     clearCart,
+    setNote,
     restoreCart: setCart,
     updateFromMenu,
     itemCount,

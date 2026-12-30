@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { getMenuItems, getOutlet } from '@/services/outlets'
 import { campusDate, campusHour, cn, dayLabel, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { PickupTime } from '@/components/OrderCard'
+import { NoShowNotice } from '@/components/NoShowNotice'
 import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -22,11 +23,12 @@ const dayParts = [
 export function Checkout() {
   const [searchParams] = useSearchParams()
   const outletId = searchParams.get('outlet')
-  const { cart, clearCart, updateFromMenu, subtotal } = useCart()
+  const { cart, clearCart, setNote, updateFromMenu, subtotal } = useCart()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [date, setDate] = useState(campusDate())
+  const [chosenDate, setDate] = useState(campusDate())
+  const date = chosenDate < campusDate() ? campusDate() : chosenDate // left open past midnight
   const [slotStart, setSlotStart] = useState('')
   const { data: slots = [], isLoading: slotsLoading, error: slotsError, refetch } = useSlots(outletId, date)
   const { data: outlet } = useQuery({
@@ -52,7 +54,7 @@ export function Checkout() {
   const chosen = slotTimes.find((s) => s.slot_start === slotStart)
 
   const handlePlaceOrder = async () => {
-    if (!slotStart) {
+    if (!chosen) {
       setError('Choose a pickup time first')
       document.querySelector<HTMLInputElement>('[name=pickup-slot]:enabled')?.focus()
       return
@@ -61,10 +63,11 @@ export function Checkout() {
     setError('')
     const { data: orderId, error: orderError } = await supabase.rpc('place_order', {
       p_outlet_id: outletId,
-      p_slot_start: slotStart,
+      p_slot_start: chosen.slot_start,
       p_items: cart.items.map((i) => ({ menu_item_id: i.menu_item_id, quantity: i.quantity })),
       p_expected_total: subtotal,
       p_request_id: cart.request_id,
+      p_note: cart.note,
     })
     if (orderError) {
       const message = errorText(orderError)
@@ -74,13 +77,14 @@ export function Checkout() {
       } else {
         const menu = await getMenuItems(outletId).catch(() => null)
         if (menu) updateFromMenu(menu)
-        setError(message)
+        const gone = menu ? cart.items.filter((i) => !menu.some((m) => m.id === i.menu_item_id)).map((i) => i.item_name_snapshot) : []
+        setError(gone.length ? `No longer on the menu: ${gone.join(', ')}. Go back to your cart and remove it.` : message)
         void refetch()
       }
       setLoading(false)
       return
     }
-    navigate(`/student/orders/${orderId}`, { replace: true })
+    navigate(`/student/orders/${orderId}`, { replace: true, state: { chose: chosen.slot_start } })
     clearCart()
   }
 
@@ -91,10 +95,11 @@ export function Checkout() {
       </PageHead>
       <div className="page lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-x-12">
       <div className="min-w-0">
+      <NoShowNotice className="mb-6" />
       <fieldset className="min-w-0">
         <legend className="mb-2.5 text-lg font-bold">Day</legend>
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1">
-          {[0, 1, 2, 3, 4, 5, 6].map(campusDate).map((day) => (
+          {[0, 1, 2, 3, 4, 5, 6].map((days) => campusDate(days)).map((day) => (
             <label key={day} className="choice min-h-11 shrink-0 snap-start px-4">
               <input
                 type="radio"
@@ -165,6 +170,18 @@ export function Checkout() {
           </div>
         )}
       </fieldset>
+
+      <label className="mt-6 block text-lg font-bold">Note for the kitchen (optional)
+        <input
+          value={cart.note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={140}
+          autoComplete="off"
+          aria-describedby="note-hint"
+          className="input mt-2 font-normal"
+        />
+      </label>
+      <p id="note-hint" className="mt-1.5 text-sm text-ink-soft">For example, less spicy. The outlet will try, but can’t promise. If you have an allergy, ask at the counter before you eat.</p>
       </div>
 
       <section className="mt-8 lg:sticky lg:top-24 lg:mt-0">

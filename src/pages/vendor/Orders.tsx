@@ -20,7 +20,6 @@ type Status = Order['order_status']
 
 // Mirrors the transitions allowed by update_order_status in the database
 const confirmText: Partial<Record<Status, (orderNumber: string) => string>> = {
-  REJECTED: (n) => `Reject order ${n}? The student will see that you can’t make it.`,
   UNCOLLECTED: (n) => `Mark order ${n} as not collected?`,
 }
 
@@ -37,8 +36,11 @@ const actions: Partial<Record<Status, { status: Status; label: string }[]>> = {
   READY: [{ status: 'COLLECTED', label: 'Mark collected' }, { status: 'UNCOLLECTED', label: 'Not collected' }],
 }
 
-function VendorOrderCard({ order }: { order: Order }) {
+const reasons: [NonNullable<Order['reject_reason']>, string][] = [['sold_out', 'Sold out'], ['busy', 'Too busy'], ['closing', 'Closing'], ['other', 'Other']]
+
+function VendorOrderCard({ order, now }: { order: Order; now: number }) {
   const update = useUpdateOrderStatus()
+  const [rejecting, setRejecting] = useState(false)
 
   return (
     <article>
@@ -47,7 +49,10 @@ function VendorOrderCard({ order }: { order: Order }) {
           <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
           <OrderStatusBadge status={order.order_status} />
         </div>
-        <p className="mt-1.5 text-sm tabular-nums text-ink-soft">{order.order_number}</p>
+        <p className="mt-1.5 flex justify-between gap-3">
+          <span className="min-w-0 truncate font-semibold">{order.student_name}</span>
+          <span className="shrink-0 text-sm tabular-nums leading-6 text-ink-soft">{order.order_number}</span>
+        </p>
         <div className="rule" />
         <ul className="space-y-1 text-lg">
           {order.order_items.map((i) => (
@@ -57,6 +62,7 @@ function VendorOrderCard({ order }: { order: Order }) {
             </li>
           ))}
         </ul>
+        {order.note && <p className="mt-3 break-words rounded-xl bg-primary-pale px-3 py-2 font-medium"><span className="sr-only">Note: </span>{order.note}</p>}
         <div className="rule" />
         <p className="flex justify-between">
           <span className="text-ink-soft">
@@ -64,15 +70,27 @@ function VendorOrderCard({ order }: { order: Order }) {
           </span>
           <span className="font-semibold tabular-nums">{formatPrice(order.total_amount)}</span>
         </p>
-        {actions[order.order_status] && (
+        {rejecting && actions[order.order_status]?.some((a) => a.status === 'REJECTED') ? (
+          <div role="group" aria-label={`Reject order ${order.order_number}`} className="mt-5">
+            <p className="mb-2 font-semibold">Why can’t you make it? The student sees this.</p>
+            <div className="grid grid-cols-2 gap-2">
+              {reasons.map(([reason, label], i) => (
+                // The button that opened this is gone, so keyboard focus moves here
+                <button key={reason} autoFocus={i === 0} className="btn-outline" disabled={update.isPending} onClick={() => update.mutate({ id: order.id, status: 'REJECTED', reason })}>{label}</button>
+              ))}
+            </div>
+            <Button variant="ghost" className="mt-2 w-full" disabled={update.isPending} onClick={() => setRejecting(false)}>Keep this order</Button>
+          </div>
+        ) : actions[order.order_status] && (
           <div className="mt-5 flex gap-2">
-            {actions[order.order_status]?.map((a, i) => (
+            {actions[order.order_status]?.filter((a) => a.status !== 'UNCOLLECTED' || now >= Date.parse(order.scheduled_pickup_at!) + 15 * 60_000 /* as in the database */).map((a, i) => (
               <Button
                 key={a.status}
                 variant={i === 0 ? 'primary' : 'outline'}
                 className={i === 0 ? 'flex-[2]' : 'flex-1 px-2'}
                 disabled={update.isPending}
                 onClick={() => {
+                  if (a.status === 'REJECTED') return setRejecting(true)
                   const question = confirmText[a.status]?.(order.order_number)
                   if (!question || window.confirm(question)) {
                     update.mutate({ id: order.id, status: a.status })
@@ -95,22 +113,36 @@ let sharedAudio: AudioContext | null = null
 
 /** Beeps when an order that was not there before arrives. Browsers only allow sound after a click, hence the button. */
 function useNewOrderSound(orders: Order[] | undefined) {
-  const [audio, setAudio] = useState(sharedAudio)
+  const [soundOn, setSoundOn] = useState(sharedAudio?.state === 'running')
   const seen = useRef<Set<string> | null>(null)
 
   useEffect(() => {
     if (!orders) return
     const hasNew = seen.current && orders.some((o) => !seen.current!.has(o.id))
     seen.current = new Set([...(seen.current ?? []), ...orders.map((o) => o.id)])
-    if (hasNew && audio) beep(audio)
-  }, [orders, audio])
+    if (hasNew && sharedAudio) beep(sharedAudio)
+  }, [orders])
+
+  useEffect(() => {
+    // A phone call or a locked screen stops the sound. Start it again, and never say it is on when it isn't
+    const check = () => {
+      if (document.visibilityState === 'visible') void sharedAudio?.resume().catch(() => {})
+      setSoundOn(sharedAudio?.state === 'running')
+    }
+    document.addEventListener('visibilitychange', check)
+    sharedAudio?.addEventListener('statechange', check)
+    return () => {
+      document.removeEventListener('visibilitychange', check)
+      sharedAudio?.removeEventListener('statechange', check)
+    }
+  }, [soundOn])
 
   return {
-    soundOn: !!audio,
+    soundOn,
     turnOnSound: () => {
-      sharedAudio = new AudioContext()
+      sharedAudio ??= new AudioContext()
+      void sharedAudio.resume().then(() => setSoundOn(true))
       beep(sharedAudio)
-      setAudio(sharedAudio)
     },
   }
 }
@@ -159,12 +191,7 @@ export function VendorOrders() {
 
   return (
     <>
-      <PageHead
-        title="Orders"
-        aside={
-          <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
-        }
-      />
+      <PageHead title="Orders" />
       <div className="page">
       <StaleNotice query={query} />
       <div className="card mb-6 flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -187,7 +214,7 @@ export function VendorOrders() {
                     <span className="min-w-7 rounded-full bg-primary-pale px-2 py-1 text-center text-base leading-none text-primary-dark">{orders.length}</span>
                   </h2>
                   {orders.length === 0 && <p className="rounded-2xl border border-dashed border-ink/20 p-5 text-ink-soft">No orders here</p>}
-                  {orders.map((o) => <VendorOrderCard key={o.id} order={o} />)}
+                  {orders.map((o) => <VendorOrderCard key={o.id} order={o} now={query.dataUpdatedAt} />)}
                 </section>
               )
             })}
@@ -222,7 +249,7 @@ export function VendorOrders() {
 /** Opened by scanning the student's pickup QR code. */
 export function VendorOrderPage() {
   const { orderId } = useParams()
-  const { data: order, isLoading, isLoadingError, refetch } = useOrder(orderId!)
+  const { data: order, dataUpdatedAt, isLoading, isLoadingError, refetch } = useOrder(orderId!)
 
   if (isLoading) return <PageSkeleton />
 
@@ -231,7 +258,7 @@ export function VendorOrderPage() {
       <PageHead title={order ? `Order ${order.order_number}` : 'Order'} back={{ to: '/vendor', label: 'All orders' }} className="max-w-md" />
       <div className="page max-w-md">
       {isLoadingError && <ErrorState message="This order was not found at your outlet." onRetry={() => refetch()} />}
-      {order && <VendorOrderCard order={order} />}
+      {order && <VendorOrderCard order={order} now={dataUpdatedAt} />}
       </div>
     </>
   )

@@ -1,11 +1,10 @@
-import { useMutation } from '@tanstack/react-query'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useCart } from '@/contexts/CartContext'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ACTIVE_STATUSES, useOrder, useUpdateOrderStatus } from '@/hooks/useOrders'
-import { getMenuItems } from '@/services/outlets'
 import { cn, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { NotifyButton } from '@/components/NotifyButton'
-import { OnTimeQuestion } from '@/components/OnTimeQuestion'
+import { NoShowNotice } from '@/components/NoShowNotice'
+import { OrderAgain } from '@/components/OrderAgain'
+import { RateOrder } from '@/components/RateOrder'
 import { OrderSteps, PickupTime } from '@/components/OrderCard'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
@@ -27,51 +26,16 @@ const messages: Record<Order['order_status'], { title: string; text: string }> =
   UNCOLLECTED: { title: 'Not collected', text: 'The outlet marked this order as not collected.' },
 }
 
-/** Fills the cart with a past order, at today's prices. */
-function OrderAgain({ order, outletName }: { order: Order; outletName: string }) {
-  const { addItem, clearCart, isEmpty } = useCart()
-  const navigate = useNavigate()
-  const orderAgain = useMutation({
-    mutationFn: () => getMenuItems(order.outlet_id),
-    onSuccess: (menu) => {
-      const lines = order.order_items.map((line) => ({
-        line,
-        item: menu.find((m) => m.id === line.menu_item_id && m.is_available),
-      }))
-      if (!lines.some(({ item }) => item)) return
-      if (!isEmpty && !window.confirm('Replace what’s in your cart with this order?')) return
-      clearCart()
-      for (const { line, item } of lines) {
-        if (!item) continue
-        addItem({
-          menu_item_id: item.id,
-          item_name_snapshot: item.name,
-          unit_price_snapshot: item.price,
-          quantity: line.quantity,
-          preparation_minutes_snapshot: item.preparation_minutes,
-          outlet_id: order.outlet_id,
-          outlet_name: outletName,
-        })
-      }
-      navigate('/cart', { state: { missing: lines.filter(({ item }) => !item).map(({ line }) => line.item_name_snapshot) } })
-    },
-  })
-  const nothingLeft = orderAgain.data && !orderAgain.data.some((m) => m.is_available && order.order_items.some((i) => i.menu_item_id === m.id))
-
-  return (
-    <>
-      <Button className="w-full" disabled={orderAgain.isPending} onClick={() => orderAgain.mutate()}>Order again</Button>
-      {(nothingLeft || orderAgain.error) && (
-        <p role="alert" className="mt-3 text-red-700">
-          {orderAgain.error ? errorText(orderAgain.error) : 'Nothing from this order is available right now.'}
-        </p>
-      )}
-    </>
-  )
+const rejectReasons: Record<NonNullable<Order['reject_reason']>, string> = {
+  sold_out: 'Something in it has run out.',
+  busy: 'The kitchen is too busy at that time.',
+  closing: 'It is closing.',
+  other: '',
 }
 
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>()
+  const chose = (useLocation().state as { chose?: string } | null)?.chose
 
   const query = useOrder(orderId!)
   const { data: order, isLoading, isFetching, refetch } = query
@@ -98,12 +62,17 @@ export function OrderDetailPage() {
           <BackLink to="/student/orders">My orders</BackLink>
           <div role="status">
             <h1 className="text-2xl">{title}</h1>
-            <p className="mt-1">{text}</p>
+            <p className="mt-1">{order.reject_reason && rejectReasons[order.reject_reason]} {text}</p>
           </div>
         </div>
       </section>
       <div className="mx-auto -mt-20 max-w-md space-y-4 px-4 pb-8">
       <StaleNotice query={query} />
+      {chose && order.scheduled_pickup_at && Date.parse(chose) !== Date.parse(order.scheduled_pickup_at) && active && (
+        <p role="alert" className="card font-medium">
+          Your first try had already gone through, so the pickup time is still the one below.{order.order_status === 'PLACED' && ' To change it, cancel this order and place it again.'}
+        </p>
+      )}
 
       <div className="card">
         {ready && (
@@ -128,6 +97,7 @@ export function OrderDetailPage() {
             </li>
           ))}
         </ul>
+        {order.note && <p className="mt-3 break-words text-ink-soft">Note: {order.note}</p>}
         <div className="rule" />
 
         <p className="flex justify-between font-bold">
@@ -143,7 +113,9 @@ export function OrderDetailPage() {
 
       {active && !ready && <NotifyButton label="Tell me when it’s ready" />}
 
-      {order.order_status === 'COLLECTED' && <OnTimeQuestion orderId={order.id} />}
+      {order.order_status === 'COLLECTED' && <RateOrder orderId={order.id} />}
+
+      {order.order_status === 'UNCOLLECTED' && <NoShowNotice />}
 
       {!active && order.outlets && <OrderAgain order={order} outletName={order.outlets.name} />}
 
@@ -163,6 +135,7 @@ export function OrderDetailPage() {
       <Button variant="ghost" className="w-full" onClick={() => refetch()} disabled={isFetching}>
         {isFetching ? 'Refreshing…' : 'Refresh'}
       </Button>
+      <p className="text-center text-sm"><Link to={`/help?order=${order.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Get help with this order</Link></p>
       </div>
     </>
   )

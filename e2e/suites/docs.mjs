@@ -10,7 +10,7 @@ export default async function ({ server, visitor, step, checkPage }) {
   await step('every page opens, from the footer and from each other', async () => {
     await page.goto('/')
     await page.locator('footer').waitFor()
-    const links = () => page.evaluate(() => [...document.querySelectorAll('a[href]')].filter((a) => a.origin === location.origin && a.pathname.startsWith('/docs')).map((a) => a.pathname + a.hash))
+    const links = () => page.evaluate(() => [...document.querySelectorAll('a[href]')].filter((a) => a.origin === location.origin && a.pathname.startsWith('/docs') && !a.pathname.endsWith('.txt')).map((a) => a.pathname + a.hash))
     const queue = await links()
     assert.ok(queue.length > 10)
     while (queue.length) {
@@ -33,12 +33,21 @@ export default async function ({ server, visitor, step, checkPage }) {
     }
     assert.deepEqual(missing, [])
   })
-  assert.ok(seen.size >= 22, `only ${seen.size} pages found`)
+  assert.ok(seen.size >= 24, `only ${seen.size} pages found`)
 
   await step('the logo leads back to the app', async () => {
     await page.goto('/docs/student-guide')
     await page.locator('.VPNavBarTitle a').click()
     await page.getByRole('heading', { name: 'Skip the canteen queue' }).waitFor()
+  })
+
+  await step('a page can be copied as Markdown, and links to its source', async () => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/docs/student-guide')
+    await page.getByRole('button', { name: 'Copy as Markdown' }).click()
+    await page.getByText('Copied').waitFor()
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^# Student guide/)
+    assert.match(await page.getByRole('link', { name: 'Edit this page' }).last().getAttribute('href'), /\/edit\/main\/docs\/student-guide\.md$/)
   })
 
   await step('search works', async () => {

@@ -16,6 +16,10 @@ Create a project at [supabase.com](https://supabase.com). In its SQL editor, run
 8. `008_first_slots.sql`
 9. `009_trial.sql`
 10. `010_push.sql`
+11. `011_account.sql`
+12. `012_outlet.sql`
+13. `013_admin.sql`
+14. `014_hardening.sql`
 
 For the real SRM AP outlets, skip `004` and run `supabase/campus_menus.sql` last. It adds four campus outlets with their menus, all paused. In **Admin**, switch off **Accepting orders** for each one until it agrees, so students don't see it. When an outlet agrees to join:
 
@@ -89,15 +93,24 @@ Next, follow the [admin guide](./admin-guide.md) to add outlets and vendors, the
 
 ## Back up every week
 
-Copy the session pooler connection string from Supabase → Connect, then run both commands:
+You need `pg_dump`, version 17 or newer. Copy the session pooler connection string from Supabase → Connect, then run:
 
 ```bash
-pg_dump "CONNECTION-STRING" --schema=public > backup.sql
-pg_dump "CONNECTION-STRING" --data-only --table=auth.users --table=auth.identities > backup-users.sql
+./scripts/backup.sh
 ```
 
-The second file matters: without it, people who sign in to a new project are not linked to their old orders and roles.
-Both files contain personal details, so never commit them.
+It asks for the connection string, and saves two files in `~/nomu-backups`, which only you can open. They contain personal details, so never share or commit them. Food photos aren't included.
+
+`users.sql` matters: without it, people who sign in to a new project are not linked to their old orders and roles.
+
+### Restore
+
+Try this once in a spare project, before you need it.
+
+1. Create a new Supabase project.
+2. Run `users.sql`, then `data.sql`, with `psql "CONNECTION-STRING" -v ON_ERROR_STOP=1 -f FILE`.
+3. Run every file in `supabase/migrations` again. They add the parts a backup doesn't hold, such as scheduled jobs.
+4. Set up Google sign-in and notifications for the new project, as described above.
 
 ::: warning Practise a restore before you rely on this
 Restoring into a new project has not been tested. Restore `backup-users.sql` first, because profiles point to those users. The sign-up check on `auth.users` is in neither file, so
@@ -106,7 +119,7 @@ run `002_functions.sql` and every later migration (except the demo data in `004`
 
 ## Delete someone's data
 
-Supabase won't delete a user who still has a profile. First make sure they have no upcoming orders: ask them to cancel, or the outlet to reject them. Otherwise their pickup places stay taken. Then run this in the SQL editor. It also deletes their orders, and can't be undone:
+People can do this themselves in **Profile**. If someone can't log in, first make sure they have no open orders. Then run this in the SQL editor. Their orders stay in the outlet's totals, without the person. It can't be undone:
 
 ```sql
 delete from public.profiles where email = 'student@srmap.edu.in';
@@ -114,10 +127,8 @@ delete from public.profiles where email = 'student@srmap.edu.in';
 
 Then delete the user in Supabase → Authentication → Users.
 
-## Block someone
+## Know when the site is down
 
-A blocked person can't place orders. Set it back to `true` to unblock them.
+GitHub opens the live site and reads the outlets from the database every morning (`.github/workflows/health.yml`). If something fails, GitHub emails the person who last changed that file's schedule. These daily visits should also keep the free database from pausing.
 
-```sql
-update public.profiles set is_active = false where email = 'student@srmap.edu.in';
-```
+GitHub switches the check off after 60 days without any changes to the repository. Turn it on again under **Actions**.

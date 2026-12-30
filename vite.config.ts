@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => ({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  // iPhones that stopped at iOS 15 are still in use
+  build: { target: ['es2021', 'safari15.4', 'chrome100', 'firefox100'] },
   // The same address as development, so Google sign-in works in both
   preview: { port: 5173 },
   server: {

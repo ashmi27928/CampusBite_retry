@@ -42,23 +42,28 @@ export default async function ({ server, visitor, login, step, checkPage }) {
     const devtools = await asha.context().newCDPSession(asha)
     const registered = new Promise((resolve) => devtools.on('ServiceWorker.workerRegistrationUpdated', ({ registrations: [r] }) => r && resolve(r.registrationId)))
     await devtools.send('ServiceWorker.enable')
-    await devtools.send('ServiceWorker.deliverPushMessage', {
-      origin: server.url, registrationId: await registered,
-      data: JSON.stringify({ title: 'Your food is ready', body: 'Show your QR code at the counter.', url: '/student/orders', tag: '1' }),
-    })
-    const shown = await asha.evaluate(async () => {
-      for (let i = 0; i < 50; i++) {
+    const registrationId = await registered
+    let shown
+    // A busy computer can drop the first message, so send it again. The same tag never shows twice
+    for (let i = 0; i < 10 && !shown; i++) {
+      await devtools.send('ServiceWorker.deliverPushMessage', {
+        origin: server.url, registrationId,
+        data: JSON.stringify({ title: 'Your food is ready', body: 'Show your QR code at the counter.', url: '/student/orders', tag: '1' }),
+      })
+      await asha.waitForTimeout(1000)
+      shown = await asha.evaluate(async () => {
         const [n] = await (await navigator.serviceWorker.ready).getNotifications()
-        if (n) return [n.title, n.data]
-        await new Promise((r) => setTimeout(r, 100))
-      }
-    })
+        return n && [n.title, n.data]
+      })
+    }
     assert.deepEqual(shown, ['Your food is ready', '/student/orders'])
   })
 
   await step('signing out removes the phone', async () => {
-    await asha.getByRole('button', { name: 'Sign out' }).first().click()
-    await asha.waitForURL('**/login')
+    await asha.goto('/profile')
+    await asha.getByText('Notifications are on').waitFor()
+    await asha.getByRole('button', { name: 'Sign out' }).click()
+    await asha.getByRole('heading', { name: 'Skip the canteen queue' }).waitFor()
     assert.deepEqual(await phones(), [])
   })
 
