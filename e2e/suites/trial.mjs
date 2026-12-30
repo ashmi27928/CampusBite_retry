@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 const PIZZA = '5a000000-0000-4000-8000-000000000003'
 
-// The on-time question, the results page and installing the app
+// Ratings, the results page and installing the app
 export default async function ({ server, visitor, login, step, checkPage }) {
   const [asha, ravi, admin] = await Promise.all(['asha', 'ravi', 'boss'].map((name) => visitor(`${name}@srmap.edu.in`)))
   await Promise.all([asha, ravi, admin].map((page) => login(page)))
@@ -16,19 +16,21 @@ export default async function ({ server, visitor, login, step, checkPage }) {
   await step('a student answers once, only for an order they collected', async () => {
     await asha.goto(`/student/orders/${missed}`)
     await asha.getByRole('heading', { name: 'Not collected' }).waitFor()
-    assert.equal(await asha.getByText('Was it ready on time?').count(), 0)
+    assert.equal(await asha.getByText('How was it?').count(), 0)
     await asha.goto(`/student/orders/${collected}`)
+    await asha.locator('label', { hasText: '2 stars' }).click()
     await asha.locator('label', { hasText: /^No$/ }).click()
     await asha.getByLabel('Anything to add?').fill('Ten minutes late')
-    await checkPage(asha, 'on-time question')
-    await asha.getByRole('button', { name: 'Send answer' }).click()
-    await asha.getByText('Thanks for telling us').waitFor()
+    await checkPage(asha, 'rating')
+    await asha.getByRole('button', { name: 'Send rating' }).click()
+    await asha.getByText('Thanks for rating').waitFor()
     await asha.reload()
-    await asha.getByText('Thanks for telling us').waitFor()
+    await asha.getByText('Thanks for rating').waitFor()
     await ravi.goto(`/student/orders/${his}`)
+    await ravi.locator('label', { hasText: '5 stars' }).click()
     await ravi.locator('label', { hasText: /^Yes$/ }).click()
-    await ravi.getByRole('button', { name: 'Send answer' }).click()
-    await ravi.getByText('Thanks for telling us').waitFor()
+    await ravi.getByRole('button', { name: 'Send rating' }).click()
+    await ravi.getByText('Thanks for rating').waitFor()
   })
 
   await step('only admins open the results, and the totals match', async () => {

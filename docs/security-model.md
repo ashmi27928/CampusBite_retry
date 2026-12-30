@@ -19,7 +19,8 @@
 | Move an order along | Only cancel, before it's accepted | Their outlet's | No |
 | Change a menu | No | Their outlet's | Not from the website |
 | Change outlets, hours and vendors | No | Only pause | Yes |
-| Read names and emails | Their own | Their own | Everyone's |
+| Read names and emails | Their own | Their own, and first names on their outlet's orders | Everyone's |
+| Read help messages | Their own | Their own | Everyone's |
 
 Row-level security enforces this for reading. Orders have no write permission at all, so they only change through the [order functions](./order-functions.md).
 
@@ -32,6 +33,8 @@ Row-level security enforces this for reading. Orders have no write permission at
 - Making yourself a vendor or an admin
 - Signing up with an outside email, or without Google
 - Placing and cancelling over and over
+- Ordering while blocked, or after 3 uncollected orders
+- Reading someone else's help messages, or rating their order
 - Pointing notifications at another server, or reading someone else's
 
 These tests are in `supabase/orders.test.ts` and run on every pull request.

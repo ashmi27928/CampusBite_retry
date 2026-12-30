@@ -1,0 +1,5 @@
+Contact: https://github.com/ashmi27928/NOMU/security
+Expires: 2027-12-30T00:00:00Z
+Preferred-Languages: en
+Canonical: https://nomuapp.pages.dev/.well-known/security.txt
+Policy: https://nomuapp.pages.dev/docs/security

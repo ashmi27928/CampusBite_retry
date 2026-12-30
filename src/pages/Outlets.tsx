@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
+import { OrderAgain } from '@/components/OrderAgain'
 import { OutletPhoto } from '@/components/OutletCard'
 import { OutletGrid } from '@/components/OutletGrid'
 import { PageHead } from '@/components/PageHead'
@@ -7,10 +8,13 @@ import { SearchField } from '@/components/SearchField'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { useAuth } from '@/contexts/AuthContext'
+import { useCollectedOrders } from '@/hooks/useOrders'
 import { useFirstSlots, useOutlets } from '@/hooks/useOutlets'
 import { groupOptions, matchesSearch } from '@/lib/menu'
-import { dayInText, formatPrice, openingStatus, pickupParts } from '@/lib/utils'
+import { dayInText, dishNames, formatPrice, openingStatus, pickupParts } from '@/lib/utils'
 import { getAllMenuItems } from '@/services/outlets'
+import type { Order } from '@/types/database'
 
 const SHOWN = 5
 
@@ -67,6 +71,30 @@ function DishResults({ search }: { search: string }) {
         </article>
       ))}
     </div>
+  )
+}
+
+/** The last two different meals this student collected. */
+function RecentOrders() {
+  const { data = [] } = useCollectedOrders(useAuth().user?.id)
+  const meal = (o: Order) => o.outlet_id + dishNames(o)
+  const recent = data.filter((o, i) => o.outlets && data.findIndex((other) => meal(other) === meal(o)) === i).slice(0, 2)
+  if (recent.length === 0) return null
+  return (
+    <section className="mb-8">
+      <h2 className="mb-4 text-xl">Order again</h2>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {recent.map((order) => (
+          <li key={order.id} className="card flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate font-semibold">{order.outlets!.name}</h3>
+              <p className="line-clamp-2 text-ink-soft">{dishNames(order)}</p>
+            </div>
+            <div className="sm:w-36"><OrderAgain order={order} outletName={order.outlets!.name} variant="outline" /></div>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -131,6 +159,7 @@ export default function Outlets() {
                 </li>
               ))}
             </ul>
+            <RecentOrders />
             <h2 className="mb-4 text-xl">Outlets on campus</h2>
             <OutletGrid />
           </>

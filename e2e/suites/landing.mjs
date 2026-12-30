@@ -103,9 +103,8 @@ export default async function ({ server, visitor, login, step, checkPage }) {
     await page.goto('/')
     await page.waitForURL('**/outlets')
     await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).waitFor()
+    await page.getByRole('link', { name: 'Profile' }).click()
     await page.getByRole('button', { name: 'Sign out' }).click()
-    await page.waitForURL('**/login')
-    await page.goto('/')
     await page.getByRole('heading', { level: 1, name: 'Skip the canteen queue' }).waitFor()
   })
 

@@ -6,7 +6,7 @@ import { useCart } from '@/contexts/CartContext'
 import { groupOptions, matchesSearch } from '@/lib/menu'
 import { cn, formatPrice, isOpenNow, openingStatus } from '@/lib/utils'
 import { DietMark } from '@/components/DietMark'
-import { OutletPhoto } from '@/components/OutletCard'
+import { OutletPhoto, OutletRating } from '@/components/OutletCard'
 import { BackLink } from '@/components/ui/BackLink'
 import { SearchField } from '@/components/SearchField'
 import { Button } from '@/components/ui/Button'
@@ -180,6 +180,7 @@ export default function OutletDetail() {
         <div className="card flex items-center justify-between gap-4 md:p-5">
           <div className="min-w-0">
             <h1 className="break-words text-2xl md:text-3xl">{outlet.name}</h1>
+            <OutletRating outletId={outlet.id} />
             {outlet.description && <p className="text-ink-soft">{outlet.description}</p>}
             {outlet.location && <p className="text-sm text-ink-soft">{outlet.location}</p>}
             <p className={cn('mt-1.5 text-sm font-semibold', isOpenNow(outlet) && 'text-ready')}>

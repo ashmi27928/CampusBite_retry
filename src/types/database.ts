@@ -62,7 +62,9 @@ export interface MenuItem {
 export interface Order {
   id: string
   order_number: string
-  student_id: string
+  student_id: string | null // null once the student deletes their account
+  student_name: string | null // first name
+  note: string | null
   outlet_id: string
   pickup_slot_id: string | null
   subtotal: number
@@ -96,4 +98,16 @@ export interface OrderItem {
   quantity: number
   preparation_minutes_snapshot: number | null
   total_price: number
+}
+
+export interface HelpRequest {
+  id: string
+  user_id: string
+  order_id: string | null
+  topic: 'order' | 'food' | 'account' | 'app' | 'data' | 'other'
+  message: string
+  reply: string | null
+  replied_at: string | null
+  solved_at: string | null
+  created_at: string
 }

@@ -20,6 +20,7 @@ Nomu is made by students at SRM AP. It isn't an official service of SRM Universi
 - An order is a request until the outlet accepts it. The outlet can reject it, for example when an item runs out.
 - You can cancel until the outlet accepts.
 - Only order food you mean to collect. The outlet cooks it before you pay.
+- If you don't collect 3 orders in 30 days, you can't order until the oldest of them is more than 30 days old.
 - You can have 2 upcoming orders at a time, and place up to 10 in an hour.
 
 ## Prices and payment
@@ -28,7 +29,7 @@ Outlets set their own prices. You pay the outlet at the counter. See [Refunds an
 
 ## Food and allergies
 
-Outlets enter the **Veg**, **Egg** and **Non-veg** marks and the descriptions. Nomu doesn't check them. If you have an allergy, ask the outlet before you order. Food photos are examples, not pictures of the outlet's food.
+Outlets enter the **Veg**, **Egg** and **Non-veg** marks and the descriptions. Nomu doesn't check them. If you have an allergy, ask the outlet before you order. Don't rely on the note for the kitchen. Food photos are examples, not pictures of the outlet's food.
 
 ## Fair use
 

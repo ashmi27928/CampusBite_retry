@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Utensils } from 'lucide-react'
+import { Star, Utensils } from 'lucide-react'
+import { useRatings } from '@/hooks/useOutlets'
 import type { Outlet } from '@/types/database'
 import { cn, isOpenNow, openingStatus, pickupParts } from '@/lib/utils'
 
@@ -11,6 +12,19 @@ export function OutletPhoto({ outlet, className }: { outlet: Outlet; className?:
         ? <img src={outlet.image_url} alt="" width={720} height={432} loading="lazy" className="h-full w-full object-cover" />
         : <Utensils size={36} strokeWidth={1.5} aria-hidden />}
     </div>
+  )
+}
+
+/** Average stars, once enough students have rated the outlet. */
+export function OutletRating({ outletId }: { outletId: string }) {
+  const rating = useRatings().data?.[outletId]
+  if (!rating) return null
+  return (
+    <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink">
+      <Star size={16} className="fill-primary-bright text-primary-bright" aria-hidden />
+      <span className="tabular-nums">{rating.rating.toFixed(1)}<span className="sr-only"> out of 5 stars</span></span>
+      <span className="font-normal text-ink-soft">from {rating.students} students</span>
+    </span>
   )
 }
 
@@ -31,6 +45,7 @@ export function OutletCard({ outlet, firstSlot }: { outlet: Outlet; firstSlot?: 
         </div>
         <div className="px-1 pt-3">
           <h3 className="break-words text-lg font-bold leading-snug group-hover:text-primary-dark">{outlet.name}</h3>
+          <OutletRating outletId={outlet.id} />
           {outlet.description && <p className="text-ink-soft">{outlet.description}</p>}
           <p className="text-sm text-ink-soft">
             {outlet.location && <span className="block">{outlet.location}</span>}
