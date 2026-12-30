@@ -3,8 +3,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { ACTIVE_STATUSES, useOrders } from '@/hooks/useOrders'
 import { formatPrice, pickupParts } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
-import { OrderSteps, PickupTime, OrderCard } from '@/components/OrderCard'
-import { FoodTile, foodFor } from '@/components/Food'
+import { OrderCard, OrderSteps, PickupTime } from '@/components/OrderCard'
 import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -20,7 +19,7 @@ export function StudentOrders() {
 
   if (orders.length === 0) {
     return (
-      <EmptyState food="noodles" title="No orders yet" hint="Your orders and their QR codes will appear here.">
+      <EmptyState title="No orders yet" hint="Your orders and their QR codes will appear here.">
         <Button asChild><Link to="/outlets">See outlets</Link></Button>
       </EmptyState>
     )
@@ -40,18 +39,15 @@ export function StudentOrders() {
 
       <div className="space-y-4">
         {active.map((order) => (
-          <Link key={order.id} to={`/student/orders/${order.id}`} className="block rounded-2xl transition-[filter] active:brightness-95">
+          <Link key={order.id} to={`/student/orders/${order.id}`} className="block rounded-2xl active:opacity-90">
             <OrderCard>
-              <p className="mb-3 flex items-baseline justify-between gap-4">
-                <span className="truncate text-lg font-semibold">{order.outlets?.name ?? 'Outlet'}</span>
-                <span className="tabular-nums text-ink-soft">{formatPrice(order.total_amount)}</span>
+              <p className="mb-2 flex items-baseline justify-between gap-4">
+                <span className="truncate font-semibold">{order.outlets?.name ?? 'Outlet'}</span>
+                <span className="tabular-nums">{formatPrice(order.total_amount)}</span>
               </p>
-              <div className="flex items-center justify-between gap-4">
-                <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
-                <FoodTile kind={foodFor(`${order.order_items.map((i) => i.item_name_snapshot).join(' ')} ${order.outlets?.name}`)} className="h-16 w-16 min-[360px]:h-20 min-[360px]:w-20" />
-              </div>
-              <div className="mt-6"><OrderSteps status={order.order_status} /></div>
-              <p className={order.order_status === 'READY' ? 'btn-primary mt-5 w-full' : 'mt-5 font-semibold underline underline-offset-4'}>
+              <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
+              <OrderSteps status={order.order_status} className="mt-4" />
+              <p className="mt-4 border-t border-dashed border-line pt-3 font-semibold text-primary-dark">
                 {order.order_status === 'READY' ? 'Show QR code' : 'View order'}
               </p>
             </OrderCard>
@@ -61,7 +57,7 @@ export function StudentOrders() {
 
       {past.length > 0 && (
         <section className={active.length > 0 ? 'mt-10' : undefined}>
-          <h2 className="mb-3 text-3xl">Past orders</h2>
+          <h2 className="mb-2 text-lg">Past orders</h2>
           <ul className="rows">
             {past.map((order) => {
               const { time, period, day } = pickupParts(order.scheduled_pickup_at)

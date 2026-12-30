@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect } from 'react'
-import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
+import { BrowserRouter, Navigate, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import { Navbar } from '@/components/Navbar'
-import Landing from '@/pages/Landing'
+import { Footer } from '@/components/Footer'
 import { Login } from '@/pages/Login'
 import Outlets from '@/pages/Outlets'
 import OutletDetail from '@/pages/OutletDetail'
@@ -12,12 +12,15 @@ import { OrderDetailPage } from '@/pages/student/OrderDetail'
 import { VendorOrders, VendorOrderPage } from '@/pages/vendor/Orders'
 import { VendorMenu } from '@/pages/vendor/Menu'
 import { AdminOutlets } from '@/pages/admin/Outlets'
+import { AdminResults } from '@/pages/admin/Results'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { RequireAuth } from '@/components/RequireAuth'
-import { AuthProvider } from '@/contexts/AuthContext'
+import { PageSkeleton } from '@/components/ui/Skeleton'
+import { AuthProvider, useAuth } from '@/contexts/AuthContext'
 import { CartProvider } from '@/contexts/CartContext'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+const Landing = lazy(() => import('@/pages/Landing'))
 const queryClient = new QueryClient()
 
 // First match wins, so longer paths come first
@@ -31,8 +34,9 @@ const titles: [string, string][] = [
   ['/vendor/orders/', 'Order'],
   ['/vendor/menu', 'Manage menu'],
   ['/vendor', 'Outlet orders'],
+  ['/admin/results', 'Trial results'],
   ['/admin', 'Manage outlets'],
-  ['/login', 'Sign in'],
+  ['/login', 'Sign up or log in'],
 ]
 const homeTitle = document.title
 
@@ -50,6 +54,14 @@ function PageChange() {
   return null
 }
 
+/** Visitors see what Nomu is. People who are logged in go straight to the food. */
+function Home() {
+  const { user, loading } = useAuth()
+  if (user) return <Navigate to="/outlets" replace />
+  if (loading) return <PageSkeleton />
+  return <Suspense fallback={<PageSkeleton />}><Landing /></Suspense>
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -57,16 +69,16 @@ export default function App() {
         <CartProvider>
           <BrowserRouter>
             <PageChange />
-            <div className="min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+            <div className="min-h-screen has-[nav]:pb-[calc(4rem+env(safe-area-inset-bottom))] md:has-[nav]:pb-0">
               <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
               <Navbar />
               <main id="main">
               <Routes>
-                <Route path="/" element={<Landing />} />
+                <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/outlets" element={<Outlets />} />
-                <Route path="/outlets/:outletId" element={<OutletDetail />} />
-                <Route path="/cart" element={<CartPage />} />
+                <Route path="/outlets" element={<RequireAuth><Outlets /></RequireAuth>} />
+                <Route path="/outlets/:outletId" element={<RequireAuth><OutletDetail /></RequireAuth>} />
+                <Route path="/cart" element={<RequireAuth><CartPage /></RequireAuth>} />
                 <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
                 <Route path="/student/orders" element={<RequireAuth><StudentOrders /></RequireAuth>} />
                 <Route path="/student/orders/:orderId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
@@ -74,9 +86,11 @@ export default function App() {
                 <Route path="/vendor/menu" element={<RequireAuth role="vendor"><VendorMenu /></RequireAuth>} />
                 <Route path="/vendor/orders/:orderId" element={<RequireAuth role="vendor"><VendorOrderPage /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth role="admin"><AdminOutlets /></RequireAuth>} />
+                <Route path="/admin/results" element={<RequireAuth role="admin"><AdminResults /></RequireAuth>} />
                 <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu." />} />
               </Routes>
               </main>
+              <Footer />
             </div>
           </BrowserRouter>
         </CartProvider>

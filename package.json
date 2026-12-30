@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:site": "npm run build && npm --prefix docs ci && npm --prefix docs run build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node e2e/run.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",
-    "@fontsource/khand": "^6.0.0",
     "@supabase/supabase-js": "^2.49.0",
     "@tanstack/react-query": "^5.66.0",
     "clsx": "^2.1.1",
@@ -24,11 +25,14 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.4.20",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.7.2",

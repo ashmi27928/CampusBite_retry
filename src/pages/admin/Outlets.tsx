@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addOutlet, assignVendor, cancelInvite, getOutlets, getVendors, removeVendor, updateOutlet } from '@/services/outlets'
 import { errorText, formatTime } from '@/lib/utils'
+import { Link } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
 import { PageHead } from '@/components/PageHead'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { PageSkeleton } from '@/components/ui/Skeleton'
@@ -63,11 +65,15 @@ export function AdminOutlets() {
 
   return (
     <>
-      <PageHead title="Manage outlets" tone="plum" className="max-w-3xl" />
+      <PageHead
+        title="Manage outlets"
+        className="max-w-3xl"
+        aside={<Button asChild variant="outline"><Link to="/admin/results">Trial results</Link></Button>}
+      />
       <div className="page max-w-3xl">
 
       <details className="card mb-6" open={outlets.length === 0}>
-        <summary className="cursor-pointer py-1 text-lg font-semibold">Add an outlet</summary>
+        <summary className="cursor-pointer py-1 font-semibold">Add an outlet</summary>
         <form onSubmit={handleAdd} autoComplete="off" className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="font-medium">Outlet name
           <input name="name" required pattern=".*\S.*" className="input mt-1 font-normal" />
@@ -88,14 +94,14 @@ export function AdminOutlets() {
         </form>
       </details>
 
-      {message && <p role="status" className="card sticky top-20 z-20 mb-4 font-medium">{message}</p>}
+      {message && <p role="status" className="card sticky top-3 md:top-20 z-20 mb-4 font-medium">{message}</p>}
 
       <ul className="space-y-4">
         {outlets.map((o) => (
           <li key={o.id} className="card space-y-5 md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-3xl">{o.name}</h2>
+                <h2 className="text-xl">{o.name}</h2>
                 <p className="text-ink-soft">
                   {o.location ?? 'No location'}, {formatTime(o.opening_time)} to {formatTime(o.closing_time)}
                 </p>

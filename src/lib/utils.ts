@@ -39,6 +39,11 @@ export function dayLabel(date: string) {
     .replace(',', '')
 }
 
+/** The same label inside a sentence: "today", but still "Thu 31 Dec". */
+export function dayInText(day: string) {
+  return day === 'Today' || day === 'Tomorrow' ? day.toLowerCase() : day
+}
+
 /** A pickup moment split for display: clock time, am or pm, and the day. */
 export function pickupParts(iso: string | null) {
   if (!iso) return { time: '--', period: '', day: 'No time' }
@@ -62,9 +67,11 @@ export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'open
   return opens < closes ? time >= opens && time < closes : time >= opens || time < closes
 }
 
-/** Link to a docs page. Once the docs site is online, return `https://YOUR-DOCS-SITE/${page}` instead. */
+export const REPO_URL = 'https://github.com/ashmi27928/NOMU'
+
+/** Link to a docs page. `npm run build:site` puts the docs at /docs. */
 export function docsUrl(page: string) {
-  return `https://github.com/ashmi27928/NOMU/blob/main/docs/${page}.md`
+  return `/docs/${page}`
 }
 
 /** What a student needs to know about an outlet right now. */

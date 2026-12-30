@@ -31,6 +31,7 @@ interface CartContextType {
   decreaseQuantity: (menuItemId: string) => void
   removeItem: (menuItemId: string) => void
   clearCart: () => void
+  restoreCart: (cart: CartState) => void
   updateFromMenu: (menu: MenuItem[]) => void
   itemCount: number
   subtotal: number // paise
@@ -170,6 +171,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     decreaseQuantity,
     removeItem,
     clearCart,
+    restoreCart: setCart,
     updateFromMenu,
     itemCount,
     subtotal,

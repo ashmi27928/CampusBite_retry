@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useQueryClient } from '@tanstack/react-query'
 import type { User, Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { turnOffPush } from '@/services/push'
 import type { Profile, Role } from '@/types/database'
 
 export const SIGN_OUT_EVENT = 'nomu:signout'
@@ -95,6 +96,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function signOut() {
+    // Or the next person on this phone gets your messages. A bad connection must not stop you signing out
+    await Promise.race([turnOffPush().catch(console.error), new Promise((resolve) => setTimeout(resolve, 3000))])
     await supabase.auth.signOut({ scope: 'local' })
     clearLocalState()
   }

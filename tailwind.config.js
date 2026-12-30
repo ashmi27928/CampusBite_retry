@@ -8,25 +8,30 @@ export default {
   ],
   theme: {
     extend: {
-      // Mango and plum carry the brand. Tints sit behind the food drawings.
       colors: {
-        page: '#F8F4F7',
-        line: '#E6DCE3',
-        mango: '#FFC72C',
-        leaf: '#1E6B3A',
-        tint: { pink: '#FFD3C9', blue: '#D3E5F7', green: '#CDE9D0' },
+        page: '#FFFFFF',
+        wash: '#F6F6F8',
+        line: '#E5E5EA',
         ink: {
-          DEFAULT: '#2A0B20',
-          soft: '#6B4F62',
+          DEFAULT: '#1D1D24',
+          soft: '#5C5D69',
         },
+        // Dark enough for white text on it. Use primary-dark for text on primary-pale,
+        // and primary-bright only for the logo and shapes.
         primary: {
-          DEFAULT: '#4B1238',
-          dark: '#350A27',
+          DEFAULT: '#CC4209',
+          dark: '#A93506',
+          pale: '#FFF2EA',
+          bright: '#F2590D',
         },
+        // Open, and ready to collect
+        ready: '#15803D',
       },
       fontFamily: {
         sans: ['"Figtree Variable"', 'sans-serif'],
-        display: ['Khand', 'sans-serif'],
+      },
+      boxShadow: {
+        card: '0 1px 2px rgb(29 29 36 / 0.05), 0 6px 20px rgb(29 29 36 / 0.07)',
       },
       transitionDuration: {
         DEFAULT: '200ms',

@@ -2,15 +2,17 @@
 
 Food pre-ordering for the SRM AP campus. Students order ahead and choose a pickup time, outlets cook to schedule, and orders are collected with a QR code.
 
-> **Status:** ready for a first trial with one outlet. It has not yet run against a hosted Supabase project.
+> **Status:** ready for a first trial with one outlet. The database is set up on Supabase. Google sign-in and real phones are still to be tested.
 
 ## What it does
+
+**Visitors** see a landing page that explains Nomu. Outlets and menus open after they log in.
 
 **Students** sign in with their college Google account, order from an outlet's menu, choose a pickup slot, and follow the order until it's ready. They pay at the counter, in cash or with the outlet's UPI QR. Online payment is planned.
 
 **Vendors** accept and prepare orders as they arrive, manage their menu, pause new orders during a rush, and scan a QR code to hand food over.
 
-**Admins** add outlets, set opening hours and slot capacity, and invite vendors.
+**Admins** add outlets, set opening hours and slot capacity, invite vendors, and see how the trial is going.
 
 ## How an order moves
 
@@ -36,7 +38,7 @@ The browser is never trusted. Prices, slot capacity, order limits and status cha
 
 It is built to run on free plans. Only vendor pages hold a live connection. Student order pages check for updates every 30 seconds, which keeps the app within Supabase's limit of 200 connections.
 
-[How it works](docs/how-it-works.md) covers the rules in detail.
+The [architecture](docs/architecture.md) and [security model](docs/security-model.md) pages cover this in detail.
 
 | Layer | Technology |
 |---|---|
@@ -62,9 +64,10 @@ The app needs its database and Google sign-in before you can order anything. [Se
 ```bash
 npm test         # ordering rules, permissions and helpers
 npm run build    # type-check and production build
+npm run e2e      # the whole journey in a browser, see docs/local-development.md
 ```
 
-The database tests run the real migrations in an in-process Postgres, so they need no Supabase project or Docker. CI is set up to run the tests and build the app and docs on every pull request.
+The database tests run the real migrations in an in-process Postgres, so they need no Supabase project or Docker. GitHub runs the tests, the builds and the browser journey on every pull request.
 
 ## Project layout
 
@@ -77,6 +80,8 @@ src/
   services/     Outlet, menu and vendor queries
 supabase/
   migrations/   Schema, functions and access rules, run in order
+  functions/    Sends phone notifications
+e2e/            Browser tests
 docs/           Documentation website
 ```
 
@@ -84,24 +89,26 @@ To change the database, add a new numbered migration. Don't edit one that has al
 
 ## Documentation
 
-| Guide | For |
+| Page | For |
 |---|---|
+| [Quick start](docs/quick-start.md) | Everyone, in one minute |
 | [Student guide](docs/student-guide.md) | Ordering, tracking and collecting |
 | [Vendor guide](docs/vendor-guide.md) | Running an outlet day to day |
 | [Admin guide](docs/admin-guide.md) | Outlets, hours and vendors |
 | [Set up and deploy](docs/setup.md) | Database, sign-in, hosting and backups |
-| [How it works](docs/how-it-works.md) | Order rules, security and limits |
-| [Privacy](docs/privacy.md) | What is stored and who can see it |
+| [Launch checklist](docs/launch-checklist.md) | What to finish before real students order |
+| [Architecture](docs/architecture.md) | How the parts fit together |
+| [Contributing](docs/contributing.md) | Changing the code |
 
-To preview the docs website, run `npm install` and `npm run dev` inside `docs/`.
+`npm run build:site` builds the app with these docs at `/docs`.
 
 ## Not included
 
-Online payment, notifications and feedback are not built. Orders are paid at pickup.
+Online payment is not built. Orders are paid at pickup.
 
 ## Questions and problems
 
-[Open an issue](https://github.com/ashmi27928/NOMU/issues). Issues are public, so leave out personal details. If you find a security problem, say only that you found one and we'll arrange a private way to share it.
+[Open an issue](https://github.com/ashmi27928/NOMU/issues). Issues are public, so leave out personal details. For a security problem, follow [SECURITY.md](SECURITY.md).
 
 ## License
 

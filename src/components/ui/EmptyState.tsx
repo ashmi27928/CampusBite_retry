@@ -1,12 +1,12 @@
-import { FoodTile, type FoodKind } from '@/components/Food'
+import { Utensils } from 'lucide-react'
 
-export function EmptyState({ title, hint, food, children }: { title: string; hint?: string; food?: FoodKind; children?: React.ReactNode }) {
+export function EmptyState({ title, hint, children }: { title: string; hint?: string; children?: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-md px-4 py-16 text-center">
-      {food && <FoodTile kind={food} className="mx-auto mb-6 h-32 w-32" />}
-      <h2 className="text-3xl">{title}</h2>
-      {hint && <p className="mt-2 text-ink-soft">{hint}</p>}
-      {children && <div className="mt-6">{children}</div>}
+    <div className="mx-auto flex max-w-md flex-col items-center px-4 py-14 text-center">
+      <span className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-primary-pale text-primary"><Utensils size={32} strokeWidth={1.75} aria-hidden /></span>
+      <h2 className="text-xl md:text-2xl">{title}</h2>
+      {hint && <p className="mt-1.5 text-ink-soft">{hint}</p>}
+      {children && <div className="mt-5">{children}</div>}
     </div>
   )
 }

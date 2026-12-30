@@ -13,7 +13,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 
     return (
       <main className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center">
-        <h1 className="text-4xl">Something went wrong</h1>
+        <h1 className="text-2xl">Something went wrong</h1>
         <p className="max-w-md text-ink-soft">Reload the page. If it keeps happening, clear your cart too. Orders you placed are safe.</p>
         <div className="flex flex-wrap justify-center gap-3">
           <button className="btn-primary" onClick={() => window.location.reload()}>Reload</button>

@@ -6,7 +6,7 @@ export function SearchField({ label, className, ...props }: { label: string } & 
   return (
     <span className={cn('relative block', className)}>
       <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden />
-      <input type="search" enterKeyHint="search" autoComplete="off" aria-label={label} placeholder={label} className="input rounded-full pl-12" {...props} />
+      <input type="search" enterKeyHint="search" autoComplete="off" aria-label={label} placeholder={label} className="input pl-12" {...props} />
     </span>
   )
 }
