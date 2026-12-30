@@ -100,7 +100,7 @@ function Lunch() {
   )
 }
 
-/** The pickup time, with two real plates for its zeros. */
+/** The pickup time, with real food for its zeros. */
 function OneOClock() {
   return (
     <section className="overflow-hidden border-t border-line px-5 py-14 text-center md:py-16">

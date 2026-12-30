@@ -16,8 +16,10 @@ Each photo was cropped, resized and slightly brightened. The changed CC BY-SA ph
 | [Coffee](https://stocksnap.io/photo/coffee-cappuccino-TO4DBIESND) | Bryan Pocius | CC0 |
 | [Burger](https://stocksnap.io/photo/food-burger-WYL5KWIPUD) | Eaters Collective | CC0 |
 | [Fries](https://www.rawpixel.com/image/5918697/french-fries-image-free-public-domain-cc0-photo) | rawpixel | CC0 |
+| [Thali](https://commons.wikimedia.org/wiki/File:Vegetarian_Thali_2.jpg) | Ganesh Mohan T | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Doughnut](https://commons.wikimedia.org/wiki/File:Tim_Hortons_doughnut.jpg) | Oganguly | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
-The samosa and coffee on the first page are cut out of the photos above.
+The food on the first page is cut out of the photos above.
 
 ## Video
 
