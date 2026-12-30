@@ -1,9 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { useAuth } from '@/contexts/AuthContext'
 import type { Order } from '@/types/database'
 
 const ORDER_COLUMNS = '*, order_items(*), outlets!orders_outlet_id_fkey(name)'
+
+/** How long an uncollected order counts. Matches limit_upcoming_orders in the database. */
+export const NO_SHOW_DAYS = 30
 
 export const ACTIVE_STATUSES: Order['order_status'][] = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY']
 
@@ -22,6 +26,46 @@ export function useOrders(studentId: string | undefined) {
       return data as Order[]
     },
     enabled: !!studentId,
+  })
+}
+
+/** The latest collected orders, for ordering the same thing again. */
+export function useCollectedOrders(studentId: string | undefined) {
+  return useQuery({
+    queryKey: ['orders', 'collected', studentId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('orders')
+        .select(ORDER_COLUMNS)
+        .eq('student_id', studentId!)
+        .eq('order_status', 'COLLECTED')
+        .order('collected_at', { ascending: false })
+        .limit(8)
+      if (error) throw error
+      return data as Order[]
+    },
+    enabled: !!studentId,
+  })
+}
+
+/** Pickup times of uncollected orders that still count, newest first. Three stop new orders. */
+export function useNoShows() {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: ['orders', 'no-shows', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('scheduled_pickup_at')
+        .eq('student_id', user!.id)
+        .eq('order_status', 'UNCOLLECTED')
+        .eq('no_show_forgiven', false)
+        .gt('scheduled_pickup_at', new Date(Date.now() - NO_SHOW_DAYS * 86_400_000).toISOString())
+        .order('scheduled_pickup_at', { ascending: false })
+      if (error) throw error
+      return data.map((o) => o.scheduled_pickup_at as string)
+    },
+    enabled: !!user,
   })
 }
 

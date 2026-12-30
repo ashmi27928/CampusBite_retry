@@ -1,0 +1,29 @@
+name: Something is broken
+description: Tell us about a bug in the website
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Leave out names, emails, phone numbers and order numbers."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Open US Pizza
+        2. Tap Veg only
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and browser
+      placeholder: Redmi Note 12, Chrome
+    validations:
+      required: true

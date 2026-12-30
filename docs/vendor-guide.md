@@ -25,7 +25,9 @@ Orders move from **New** to **In the kitchen** to **Ready to collect**.
 2. Tap **Start preparing**, then **Mark ready** when it's done.
 3. When the student arrives, scan their QR code with your phone camera, or find their order number in the list.
 4. Take the payment, then tap **Mark collected**. This also records the order as paid.
-5. If nobody comes, tap **Not collected**.
+5. If nobody comes, tap **Not collected**. After 3 of these in 30 days, that student can't order for a while.
+
+Each order shows the student's first name, and their note if they wrote one.
 
 ::: warning Check UPI payments in your own app
 Make sure the money reached your own UPI app before you hand over the food. A screenshot on the student's phone isn't proof.

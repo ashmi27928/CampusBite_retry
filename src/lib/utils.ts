@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import type { Outlet } from '@/types/database'
+import type { Order, Outlet } from '@/types/database'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -65,6 +65,11 @@ export function isOpenNow(outlet: Pick<Outlet, 'is_active' | 'is_paused' | 'open
   if (!is_active || is_paused || !opens || !closes) return false
   const time = now.toLocaleTimeString('en-GB', { timeZone: CAMPUS_TIME_ZONE })
   return opens < closes ? time >= opens && time < closes : time >= opens || time < closes
+}
+
+/** "2 Masala dosa, 1 Filter coffee" */
+export function dishNames(order: Pick<Order, 'order_items'>) {
+  return order.order_items.map((i) => `${i.quantity} ${i.item_name_snapshot}`).join(', ')
 }
 
 export const REPO_URL = 'https://github.com/ashmi27928/NOMU'

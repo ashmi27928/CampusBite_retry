@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { getMenuItems, getOutlet } from '@/services/outlets'
 import { campusDate, campusHour, cn, dayLabel, errorText, formatPrice, pickupParts } from '@/lib/utils'
 import { PickupTime } from '@/components/OrderCard'
+import { NoShowNotice } from '@/components/NoShowNotice'
 import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -28,6 +29,7 @@ export function Checkout() {
   const [error, setError] = useState('')
   const [date, setDate] = useState(campusDate())
   const [slotStart, setSlotStart] = useState('')
+  const [note, setNote] = useState('')
   const { data: slots = [], isLoading: slotsLoading, error: slotsError, refetch } = useSlots(outletId, date)
   const { data: outlet } = useQuery({
     queryKey: ['outlet', outletId],
@@ -65,6 +67,7 @@ export function Checkout() {
       p_items: cart.items.map((i) => ({ menu_item_id: i.menu_item_id, quantity: i.quantity })),
       p_expected_total: subtotal,
       p_request_id: cart.request_id,
+      p_note: note,
     })
     if (orderError) {
       const message = errorText(orderError)
@@ -91,6 +94,7 @@ export function Checkout() {
       </PageHead>
       <div className="page lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-x-12">
       <div className="min-w-0">
+      <NoShowNotice className="mb-6" />
       <fieldset className="min-w-0">
         <legend className="mb-2.5 text-lg font-bold">Day</legend>
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1">
@@ -165,6 +169,18 @@ export function Checkout() {
           </div>
         )}
       </fieldset>
+
+      <label className="mt-6 block text-lg font-bold">Note for the kitchen (optional)
+        <input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={140}
+          autoComplete="off"
+          aria-describedby="note-hint"
+          className="input mt-2 font-normal"
+        />
+      </label>
+      <p id="note-hint" className="mt-1.5 text-sm text-ink-soft">For example, less spicy. The outlet will try, but can’t promise. If you have an allergy, ask at the counter before you eat.</p>
       </div>
 
       <section className="mt-8 lg:sticky lg:top-24 lg:mt-0">

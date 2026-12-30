@@ -336,7 +336,10 @@ test('people see and remove only their own phones, and a shared phone moves to t
   await savePhone(BOB, 'shared')
   expect(await phonesOf(ALICE)).toEqual([])
   expect(await phonesOf(BOB)).toEqual(['shared'])
-  for (let n = 1; n <= 6; n++) await savePhone(BOB, n)
+  for (let n = 1; n <= 6; n++) {
+    await savePhone(BOB, n)
+    await new Promise((r) => setTimeout(r, 3)) // this Postgres counts in milliseconds, so two could tie for newest
+  }
   expect(await phonesOf(BOB)).toEqual(['2', '3', '4', '5', '6']) // the newest five
   await as(BOB, 'delete from push_subscriptions')
   expect(await phonesOf(BOB)).toEqual([])
@@ -386,4 +389,118 @@ test('a hidden outlet hides its menu from everyone but its vendor', async () => 
   await db.query('update outlets set is_active = false where id = $1', [OTHER_OUTLET])
   expect(await Promise.all([items(null), items(ALICE), items(RIVAL)])).toEqual([0, 0, all])
   await db.query('update outlets set is_active = true where id = $1', [OTHER_OUTLET])
+})
+
+const IDLI = [{ menu_item_id: '00000000-0000-4000-8000-000000000022', quantity: 1 }]
+let people = 0x100
+/** A new student with their own id. */
+async function student(name = 'Some One') {
+  const id = `10000000-0000-4000-8000-${(people++).toString(16).padStart(12, '0')}`
+  await db.query('insert into auth.users values ($1, $2, $3)', [id, `s${people}@srmap.edu.in`, { full_name: name }])
+  return id
+}
+const quiet = () => new Date(Date.parse(slot) + 10 * 3_600_000).toISOString()
+const placeWithNote = async (user: string, note: string | null, request = crypto.randomUUID()) =>
+  (await as(user, 'select place_order($1, $2, $3, $4, $5, $6) as id', [OUTLET, quiet(), JSON.stringify(IDLI), 3000, request, note]))[0].id as string
+const pastOrder = async (user: string, status: string, daysAgo: number, outlet = OUTLET) =>
+  (await db.query<any>(`insert into orders (order_number, student_id, outlet_id, order_status, scheduled_pickup_at, created_at)
+    values ('P-' || gen_random_uuid(), $1, $2, 'PLACED', now() - $3 * interval '1 day', now() - $3 * interval '1 day') returning id`, [user, outlet, daysAgo])).rows
+    .map(async ({ id }) => { await db.query('update orders set order_status = $2 where id = $1', [id, status]); return id as string })[0]
+
+test('people change their own name, and nothing else about themselves', async () => {
+  const jo = await student()
+  await as(jo, 'select update_my_name($1)', ['  Jo\n  Rao '])
+  expect(await as(jo, 'select full_name, role from profiles')).toEqual([{ full_name: 'Jo Rao', role: 'student' }])
+  for (const bad of ['', '   ', null, 'x'.repeat(61)]) await expect(as(jo, 'select update_my_name($1)', [bad])).rejects.toThrow(/60 characters/)
+  expect(await as(jo, `update profiles set role = 'admin', is_active = true returning id`)).toEqual([])
+  await expect(as(null, `select update_my_name('x')`)).rejects.toThrow(/permission denied/)
+})
+
+test('an order carries the first name and a note, which only the student and the outlet see', async () => {
+  const kim = await student('Kim Das')
+  const request = crypto.randomUUID()
+  const id = await placeWithNote(kim, '  less   spicy ', request)
+  const seen = 'select student_name, note from orders where id = $1'
+  expect(await as(VENDOR, seen, [id])).toEqual([{ student_name: 'Kim', note: 'less spicy' }])
+  expect(await as(RIVAL, seen, [id])).toEqual([])
+  // Trying again keeps one order and takes the new note, until the outlet has accepted it
+  expect(await placeWithNote(kim, 'no onion', request)).toBe(id)
+  await setStatus(VENDOR, id, 'ACCEPTED')
+  expect(await placeWithNote(kim, 'extra onion', request)).toBe(id)
+  expect(await as(kim, seen, [id])).toEqual([{ student_name: 'Kim', note: 'no onion' }])
+  await expect(placeWithNote(kim, 'x'.repeat(141))).rejects.toThrow(/140 characters/)
+})
+
+test('a blocked student is told the real reason and can still ask for help', async () => {
+  const lee = await student()
+  await db.query('update profiles set is_active = false where id = $1', [lee])
+  await expect(placeWithNote(lee, null)).rejects.toThrow(/Open Help/)
+  await as(lee, `select ask_for_help('account', 'Why?')`)
+  expect(await as(lee, 'select topic, message from help_requests')).toEqual([{ topic: 'account', message: 'Why?' }])
+})
+
+test('three uncollected orders in 30 days stop new ones, until one is old or forgiven', async () => {
+  const max = await student()
+  for (const days of [31, 20, 10]) await pastOrder(max, 'UNCOLLECTED', days)
+  await setStatus(max, await placeWithNote(max, null), 'CANCELLED') // only two count
+  const third = await pastOrder(max, 'UNCOLLECTED', 1)
+  await expect(placeWithNote(max, null)).rejects.toThrow(/didn’t collect 3 orders/)
+  await expect(place(max, IDLI, 3000, quiet())).rejects.toThrow(/didn’t collect 3 orders/) // the old call too
+  await expect(as(max, 'update orders set no_show_forgiven = true')).rejects.toThrow(/permission denied/)
+  await db.query('update orders set no_show_forgiven = true where id = $1', [third])
+  await placeWithNote(max, null)
+})
+
+test('stars show once 10 different students have rated, one voice each', async () => {
+  const id = '00000000-0000-4000-8000-0000000000cc'
+  await db.query(`insert into outlets (id, name) values ($1, 'Rated')`, [id])
+  const rate = async (user: string, stars: number | null) =>
+    as(user, 'select rate_order($1, $2, true, null)', [await pastOrder(user, 'COLLECTED', 1, id), stars])
+  const shown = async () => (await as(null, 'select rating::float, students::int from outlet_ratings() where outlet_id = $1', [id]))
+  const loud = await student()
+  for (let i = 0; i < 12; i++) await rate(loud, 1)
+  for (let i = 0; i < 8; i++) await rate(await student(), 5)
+  expect(await shown()).toEqual([])
+  const last = await student()
+  for (const bad of [0, 6, null]) await expect(rate(last, bad)).rejects.toThrow(/1 to 5/)
+  await rate(last, 5)
+  expect(await shown()).toEqual([{ rating: 4.6, students: 10 }])
+  await expect(as(BOB, 'select rate_order($1, 5, true, null)', [await pastOrder(last, 'COLLECTED', 1, id)])).rejects.toThrow(/Order not found/)
+})
+
+test('help messages are private, belong to the right order, and stop at 5 a day', async () => {
+  const [nia, omi] = [await student(), await student()]
+  const order = await pastOrder(nia, 'COLLECTED', 1)
+  const ask = (user: string | null, message: string, orderId: string | null = null, topic = 'order') => as(user, 'select ask_for_help($1, $2, $3)', [topic, message, orderId])
+  await ask(nia, ' Wrong item ', order)
+  await expect(ask(omi, 'Mine', order)).rejects.toThrow(/Order not found/)
+  await expect(ask(omi, '  ')).rejects.toThrow(/1,000/)
+  await expect(ask(omi, 'x', null, 'spam')).rejects.toThrow(/check constraint/)
+  await expect(ask(null, 'x')).rejects.toThrow(/permission denied/)
+  const read = 'select message, order_id from help_requests where user_id = $1'
+  expect(await as(nia, read, [nia])).toEqual([{ message: 'Wrong item', order_id: order }])
+  expect(await as(ADMIN, read, [nia])).toHaveLength(1)
+  for (const other of [omi, VENDOR]) expect(await as(other, read, [nia])).toEqual([])
+  await expect(as(nia, `update help_requests set reply = 'x'`)).rejects.toThrow(/permission denied/)
+  for (let i = 0; i < 4; i++) await ask(nia, 'Again')
+  await expect(ask(nia, 'Sixth')).rejects.toThrow(/5 messages today/)
+})
+
+test('deleting an account removes the person and keeps the outlet\'s order', async () => {
+  const pia = await student('Pia Sen')
+  const leave = (user: string | null) => as(user, 'select delete_my_account()')
+  const open = await placeWithNote(pia, 'no nuts')
+  await expect(leave(pia)).rejects.toThrow(/open order/)
+  for (const s of ['ACCEPTED', 'PREPARING', 'READY', 'COLLECTED']) await setStatus(VENDOR, open, s)
+  await as(pia, 'select rate_order($1, 4, true, $2)', [open, 'Good'])
+  await as(pia, `select ask_for_help('other', 'Hi')`)
+  await expect(leave(null)).rejects.toThrow(/permission denied/)
+  await expect(leave(ADMIN)).rejects.toThrow(/Admins can’t/)
+  await leave(pia)
+  for (const [table, column] of [['auth.users', 'id'], ['profiles', 'id'], ['feedback', 'student_id'], ['help_requests', 'user_id'], ['orders', 'student_id']]) {
+    expect((await db.query(`select 1 from ${table} where ${column} = $1`, [pia])).rows, table).toEqual([])
+  }
+  expect((await db.query('select student_id, student_name, note, order_status, total_amount from orders where id = $1', [open])).rows)
+    .toEqual([{ student_id: null, student_name: null, note: null, order_status: 'COLLECTED', total_amount: 3000 }])
+  await expect(placeWithNote(pia, null)).rejects.toThrow(/log in/)
 })

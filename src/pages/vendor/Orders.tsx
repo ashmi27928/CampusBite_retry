@@ -47,7 +47,10 @@ function VendorOrderCard({ order }: { order: Order }) {
           <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
           <OrderStatusBadge status={order.order_status} />
         </div>
-        <p className="mt-1.5 text-sm tabular-nums text-ink-soft">{order.order_number}</p>
+        <p className="mt-1.5 flex justify-between gap-3">
+          <span className="min-w-0 truncate font-semibold">{order.student_name}</span>
+          <span className="shrink-0 text-sm tabular-nums leading-6 text-ink-soft">{order.order_number}</span>
+        </p>
         <div className="rule" />
         <ul className="space-y-1 text-lg">
           {order.order_items.map((i) => (
@@ -57,6 +60,7 @@ function VendorOrderCard({ order }: { order: Order }) {
             </li>
           ))}
         </ul>
+        {order.note && <p className="mt-3 break-words rounded-xl bg-primary-pale px-3 py-2 font-medium"><span className="sr-only">Note: </span>{order.note}</p>}
         <div className="rule" />
         <p className="flex justify-between">
           <span className="text-ink-soft">

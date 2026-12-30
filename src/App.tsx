@@ -9,10 +9,6 @@ import { CartPage } from '@/pages/Cart'
 import { Checkout } from '@/pages/Checkout'
 import { StudentOrders } from '@/pages/student/Orders'
 import { OrderDetailPage } from '@/pages/student/OrderDetail'
-import { VendorOrders, VendorOrderPage } from '@/pages/vendor/Orders'
-import { VendorMenu } from '@/pages/vendor/Menu'
-import { AdminOutlets } from '@/pages/admin/Outlets'
-import { AdminResults } from '@/pages/admin/Results'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { RequireAuth } from '@/components/RequireAuth'
 import { PageSkeleton } from '@/components/ui/Skeleton'
@@ -20,7 +16,17 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext'
 import { CartProvider } from '@/contexts/CartContext'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+// Loaded when first opened, so students don't download the outlet and admin pages
+const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] })))
 const Landing = lazy(() => import('@/pages/Landing'))
+const Profile = page(() => import('@/pages/Profile'), 'Profile')
+const Help = page(() => import('@/pages/Help'), 'Help')
+const VendorOrders = page(() => import('@/pages/vendor/Orders'), 'VendorOrders')
+const VendorOrderPage = page(() => import('@/pages/vendor/Orders'), 'VendorOrderPage')
+const VendorMenu = page(() => import('@/pages/vendor/Menu'), 'VendorMenu')
+const AdminOutlets = page(() => import('@/pages/admin/Outlets'), 'AdminOutlets')
+const AdminResults = page(() => import('@/pages/admin/Results'), 'AdminResults')
 const queryClient = new QueryClient()
 
 // First match wins, so longer paths come first
@@ -36,6 +42,8 @@ const titles: [string, string][] = [
   ['/vendor', 'Outlet orders'],
   ['/admin/results', 'Trial results'],
   ['/admin', 'Manage outlets'],
+  ['/profile', 'Profile'],
+  ['/help', 'Help'],
   ['/login', 'Sign up or log in'],
 ]
 const homeTitle = document.title
@@ -59,7 +67,7 @@ function Home() {
   const { user, loading } = useAuth()
   if (user) return <Navigate to="/outlets" replace />
   if (loading) return <PageSkeleton />
-  return <Suspense fallback={<PageSkeleton />}><Landing /></Suspense>
+  return <Landing />
 }
 
 export default function App() {
@@ -73,6 +81,7 @@ export default function App() {
               <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
               <Navbar />
               <main id="main">
+              <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
@@ -82,6 +91,8 @@ export default function App() {
                 <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
                 <Route path="/student/orders" element={<RequireAuth><StudentOrders /></RequireAuth>} />
                 <Route path="/student/orders/:orderId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
+                <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+                <Route path="/help" element={<RequireAuth><Help /></RequireAuth>} />
                 <Route path="/vendor" element={<RequireAuth role="vendor"><VendorOrders /></RequireAuth>} />
                 <Route path="/vendor/menu" element={<RequireAuth role="vendor"><VendorMenu /></RequireAuth>} />
                 <Route path="/vendor/orders/:orderId" element={<RequireAuth role="vendor"><VendorOrderPage /></RequireAuth>} />
@@ -89,6 +100,7 @@ export default function App() {
                 <Route path="/admin/results" element={<RequireAuth role="admin"><AdminResults /></RequireAuth>} />
                 <Route path="*" element={<EmptyState title="Page not found" hint="Check the address, or use the menu." />} />
               </Routes>
+              </Suspense>
               </main>
               <Footer />
             </div>
