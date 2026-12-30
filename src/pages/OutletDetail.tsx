@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getMenuItems, getOutlet } from '@/services/outlets'
@@ -81,6 +81,37 @@ function DishRow({ dish, paused, onAdd }: { dish: Dish; paused: boolean; onAdd: 
         </fieldset>
       )}
     </li>
+  )
+}
+
+/** Links to the menu sections. The one on screen is marked and kept in view. */
+function SectionNav({ names }: { names: string[] }) {
+  const nav = useRef<HTMLElement>(null)
+  const [current, setCurrent] = useState(0)
+  const key = names.join('|')
+
+  useEffect(() => {
+    // Only the band just under the sticky headings counts
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) setCurrent(Number(entry.target.id.replace('section-', '')))
+    }, { rootMargin: '-25% 0px -74% 0px' })
+    document.querySelectorAll('[id^=section-]').forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [key])
+
+  useEffect(() => {
+    const link = nav.current?.children[current] as HTMLElement | undefined
+    if (link) nav.current!.scrollLeft = link.offsetLeft - nav.current!.offsetLeft - 16
+  }, [current])
+
+  return (
+    <nav ref={nav} aria-label="Menu sections" className="-mx-4 flex overflow-x-auto px-3 [scrollbar-width:none] md:[scrollbar-width:thin]">
+      {names.map((name, i) => (
+        <a key={name} href={`#section-${i}`} aria-current={i === current ? 'location' : undefined} className="group flex min-h-14 shrink-0 items-center px-1">
+          <span className={cn('rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors', i === current ? 'border-ink bg-ink text-white' : 'border-line group-hover:border-ink-soft group-active:bg-wash')}>{name}</span>
+        </a>
+      ))}
+    </nav>
   )
 }
 
@@ -178,13 +209,7 @@ export default function OutletDetail() {
               </button>
             </div>
             {names.length > 1 ? (
-              <nav aria-label="Menu sections" className="-mx-4 flex overflow-x-auto px-3 [scrollbar-width:none] md:[scrollbar-width:thin]">
-                {names.map((name, i) => (
-                  <a key={name} href={`#section-${i}`} className="group flex min-h-14 shrink-0 items-center px-1">
-                    <span className="rounded-full border border-line px-3.5 py-1.5 text-sm font-medium group-hover:border-ink-soft group-active:bg-wash">{name}</span>
-                  </a>
-                ))}
-              </nav>
+              <SectionNav names={names} />
             ) : <div className="h-3" />}
           </div>
         </div>

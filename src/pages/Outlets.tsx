@@ -82,8 +82,12 @@ function NextPickup() {
     const { time, period, day } = pickupParts(next.at)
     return (
       <>
-        Next pickup: <span className="font-semibold tabular-nums text-ink">{time} {period} {dayInText(day)}</span> at{' '}
-        <Link to={`/outlets/${next.outlet.id}`} className="font-semibold text-primary-dark underline underline-offset-4">{next.outlet.name}</Link>
+        <span className="block">Next pickup</span>
+        <span className="block text-ink">
+          <span className="text-5xl font-extrabold tabular-nums leading-none tracking-tight md:text-6xl">{time}</span>{' '}
+          <span className="font-medium">{period} {dayInText(day)}</span>
+        </span>
+        <span className="mt-1.5 block">at <Link to={`/outlets/${next.outlet.id}`} className="font-semibold text-primary-dark underline underline-offset-4">{next.outlet.name}</Link></span>
       </>
     )
   }

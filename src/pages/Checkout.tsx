@@ -6,6 +6,7 @@ import { useSlots } from '@/hooks/useSlots'
 import { supabase } from '@/lib/supabase'
 import { getMenuItems, getOutlet } from '@/services/outlets'
 import { campusDate, campusHour, cn, dayLabel, errorText, formatPrice, pickupParts } from '@/lib/utils'
+import { PickupTime } from '@/components/OrderCard'
 import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -169,6 +170,12 @@ export function Checkout() {
       <section className="mt-8 lg:sticky lg:top-24 lg:mt-0">
         <h2 className="mb-2.5 text-lg">Your order</h2>
         <div className="card">
+          {chosen && (
+            <div className="mb-4 border-b border-dashed border-line pb-4">
+              <p className="mb-1 text-sm text-ink-soft">Collect at</p>
+              <PickupTime {...chosen} />
+            </div>
+          )}
           <ul className="space-y-1">
             {cart.items.map((item) => (
               <li key={item.menu_item_id} className="flex justify-between gap-4">

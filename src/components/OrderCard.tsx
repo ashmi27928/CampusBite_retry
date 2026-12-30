@@ -30,7 +30,7 @@ export function OrderSteps({ status, className }: { status: Status; className?: 
 export function PickupTime({ time, period, day }: ReturnType<typeof pickupParts>) {
   return (
     <p className="flex items-baseline gap-x-2">
-      <span className="text-3xl font-bold tabular-nums leading-none tracking-tight">{time}</span>
+      <span className="text-4xl font-extrabold tabular-nums leading-none tracking-tight">{time}</span>
       <span className="font-medium">{period}, {day}</span>
     </p>
   )

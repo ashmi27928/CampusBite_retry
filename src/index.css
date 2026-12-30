@@ -89,6 +89,79 @@
       background: linear-gradient(to right, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.15)), linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 20%);
     }
   }
+  .logo {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4.4;
+    stroke-linecap: round;
+  }
+  .logo g,
+  .logo path,
+  .logo circle {
+    transition: transform 420ms cubic-bezier(0.77, 0, 0.175, 1), opacity 260ms ease, stroke-dasharray 420ms cubic-bezier(0.77, 0, 0.175, 1), stroke-dashoffset 420ms cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .logo-o path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+  .logo-plate {
+    opacity: 0;
+  }
+  .is-short .logo-m,
+  .is-short .logo-u {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  /* Each half of the o shrinks to its middle, which leaves a round dot */
+  .is-colon .logo-o {
+    transform: translateX(-6px);
+  }
+  .is-colon .logo-o path {
+    stroke-dasharray: 0.001 2;
+    stroke-dashoffset: -0.5;
+  }
+  .is-plate .logo-plate {
+    opacity: 1;
+  }
+  .is-wave .logo-o {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  .is-wave .logo-u {
+    opacity: 1;
+    transform: translateX(-55.2px);
+  }
+  /* Everything is sized from the height of the digits */
+  .one-oclock {
+    --digit: min(28vw, 26rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--digit) * 0.03);
+    height: var(--digit);
+  }
+  .one-oclock > * {
+    flex: none;
+  }
+  .one-oclock svg {
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 18;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .one-oclock img {
+    width: var(--digit);
+    height: var(--digit);
+    filter: drop-shadow(0 1rem 1.25rem rgb(29 29 36 / 0.18));
+  }
+  .hungry {
+    font-size: 20.6vw;
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+  }
   .rows {
     @apply divide-y divide-line;
   }
@@ -128,6 +201,13 @@
       animation: drift linear both;
       animation-timeline: view();
     }
+    .turn {
+      animation: turn linear both;
+      animation-timeline: view();
+    }
+    .turn-back {
+      --turn: 14deg;
+    }
     .drift-more {
       --drift: 3.5rem;
       --turn: -8deg;
@@ -140,5 +220,13 @@
   }
   to {
     transform: translateY(calc(var(--drift, 1.75rem) * -1)) rotate(calc(var(--turn, 6deg) * -1));
+  }
+}
+@keyframes turn {
+  from {
+    transform: rotate(var(--turn, -14deg));
+  }
+  to {
+    transform: rotate(calc(var(--turn, -14deg) * -1));
   }
 }

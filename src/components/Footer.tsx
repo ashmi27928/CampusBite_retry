@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { Logo } from '@/components/Logo'
 import { docsUrl, REPO_URL } from '@/lib/utils'
 
 // Add an email or a social page here once the account exists. Nothing shows until then.
@@ -23,9 +24,8 @@ export function Footer() {
   return (
     <footer className="on-dark bg-ink text-white">
       <div className="mx-auto max-w-6xl px-5 pb-8 pt-12 md:px-4 md:pt-16">
-        <Link to="/" translate="no" className="inline-flex min-h-11 items-center gap-2 text-3xl font-extrabold tracking-tight">
-          <img src="/favicon.svg" alt="" width={34} height={34} />
-          nomu
+        <Link to="/" translate="no" aria-label="nomu" className="inline-flex min-h-11 items-center">
+          <Logo className="h-8" />
         </Link>
         <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-8 md:mt-10 md:grid-cols-5">
           {columns.map(({ title, links }) => (

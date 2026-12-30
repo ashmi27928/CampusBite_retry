@@ -1,13 +1,29 @@
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChefHat, ClipboardList, ShoppingBag, SlidersHorizontal, Store } from 'lucide-react'
+import { Logo } from '@/components/Logo'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
 import { cn } from '@/lib/utils'
+
+/** Whether the page has moved a little from the top. */
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 60)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  return scrolled
+}
 
 export function Navbar() {
   const { user, role, signOut } = useAuth()
   const { itemCount } = useCart()
   const landing = useLocation().pathname === '/' && !user
+  const scrolled = useScrolled()
+  const overVideo = landing && !scrolled
 
   const links = [
     { to: '/outlets', label: 'Outlets', icon: Store },
@@ -18,11 +34,10 @@ export function Navbar() {
   ].filter((l) => !!l)
 
   return (
-      <header className={cn('z-40', landing ? 'on-dark absolute inset-x-0 top-0' : 'relative border-b border-line bg-white md:sticky md:top-0')}>
-        <div className={cn('mx-auto flex h-14 items-center justify-between gap-4 md:h-16', 'max-w-6xl', landing ? 'px-5 md:h-20 md:px-4' : 'px-4')}>
-          <Link to="/" translate="no" className={cn('flex min-h-11 items-center gap-2 text-2xl font-extrabold tracking-tight', landing ? 'text-white' : 'text-primary-bright')}>
-            <img src="/favicon.svg" alt="" width={30} height={30} />
-            nomu
+      <header className={cn('z-40', landing ? 'fixed inset-x-0 top-0 transition-colors duration-300' : 'relative border-b border-line bg-white md:sticky md:top-0', overVideo && 'on-dark', landing && scrolled && 'border-b border-line bg-white')}>
+        <div className={cn('mx-auto flex h-14 items-center justify-between gap-4 md:h-16', 'max-w-6xl', landing ? 'px-5 md:px-4' : 'px-4')}>
+          <Link to="/" translate="no" aria-label="nomu" className={cn('flex min-h-11 items-center', overVideo ? 'text-white' : 'text-primary-bright')}>
+            <Logo short={landing && scrolled} mark={new URLSearchParams(window.location.search).get('logo') ?? 'colon'} />
           </Link>
           {user ? (
             <div className="flex min-w-0 items-center gap-1 md:order-last">
@@ -31,8 +46,8 @@ export function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-1">
-              <Link to="/login" className={cn('flex min-h-11 items-center rounded-full px-4 font-semibold hover:underline', landing && 'text-white')}>Log in</Link>
-              <Link to="/login" className={cn('flex min-h-11 items-center rounded-full px-5 font-semibold', landing ? 'bg-white text-ink' : 'bg-ink text-white')}>Sign up</Link>
+              <Link to="/login" className={cn('flex min-h-11 items-center rounded-full px-4 font-semibold hover:underline', overVideo && 'text-white')}>Log in</Link>
+              <Link to="/login" className={cn('flex min-h-11 items-center rounded-full px-5 font-semibold', overVideo ? 'bg-white text-ink' : 'bg-ink text-white')}>Sign up</Link>
             </div>
           )}
           {/* One list: a tab bar at the bottom on phones, inline links on wider screens */}

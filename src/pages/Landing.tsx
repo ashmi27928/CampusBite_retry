@@ -2,14 +2,10 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Pause, Play } from 'lucide-react'
 import { OutletPhoto } from '@/components/OutletCard'
+import { BigTime } from '@/components/BigTime'
+import { TryIt } from '@/components/TryIt'
 import { useOutlets } from '@/hooks/useOutlets'
-import { cn, docsUrl } from '@/lib/utils'
-
-const steps = [
-  { title: 'Pick your food', text: 'Read every outlet’s full menu with prices, and search for a dish.', photo: 'menu', alt: 'A menu in Nomu with veg marks, prices and Add buttons' },
-  { title: 'Pick a time', text: 'You only see pickup times the kitchen can still make.', photo: 'time', alt: 'Choosing a day and a 15-minute pickup time' },
-  { title: 'Show your code', text: 'It appears when the food is ready. Show it, pay at the counter and eat.', photo: 'ready', alt: 'An order that is ready, with its QR code and order number' },
-]
+import { docsUrl } from '@/lib/utils'
 
 const questions = [
   { q: 'Who can order?', a: 'Anyone with an @srmap.edu.in Google account.' },
@@ -66,41 +62,46 @@ function Hero() {
   )
 }
 
-function CutOut({ photo, width, height, className }: { photo: string; width: number; height: number; className: string }) {
-  return <img src={`/food/${photo}.webp`} alt="" width={width} height={height} loading="lazy" className={cn('drift absolute h-auto drop-shadow-xl', className)} />
+/** The pickup time, with two real plates for its zeros. */
+function OneOClock() {
+  return (
+    <section className="overflow-hidden px-5 pb-20 pt-20 text-center md:pb-28 md:pt-28">
+      <h2 className="sr-only">Lunch at 1:00</h2>
+      <BigTime />
+      <p className="mt-10 text-4xl font-extrabold leading-tight tracking-tight md:mt-14 md:text-5xl">Order for 1:00. <br className="md:hidden" />Walk in at 1:00.</p>
+      <p className="mx-auto mt-4 max-w-[38ch] text-lg text-ink-soft md:text-xl">Pick the time you’re free. The kitchen knows when to have it ready.</p>
+    </section>
+  )
+}
+
+/** One word across the screen, with food in front of it. */
+function Hungry() {
+  return (
+    <section className="overflow-hidden pb-20 pt-24 text-center md:pb-28 md:pt-32">
+      <div className="relative">
+        <h2 className="hungry text-primary-bright">HUNGRY?</h2>
+        <img src="/food/samosa-cut.webp" alt="" width={520} height={391} loading="lazy" className="drift absolute left-[9%] top-[38%] w-[34vw] md:w-[27vw]" />
+        <img src="/food/coffee-cut.webp" alt="" width={520} height={362} loading="lazy" className="drift drift-more absolute right-[5%] top-[58%] w-[28vw] md:w-[21vw]" />
+      </div>
+      <p className="mx-auto mt-24 max-w-[34ch] px-5 text-lg text-ink-soft md:mt-36 md:text-xl">Samosas between classes, biryani with friends, or a late coffee. See the price before you leave class.</p>
+    </section>
+  )
 }
 
 export default function Landing() {
   const outlets = useOutlets()
+  const moment = new URLSearchParams(window.location.search).get('moment')
   return (
     <>
       <Hero />
 
-      <section className="relative overflow-hidden py-60 text-center md:py-56">
-        <CutOut photo="samosa-cut" width={520} height={391} className="-left-6 top-10 w-52 md:left-[5%] md:top-14 md:w-80" />
-        <CutOut photo="momos-plate" width={520} height={520} className="drift-more -right-14 top-6 w-48 md:right-[5%] md:top-16 md:w-72" />
-        <CutOut photo="coffee-cut" width={520} height={362} className="drift-more -left-8 bottom-8 w-48 md:bottom-12 md:left-[12%] md:w-64" />
-        <CutOut photo="pizza-plate" width={520} height={520} className="-bottom-6 -right-16 w-52 md:-bottom-10 md:right-[11%] md:w-72" />
-        <div className="relative mx-auto max-w-md px-5">
-          <h2 className="text-4xl font-extrabold text-primary md:text-6xl">What’s for lunch today?</h2>
-          <p className="mx-auto mt-4 max-w-[32ch] text-lg text-ink-soft">Samosas between classes, biryani with friends, or a late coffee. See the price before you leave class.</p>
-        </div>
-      </section>
+      {moment !== 'hungry' && <OneOClock />}
 
       <section className="bg-wash py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-5 md:px-4">
-          <h2 className="text-3xl md:text-5xl">How it works</h2>
-          <ol className="mt-8 grid gap-12 md:mt-12 md:grid-cols-3 md:gap-8">
-            {steps.map(({ title, text, photo, alt }, i) => (
-              <li key={title}>
-                <div className="overflow-hidden rounded-3xl bg-primary-pale px-8 pt-8">
-                  <img src={`/landing/${photo}.webp`} alt={alt} width={390} height={585} loading="lazy" className="mx-auto w-full max-w-[17rem] rounded-t-2xl shadow-card" />
-                </div>
-                <h3 className="mt-5 text-xl font-bold md:text-2xl">{i + 1}. {title}</h3>
-                <p className="mt-1 text-ink-soft md:text-lg">{text}</p>
-              </li>
-            ))}
-          </ol>
+          <h2 className="text-3xl md:text-5xl">Try it now</h2>
+          <p className="mt-3 max-w-[46ch] text-lg text-ink-soft">Make an example order. You don’t need to log in, and no real food gets cooked.</p>
+          <div className="mt-10 md:mt-12"><TryIt /></div>
         </div>
       </section>
 
@@ -133,6 +134,8 @@ export default function Landing() {
           </dl>
         </div>
       </section>
+
+      {moment !== 'time' && <Hungry />}
 
       <section className="on-dark bg-primary text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-14 md:px-4 md:py-20">

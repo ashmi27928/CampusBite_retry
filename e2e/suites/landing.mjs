@@ -37,6 +37,26 @@ export default async function ({ server, visitor, login, step, checkPage }) {
     assert.equal(await calm.evaluate(() => document.getAnimations().length), 0)
   })
 
+  await step('the example order works by keyboard, starts again, and sends nothing', async () => {
+    const sent = []
+    const watch = (r) => r.method() !== 'GET' && sent.push(r.url())
+    page.on('request', watch)
+    await page.getByRole('radio', { name: 'Samosa' }).focus()
+    await page.keyboard.press('ArrowDown')
+    await page.getByText('Now pick a time.').waitFor()
+    await page.getByRole('radio', { name: '12:45 pm' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await page.getByText('1 Momos, ₹80').waitFor()
+    await page.getByText('Example, no real order').waitFor()
+    await page.getByText('Show the code, pay and eat.').waitFor()
+    await checkPage(page, 'finished example order')
+    await page.getByRole('button', { name: 'Start again' }).press('Enter')
+    await page.getByText('Your example order appears here.').waitFor()
+    assert.equal(await page.evaluate(() => document.activeElement.name), 'try-dish')
+    page.off('request', watch)
+    assert.deepEqual(sent, [])
+  })
+
   await step('outlets, menus and the cart need a login, and a shared link returns to its menu', async () => {
     for (const path of ['/outlets', '/cart']) {
       await page.goto(path)
