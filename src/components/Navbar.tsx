@@ -46,8 +46,8 @@ export function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-1">
-              <Link to="/login" className={cn('flex min-h-11 items-center rounded-full px-4 font-semibold hover:underline', overVideo && 'text-white')}>Log in</Link>
-              <Link to="/login" className={cn('flex min-h-11 items-center rounded-full px-5 font-semibold', overVideo ? 'bg-white text-ink' : 'bg-ink text-white')}>Sign up</Link>
+              <Link to="/login" className={cn('flex min-h-11 items-center whitespace-nowrap rounded-full px-3 font-semibold hover:underline sm:px-4', overVideo && 'text-white')}>Log in</Link>
+              <Link to="/login" className={cn('flex min-h-11 items-center whitespace-nowrap rounded-full px-4 font-semibold sm:px-5', overVideo ? 'bg-white text-ink' : 'bg-ink text-white')}>Sign up</Link>
             </div>
           )}
           {/* One list: a tab bar at the bottom on phones, inline links on wider screens */}

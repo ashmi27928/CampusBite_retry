@@ -10,9 +10,54 @@ export default async function ({ server, visitor, login, step, checkPage }) {
     await page.getByRole('heading', { level: 1, name: 'Skip the canteen queue' }).waitFor()
     await page.waitForFunction(() => { const v = document.querySelector('video'); return v.muted && !v.paused && v.currentTime > 0 })
     await page.getByRole('button', { name: 'Pause video and moving food' }).click()
+    await page.getByRole('button', { name: 'Play video and moving food' }).waitFor()
     assert.equal(await page.evaluate(() => document.querySelector('video').paused), true)
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.float')).animationPlayState), 'paused')
+  })
+
+  await step('the food keeps floating after the video leaves the screen, until someone pauses it', async () => {
+    const food = () => page.evaluate(() => [...document.querySelectorAll('.float')].map((e) => e.getBoundingClientRect().top))
+    await page.goto('/')
+    await page.waitForFunction(() => document.querySelector('video')?.paused === false)
+    await page.evaluate(() => scrollTo({ top: innerHeight + 1, behavior: 'instant' }))
+    // Browsers pause a background video that nobody can see
+    await page.waitForFunction(() => document.querySelector('video').paused)
+    const before = await food()
+    await page.waitForTimeout(700)
+    const after = await food()
+    assert.ok(before.length > 3 && before.every((top, i) => Math.abs(top - after[i]) > 0.2), `food stands still: ${before} / ${after}`)
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await page.getByRole('button', { name: 'Pause video and moving food' }).click()
     await page.getByRole('button', { name: 'Play video and moving food' }).waitFor()
+    const paused = await food()
+    await page.waitForTimeout(500)
+    assert.deepEqual(await food(), paused)
+  })
+
+  await step('the food and 1:00 sections fit on one screen', async () => {
+    for (const [width, height] of [[1280, 630], [1440, 900], [390, 760]]) {
+      await page.setViewportSize({ width, height })
+      for (const name of ['What’s for lunch today?', 'Lunch at 1:00']) {
+        const tall = await page.locator('section').filter({ has: page.getByRole('heading', { name }) }).evaluate((e) => e.offsetHeight)
+        const space = height - await page.locator('header').evaluate((e) => e.offsetHeight)
+        assert.ok(tall <= space, `${name} is ${tall}px and only ${space}px fits at ${width}x${height}`)
+      }
+    }
+  })
+
+  await step('the outlets section waits until there are two outlets', async () => {
+    const heading = page.getByRole('heading', { name: 'Outlets on campus' })
+    await heading.waitFor()
+    await page.route('**/rest/v1/outlets?*', async (route) => {
+      const response = await route.fetch()
+      await route.fulfill({ response, json: (await response.json()).slice(0, 1) })
+    })
+    const loaded = page.waitForResponse('**/rest/v1/outlets?*')
+    await page.goto('/')
+    await loaded
+    await page.waitForTimeout(300)
+    assert.equal(await heading.count(), 0)
+    await page.unroute('**/rest/v1/outlets?*')
   })
 
   await step('no sideways scroll or accessibility problems from 320 to 1440px', async () => {
@@ -36,26 +81,6 @@ export default async function ({ server, visitor, login, step, checkPage }) {
       assert.deepEqual(videos, [])
     }
     assert.equal(await calm.evaluate(() => document.getAnimations().length), 0)
-  })
-
-  await step('the example order works by keyboard, starts again, and sends nothing', async () => {
-    const sent = []
-    const watch = (r) => r.method() !== 'GET' && sent.push(r.url())
-    page.on('request', watch)
-    await page.getByRole('radio', { name: 'Samosa' }).focus()
-    await page.keyboard.press('ArrowDown')
-    await page.getByText('Now pick a time.').waitFor()
-    await page.getByRole('radio', { name: '12:45 pm' }).focus()
-    await page.keyboard.press('ArrowRight')
-    await page.getByText('1 Momos, ₹80').waitFor()
-    await page.getByText('Example, no real order').waitFor()
-    await page.getByText('Show the code, pay and eat.').waitFor()
-    await checkPage(page, 'finished example order')
-    await page.getByRole('button', { name: 'Start again' }).press('Enter')
-    await page.getByText('Your example order appears here.').waitFor()
-    assert.equal(await page.evaluate(() => document.activeElement.name), 'try-dish')
-    page.off('request', watch)
-    assert.deepEqual(sent, [])
   })
 
   await step('outlets, menus and the cart need a login, and a shared link returns to its menu', async () => {

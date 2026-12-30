@@ -118,7 +118,7 @@
   }
   /* Everything is sized from the height of the digits */
   .one-oclock {
-    --digit: min(28vw, 26rem);
+    --digit: min(28vw, 26rem, 36svh);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -141,8 +141,25 @@
     height: var(--digit);
     filter: drop-shadow(0 1rem 1.25rem rgb(29 29 36 / 0.18));
   }
+  /* One screen tall under the header, with food sized to fit both ways */
+  .lunch {
+    --food: min(44vw, 21svh);
+    display: grid;
+    min-height: min(calc(100svh - 3.5rem - 1px), 54rem);
+  }
+  @media (min-width: 768px) {
+    .lunch {
+      --food: min(23vw, 30svh, 17rem);
+      min-height: min(calc(100svh - 4rem - 1px), 54rem);
+    }
+  }
+  /* The top of a phone, rising from the bottom of the section */
+  .phone {
+    @apply w-full max-w-[18rem] rounded-t-[2.25rem] border-[7px] border-b-0 border-ink bg-white object-cover object-top shadow-card;
+    height: clamp(17rem, calc(100svh - 21.5rem), 27rem);
+  }
   .float-shadow {
-    @apply mx-auto mt-6 block h-4 w-3/5 rounded-[50%] bg-ink/25 blur-md;
+    @apply mx-auto mt-4 block h-3 w-3/5 rounded-[50%] bg-ink/25 blur-md;
   }
   .rows {
     @apply divide-y divide-line;
@@ -179,20 +196,16 @@
 /* Food on the landing page moves a little as it scrolls past. Browsers without scroll timelines keep it still. */
 @media (prefers-reduced-motion: no-preference) {
   .float {
-    animation: float 3.6s ease-in-out var(--delay, 0s) infinite alternate;
+    animation: float var(--pace, 3.8s) ease-in-out var(--wait, 0s) infinite alternate;
   }
   .float-shadow {
-    animation: float-shadow 3.6s ease-in-out var(--delay, 0s) infinite alternate;
+    animation: float-shadow var(--pace, 3.8s) ease-in-out var(--wait, 0s) infinite alternate;
   }
   .is-still .float,
   .is-still .float-shadow {
     animation-play-state: paused;
   }
   @supports (animation-timeline: view()) {
-    .drift {
-      animation: drift linear both;
-      animation-timeline: view();
-    }
     .turn {
       animation: turn linear both;
       animation-timeline: view();
@@ -200,18 +213,6 @@
     .turn-back {
       --turn: 14deg;
     }
-    .drift-more {
-      --drift: 3.5rem;
-      --turn: -8deg;
-    }
-  }
-}
-@keyframes drift {
-  from {
-    transform: translateY(var(--drift, 1.75rem)) rotate(var(--turn, 6deg));
-  }
-  to {
-    transform: translateY(calc(var(--drift, 1.75rem) * -1)) rotate(calc(var(--turn, 6deg) * -1));
   }
 }
 @keyframes turn {
@@ -224,10 +225,10 @@
 }
 @keyframes float {
   from {
-    transform: translateY(6%) rotate(-3deg);
+    transform: translate(-2%, 5%) rotate(-3deg);
   }
   to {
-    transform: translateY(-12%) rotate(4deg);
+    transform: translate(2%, -9%) rotate(3deg);
   }
 }
 /* The higher the food, the smaller and fainter its shadow */
