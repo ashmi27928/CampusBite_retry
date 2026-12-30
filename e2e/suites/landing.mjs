@@ -22,10 +22,14 @@ export default async function ({ server, visitor, login, step, checkPage }) {
     await page.evaluate(() => scrollTo({ top: innerHeight + 1, behavior: 'instant' }))
     // Browsers pause a background video that nobody can see
     await page.waitForFunction(() => document.querySelector('video').paused)
-    const before = await food()
-    await page.waitForTimeout(700)
-    const after = await food()
-    assert.ok(before.length > 3 && before.every((top, i) => Math.abs(top - after[i]) > 0.2), `food stands still: ${before} / ${after}`)
+    // Several looks, because each piece slows to a stop where it turns around
+    const looks = []
+    for (let i = 0; i < 5; i++) {
+      looks.push(await food())
+      await page.waitForTimeout(300)
+    }
+    const moved = looks[0].map((_, i) => Math.max(...looks.map((l) => l[i])) - Math.min(...looks.map((l) => l[i])))
+    assert.ok(moved.length > 3 && moved.every((px) => px > 0.5), `food stands still: moved ${moved}`)
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await page.getByRole('button', { name: 'Pause video and moving food' }).click()
     await page.getByRole('button', { name: 'Play video and moving food' }).waitFor()
