@@ -7,6 +7,7 @@ export default defineConfig({
   title: 'Nomu Docs',
   description: 'Guides for ordering, running an outlet and managing Nomu',
   lang: 'en-IN',
+  sitemap: { hostname: 'https://nomuapp.pages.dev/docs/' },
   base: '/docs/',
   outDir: '../dist/docs',
   cleanUrls: true,

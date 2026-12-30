@@ -14,7 +14,7 @@ Please test only with your own account, and don't look at or change other people
 
 - You log in with Google, so Nomu never sees or stores a password.
 - Prices, order limits and permissions are checked in the database, not in the browser.
-- Vendors see order numbers, not student names or emails.
+- Vendors see a student's first name, not their full name or email.
 - The website only runs its own code. Scripts from other places are blocked.
 
 The [security model](./security-model.md) has the technical details.

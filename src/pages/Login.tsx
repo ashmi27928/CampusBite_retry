@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { BigTime } from '@/components/BigTime'
 import { useAuth } from '@/contexts/AuthContext'
-import { errorText } from '@/lib/utils'
+import { docsUrl, errorText } from '@/lib/utils'
 
 // Google sends sign-in errors back in the URL; read them before supabase-js cleans it up
 const returnedWithError = /[?#&]error=/.test(window.location.search + window.location.hash)
@@ -46,6 +46,7 @@ export function Login() {
           {redirecting ? 'Opening Google…' : 'Continue with Google'}
         </button>
         <p className="max-w-sm text-sm text-ink-soft">Only <span className="font-semibold text-ink">@srmap.edu.in</span> accounts work, plus vendors the campus admin has added.</p>
+        <p className="max-w-sm text-sm text-ink-soft">By continuing you agree to the <a className="underline underline-offset-4" href={docsUrl('terms')}>Terms</a>. The <a className="underline underline-offset-4" href={docsUrl('privacy')}>Privacy page</a> says what Nomu stores and who sees it.</p>
       </div>
     </div>
   )

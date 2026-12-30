@@ -112,4 +112,4 @@ Online payment is not built. Orders are paid at pickup.
 
 ## License
 
-This code is public to read, but no license is granted to reuse it. All rights reserved by its authors.
+This code is public to read, but no license is granted to reuse it. All rights reserved by its authors. See [LICENSE](LICENSE).

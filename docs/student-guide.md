@@ -8,7 +8,7 @@ Tap **Sign up** or **Log in**. Both use your `@srmap.edu.in` Google account, and
 
 Open **Outlets**. Each one shows its first free pickup time. You can also search for a dish across all outlets.
 
-On a menu you can search, show **Veg only** items, or jump to a section. Dishes with sizes let you choose one.
+On a menu you can search, show **Veg only** items, or jump to a section. Dishes with sizes let you choose one. Some dishes have a daily limit, and the menu says when only a few are left today.
 
 ![A menu with an item added to the cart](./images/student-menu.webp){.phone}
 
@@ -20,7 +20,9 @@ Open **Cart**, then tap **Choose pickup time**. You can order for today or the n
 
 ![Choosing a day and a time](./images/student-time.webp){.phone}
 
-Tap **Place order**. You pay at the counter when you collect, in cash or with the outlet's UPI QR.
+You can add a short **note for the kitchen**, such as "less spicy". The outlet will try, but can't promise. If you have an allergy, ask at the counter before you eat.
+
+Tap **Place order**. The outlet sees your first name with the order. You pay at the counter when you collect, in cash or with the outlet's UPI QR.
 
 You can have 2 upcoming orders at a time, and place up to 10 in an hour.
 
@@ -39,7 +41,7 @@ Tap **Tell me when it's ready** to get a notification, even with Nomu closed. Yo
 | Preparing | It's being cooked. |
 | Ready | Go and collect it. |
 | Collected | Done. |
-| Rejected | The outlet can't make it. You don't need to pay. |
+| Rejected | The outlet can't make it, and the page says why. You don't need to pay. |
 | Expired | It was closed because its pickup time passed. |
 | Uncollected | The outlet marked it as not collected. |
 
@@ -49,14 +51,24 @@ When the order is **Ready**, its page shows a QR code. Show it at the counter, o
 
 ![An order that is ready, with its QR code](./images/student-ready.webp){.phone}
 
-## Tell us if it was on time
+## Rate your order
 
-After you collect an order, its page asks **Was it ready on time?** Choose Yes or No, and add a comment if you like. You can answer once for each order. The people who run Nomu read the answers, without your name.
+After you collect an order, its page asks **How was it?** Choose 1 to 5 stars, say if it was ready on time, and add a comment if you like. You can rate each order once. The outlet and the people who run Nomu can read comments, without your name.
+
+An outlet's stars show once 10 different students have rated it.
 
 ## Order it again
 
-Open a finished order and tap **Order again**. It fills your cart at today's prices and tells you if something is no longer available. Then choose a new pickup time.
+Tap **Order again** on the **Outlets** page, or on any finished order. It fills your cart at today's prices and tells you if something is no longer available. Then choose a new pickup time.
+
+## If you don't collect your food
+
+The outlet cooks before you pay, so it loses the food. After 3 uncollected orders in 30 days, you can't order until the oldest of them is more than 30 days old. Your **Profile** shows how many you have. If one is a mistake, tell us in **Help**.
+
+## Your profile
+
+Open **Profile** to change your name, turn notifications on or off, download your data, sign out or delete your account.
 
 ## Something not working?
 
-See [Troubleshooting](./troubleshooting.md), or the [common questions](./faq.md).
+Open **Profile**, then **Get help**, and send us a message. The answer appears on the same page. You can also see [Troubleshooting](./troubleshooting.md), or the [common questions](./faq.md).
