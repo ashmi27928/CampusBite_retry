@@ -2,7 +2,7 @@
 
 Food pre-ordering for the SRM AP campus. Students order ahead and choose a pickup time, outlets cook to schedule, and orders are collected with a QR code.
 
-> **Status:** ready for a first trial with one outlet. The database is set up on Supabase. Google sign-in and real phones are still to be tested.
+> **Status:** ready for a first trial with one outlet. The database is set up on Supabase. Google sign-in works on the live site. Real phones are still to be tested.
 
 ## What it does
 
@@ -112,4 +112,4 @@ Online payment is not built. Orders are paid at pickup.
 
 ## License
 
-This code is public to read, but no license is granted to reuse it. All rights reserved by its authors.
+This code is public to read, but no license is granted to reuse it. All rights reserved by its authors. See [LICENSE](LICENSE).

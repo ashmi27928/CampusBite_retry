@@ -2,8 +2,6 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addOutlet, assignVendor, cancelInvite, getOutlets, getVendors, removeVendor, updateOutlet } from '@/services/outlets'
 import { errorText, formatTime } from '@/lib/utils'
-import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/Button'
 import { PageHead } from '@/components/PageHead'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { PageSkeleton } from '@/components/ui/Skeleton'
@@ -60,16 +58,13 @@ export function AdminOutlets() {
       opening_time: String(f.get('opening')),
       closing_time: String(f.get('closing')),
       max_orders_per_slot: Number(f.get('capacity')),
+      fssai_licence: String(f.get('fssai')).trim() || null,
     }))
   }
 
   return (
     <>
-      <PageHead
-        title="Manage outlets"
-        className="max-w-3xl"
-        aside={<Button asChild variant="outline"><Link to="/admin/results">Trial results</Link></Button>}
-      />
+      <PageHead title="Outlets" className="max-w-3xl" />
       <div className="page max-w-3xl">
 
       <details className="card mb-6" open={outlets.length === 0}>
@@ -122,7 +117,7 @@ export function AdminOutlets() {
                 />
               </label>
             </div>
-            <form onSubmit={(e) => handleHours(e, o.id)} className="grid grid-cols-2 items-end gap-3 max-[359px]:grid-cols-1 sm:grid-cols-4">
+            <form onSubmit={(e) => handleHours(e, o.id)} className="grid grid-cols-2 items-end gap-3 max-[359px]:grid-cols-1">
               <label>Opens
                 <input name="opening" type="time" required defaultValue={o.opening_time?.slice(0, 5)} className="input mt-1 font-normal" />
               </label>
@@ -132,7 +127,10 @@ export function AdminOutlets() {
               <label>Orders per slot
                 <input name="capacity" type="number" min="1" required defaultValue={o.max_orders_per_slot ?? 20} className="input mt-1 font-normal" />
               </label>
-              <button className="btn-outline" disabled={save.isPending}>Save changes</button>
+              <label>FSSAI licence
+                <input name="fssai" inputMode="numeric" pattern="\s*[0-9]{14}\s*" title="14 digits" placeholder="14 digits" defaultValue={o.fssai_licence ?? ''} className="input mt-1 font-normal" />
+              </label>
+              <button className="btn-outline col-span-full" disabled={save.isPending}>Save changes</button>
             </form>
             <ul>
               {staff?.vendors.filter((v) => v.outlet_id === o.id).map((v) => (

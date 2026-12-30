@@ -20,7 +20,6 @@ type Status = Order['order_status']
 
 // Mirrors the transitions allowed by update_order_status in the database
 const confirmText: Partial<Record<Status, (orderNumber: string) => string>> = {
-  REJECTED: (n) => `Reject order ${n}? The student will see that you can’t make it.`,
   UNCOLLECTED: (n) => `Mark order ${n} as not collected?`,
 }
 
@@ -37,8 +36,11 @@ const actions: Partial<Record<Status, { status: Status; label: string }[]>> = {
   READY: [{ status: 'COLLECTED', label: 'Mark collected' }, { status: 'UNCOLLECTED', label: 'Not collected' }],
 }
 
+const reasons: [NonNullable<Order['reject_reason']>, string][] = [['sold_out', 'Sold out'], ['busy', 'Too busy'], ['closing', 'Closing'], ['other', 'Other']]
+
 function VendorOrderCard({ order }: { order: Order }) {
   const update = useUpdateOrderStatus()
+  const [rejecting, setRejecting] = useState(false)
 
   return (
     <article>
@@ -47,7 +49,10 @@ function VendorOrderCard({ order }: { order: Order }) {
           <PickupTime {...pickupParts(order.scheduled_pickup_at)} />
           <OrderStatusBadge status={order.order_status} />
         </div>
-        <p className="mt-1.5 text-sm tabular-nums text-ink-soft">{order.order_number}</p>
+        <p className="mt-1.5 flex justify-between gap-3">
+          <span className="min-w-0 truncate font-semibold">{order.student_name}</span>
+          <span className="shrink-0 text-sm tabular-nums leading-6 text-ink-soft">{order.order_number}</span>
+        </p>
         <div className="rule" />
         <ul className="space-y-1 text-lg">
           {order.order_items.map((i) => (
@@ -57,6 +62,7 @@ function VendorOrderCard({ order }: { order: Order }) {
             </li>
           ))}
         </ul>
+        {order.note && <p className="mt-3 break-words rounded-xl bg-primary-pale px-3 py-2 font-medium"><span className="sr-only">Note: </span>{order.note}</p>}
         <div className="rule" />
         <p className="flex justify-between">
           <span className="text-ink-soft">
@@ -64,7 +70,18 @@ function VendorOrderCard({ order }: { order: Order }) {
           </span>
           <span className="font-semibold tabular-nums">{formatPrice(order.total_amount)}</span>
         </p>
-        {actions[order.order_status] && (
+        {rejecting && actions[order.order_status]?.some((a) => a.status === 'REJECTED') ? (
+          <div role="group" aria-label={`Reject order ${order.order_number}`} className="mt-5">
+            <p className="mb-2 font-semibold">Why can’t you make it? The student sees this.</p>
+            <div className="grid grid-cols-2 gap-2">
+              {reasons.map(([reason, label], i) => (
+                // The button that opened this is gone, so keyboard focus moves here
+                <button key={reason} autoFocus={i === 0} className="btn-outline" disabled={update.isPending} onClick={() => update.mutate({ id: order.id, status: 'REJECTED', reason })}>{label}</button>
+              ))}
+            </div>
+            <Button variant="ghost" className="mt-2 w-full" disabled={update.isPending} onClick={() => setRejecting(false)}>Keep this order</Button>
+          </div>
+        ) : actions[order.order_status] && (
           <div className="mt-5 flex gap-2">
             {actions[order.order_status]?.map((a, i) => (
               <Button
@@ -73,6 +90,7 @@ function VendorOrderCard({ order }: { order: Order }) {
                 className={i === 0 ? 'flex-[2]' : 'flex-1 px-2'}
                 disabled={update.isPending}
                 onClick={() => {
+                  if (a.status === 'REJECTED') return setRejecting(true)
                   const question = confirmText[a.status]?.(order.order_number)
                   if (!question || window.confirm(question)) {
                     update.mutate({ id: order.id, status: a.status })
@@ -159,12 +177,7 @@ export function VendorOrders() {
 
   return (
     <>
-      <PageHead
-        title="Orders"
-        aside={
-          <Button asChild variant="outline"><Link to="/vendor/menu">Manage menu</Link></Button>
-        }
-      />
+      <PageHead title="Orders" />
       <div className="page">
       <StaleNotice query={query} />
       <div className="card mb-6 flex flex-col gap-3 lg:flex-row lg:items-center">

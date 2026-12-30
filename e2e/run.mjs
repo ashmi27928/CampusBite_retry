@@ -59,7 +59,7 @@ const results = await Promise.all(suites.map(async (name, i) => {
   try {
     server = await startServer({ repo, dist, port: 15600 + i * 10 /* below the range Linux gives out at random */ })
     const { default: suite } = await import(`./suites/${name}.mjs`)
-    await suite({ server, visitor, login, step, checkPage, out })
+    await suite({ server, visitor, login, step, checkPage, out, problems })
     if (problems.length) throw new Error(`Errors in the browser:\n${[...new Set(problems)].join('\n')}`)
     return { ok: true, text: [`${name}: passed`, ...lines].join('\n') }
   } catch (e) {

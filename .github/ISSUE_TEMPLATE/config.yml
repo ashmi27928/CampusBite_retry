@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help with an order or your account
+    url: https://nomuapp.pages.dev/help
+    about: Issues are public. This goes only to Nomu's admins.
+  - name: Security problem
+    url: https://github.com/ashmi27928/NOMU/security
+    about: Don't post it in public. Report it here instead.

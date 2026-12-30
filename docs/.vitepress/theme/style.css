@@ -5,11 +5,53 @@
   --vp-c-brand-2: #a93506;
   --vp-c-brand-3: #cc4209;
   --vp-c-brand-soft: rgba(204, 66, 9, 0.12);
+  --vp-sidebar-bg-color: #fff;
+  --vp-c-text-2: #55555e;
+  --vp-c-text-3: #6a6a73;
+}
+
+/* Header and sidebar: white, split by thin lines */
+.VPSidebar { border-right: 1px solid var(--vp-c-divider); }
+.VPSidebar .group + .group { border-top: 0; padding-top: 0; }
+.VPSidebarItem.level-1.is-active > .item { margin-left: -10px; border-radius: 6px; background: var(--vp-c-brand-soft); padding-left: 10px; }
+.VPNavBar.VPNavBar { border-bottom: 1px solid var(--vp-c-divider); }
+.VPNavBar .divider { display: none; }
+@media (min-width: 960px) {
+  .VPNavBar .VPNavBarMenu.VPNavBarMenu { order: -1; margin-right: auto; padding-left: 24px; }
+  .VPNavBarSearch.VPNavBarSearch { flex-grow: 0; padding-left: 0; }
+}
+.open-nomu { display: none; margin-left: 16px; border-radius: 999px; background: #cc4209; padding: 0 16px; font-size: 14px; font-weight: 600; line-height: 36px; color: #fff; white-space: nowrap; }
+.open-nomu:hover { background: #a93506; }
+@media (min-width: 768px) { .open-nomu { display: block; } }
+
+/* Around the title */
+.crumbs { display: flex; flex-wrap: wrap; gap: 0 8px; margin-bottom: 16px; font-size: 14px; color: var(--vp-c-text-2); }
+.crumbs a:hover { color: var(--vp-c-brand-1); }
+.crumbs [aria-current] { color: var(--vp-c-text-1); font-weight: 500; }
+.page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 8px; border-bottom: 1px solid var(--vp-c-divider); padding-bottom: 8px; font-size: 14px; color: var(--vp-c-text-2); }
+.page-meta button, .vp-doc .page-meta a { min-height: 32px; font-weight: 400; line-height: 32px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.page-meta button:hover, .vp-doc .page-meta a:hover { color: var(--vp-c-brand-1); }
+/* The date is already under the title */
+.VPDocFooter .edit-info { display: none; }
+.vp-doc h2 { margin-top: 40px; border-top: 0; padding-top: 0; }
+
+/* Edit, report, fork, contact. On the right when there is room, otherwise under the page */
+.page-links { margin-top: 20px; border-top: 1px solid var(--vp-c-divider); padding-top: 12px; }
+.page-links a { display: block; font-size: 14px; line-height: 32px; color: var(--vp-c-text-2); }
+.page-links a:hover { color: var(--vp-c-brand-1); }
+.page-links.below { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 24px; }
+@media (min-width: 1280px) { .page-links.below { display: none; } }
+
+.site-footer { position: relative; z-index: 1; border-top: 1px solid var(--vp-c-divider); background: #fff; padding: 40px 24px 32px; font-size: 14px; }
+.site-footer .columns { display: grid; max-width: 1100px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 32px 24px; }
+.site-footer h2 { margin-bottom: 6px; font-weight: 600; line-height: 24px; color: var(--vp-c-text-1); }
+.site-footer a { display: inline-block; line-height: 32px; color: var(--vp-c-text-2); }
+.site-footer a:hover { color: var(--vp-c-brand-1); }
+.site-footer p { margin-top: 32px; color: var(--vp-c-text-2); }
+@media (min-width: 960px) {
+  .Layout:not(.home) > .site-footer { margin-left: var(--vp-sidebar-width); padding-inline: 64px; }
 }
 
 /* Phone screenshots in the guides */
-.vp-doc img.phone {
-  width: 300px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 16px;
-}
+.vp-doc img { border: 1px solid var(--vp-c-divider); border-radius: 12px; }
+.vp-doc img.phone { width: 300px; border-radius: 16px; }
